@@ -1,6 +1,6 @@
 # Unbound for Android
 
-An Android port of **Ship of Harkinian: Unbound**, maintained by Linkzenic.
+An Android port of **Ship of Harkinian: Unbound**.
 
 [Unbound](https://github.com/skijer/Shipwright/tree/unbound-modapi) expands Ship of Harkinian with a modding framework for gameplay changes, custom items, actors, worlds, and more. This port brings those modding features to Android, alongside controller support, touch controls, and menus adapted for Android.
 
