@@ -1,4 +1,4 @@
-# Ship of Harkinian Unbound for Android
+# Ship of Harkinian: Unbound for Android
 
 An Android port of **Ship of Harkinian: Unbound**.
 
