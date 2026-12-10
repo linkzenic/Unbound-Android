@@ -37,6 +37,8 @@ Compatible Ship of Harkinian texture and model packs can be placed in `mods`, in
 
 To reuse packs already installed for SoH, set **Shared graphics folder** in the Mod Menu to that folder—for example, `/sdcard/SOH/mods`. The files stay in place. Avoid loading the same pack through both a shared folder and a local copy.
 
+Compatibility packs contain resource references, not Reloaded texture pixels. Artwork must come from your own installed packs. ML-specific images that are absent from those packs use the game’s original graphics.
+
 The top of the enabled mod list has higher priority. Keep your preferred texture/model packs above Reloaded if you want them to override it. Restart the app after changing packs or their order.
 
 ## Controls and settings

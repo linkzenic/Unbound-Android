@@ -1,0 +1,2043 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repository": "GhostlyDark/OoT-Reloaded",
+    "revision": "2340c033932f5ea0a9e62ce0eb2edb7baf680fc4"
+  },
+  "packs": [
+    {
+      "name": "missinglink-reloaded-references",
+      "output": "MissingLink-Reloaded-References.o2r",
+      "references": [
+        {
+          "source": "objects/object_ml_ganon2/object_ml_ganon2Tex_002E00",
+          "target": "scenes/shared/hylia_labo_scene/hylia_labo_sceneTex_008590",
+          "resource_version": 1,
+          "artwork_git_blob": "f976411418c33e7fe8e84402e6c10ef10c27bd81",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#C12C1DB5#3#1_all.png",
+          "original_format": 8,
+          "original_dimensions": [
+            32,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_gi_nutmilk/object_ml_gi_nutmilkTex_000000",
+          "target": "objects/object_gi_milk/object_gi_milkTex_000000",
+          "resource_version": 1,
+          "artwork_git_blob": "43f9375452fd3b66d947ee4762cc2e8f233bf3c5",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#2CAB090D#4#1_all.png",
+          "original_format": 6,
+          "original_dimensions": [
+            72,
+            24
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_gkeep/gMlDropBombTex",
+          "target": "objects/gameplay_keep/gUnusedDropBombchuTex",
+          "resource_version": 1,
+          "artwork_git_blob": "8a48e2d91ebc2643df5de01f2bdac1d8bf3f2342",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/UI/HUD/THE LEGEND OF ZELDA#8FC289E1#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_ma1/gMlMalonMouthHappyTex",
+          "target": "objects/object_ma1/gMalonChildSmilingMouthTex",
+          "resource_version": 1,
+          "artwork_git_blob": "e913037ef37401a8de6b99aea4113fe52bbe0b39",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/NPC/Malon/THE LEGEND OF ZELDA#9716127C#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/Bmori1_scene/Bmori1_room_0_tex_012F90",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#DDF57852#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/Bmori1_scene/Bmori1_room_0_tex_015D90",
+          "target": "scenes/nonmq/jyasinzou_scene/jyasinzou_room_10Tex_0059A0",
+          "resource_version": 1,
+          "artwork_git_blob": "58557965091a144d80d824939c59fd0ca0dfbc94",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#F347068C#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/Bmori1_scene/Bmori1_room_1_tex_008300",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#DDF57852#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/Bmori1_scene/Bmori1_room_2_tex_0042B0",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#DDF57852#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/Bmori1_scene/Bmori1_sceneTex_005800",
+          "target": "scenes/nonmq/jyasinzou_scene/jyasinzou_room_10Tex_0059A0",
+          "resource_version": 1,
+          "artwork_git_blob": "58557965091a144d80d824939c59fd0ca0dfbc94",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#F347068C#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/Bmori1_scene/Bmori1_sceneTex_007200",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#DDF57852#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_11_tex_005710",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_13_tex_00EBB0",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_15_tex_007A80",
+          "target": "scenes/shared/miharigoya_scene/miharigoya_sceneTex_00BD50",
+          "resource_version": 1,
+          "artwork_git_blob": "c265f2f44db03a23a926f899002e6c317abe33bc",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#58965C33#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_16_tex_012A78",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_17_tex_004AA0",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_18_tex_003710",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_19_tex_005C80",
+          "target": "scenes/shared/kakusiana_scene/kakusiana_room_0Tex_0042A0",
+          "resource_version": 1,
+          "artwork_git_blob": "2543cfaad8d1b699121911b4b84b45cbdf17a4a3",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#78724E84#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_19_tex_006480",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_1_tex_009AB0",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_20_tex_003950",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_21_tex_002F60",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_5_tex_0068E0",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_8_tex_003DD0",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_9_tex_003280",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_sceneTex_01B5A0",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00A0F8",
+          "resource_version": 1,
+          "artwork_git_blob": "1e541c2266b0302b882a21951d99c10c6274e5a6",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#4C99546E#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_sceneTex_024240",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_sceneTex_02B3C0",
+          "target": "scenes/shared/miharigoya_scene/miharigoya_sceneTex_00BD50",
+          "resource_version": 1,
+          "artwork_git_blob": "c265f2f44db03a23a926f899002e6c317abe33bc",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#58965C33#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_sceneTex_02FAC0",
+          "target": "scenes/shared/kakusiana_scene/kakusiana_room_0Tex_0042A0",
+          "resource_version": 1,
+          "artwork_git_blob": "2543cfaad8d1b699121911b4b84b45cbdf17a4a3",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Hollow Root Keep/THE LEGEND OF ZELDA#78724E84#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/ydan_scene/ydan_room_0_tex_003B00",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/ydan_scene/ydan_room_5_tex_00C9B0",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/nonmq/ydan_scene/ydan_sceneTex_0065F0",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/hairal_niwa2_scene/hairal_niwa2_room_0_tex_008740",
+          "target": "scenes/shared/hakasitarelay_scene/hakasitarelay_room_5Tex_002448",
+          "resource_version": 1,
+          "artwork_git_blob": "e3837009d9cb9ccdc8af04979bcd5f891ca65a1e",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#C845192A#2#0#834A1F94_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/hairal_niwa2_scene/hairal_niwa2_sceneTex_007060",
+          "target": "scenes/shared/hakasitarelay_scene/hakasitarelay_room_5Tex_002448",
+          "resource_version": 1,
+          "artwork_git_blob": "e3837009d9cb9ccdc8af04979bcd5f891ca65a1e",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#C845192A#2#0#834A1F94_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/kakariko3_scene/kakariko3_room_0_tex_0138E0",
+          "target": "scenes/shared/hakasitarelay_scene/hakasitarelay_room_5Tex_002448",
+          "resource_version": 1,
+          "artwork_git_blob": "e3837009d9cb9ccdc8af04979bcd5f891ca65a1e",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#C845192A#2#0#834A1F94_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/kakariko3_scene/kakariko3_sceneTex_0086D0",
+          "target": "scenes/shared/hakasitarelay_scene/hakasitarelay_room_5Tex_002448",
+          "resource_version": 1,
+          "artwork_git_blob": "e3837009d9cb9ccdc8af04979bcd5f891ca65a1e",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#C845192A#2#0#834A1F94_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/kakariko_scene/kakariko_room_0_tex_008FA0",
+          "target": "scenes/shared/hakasitarelay_scene/hakasitarelay_room_5Tex_002448",
+          "resource_version": 1,
+          "artwork_git_blob": "e3837009d9cb9ccdc8af04979bcd5f891ca65a1e",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#C845192A#2#0#834A1F94_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/kakariko_scene/kakariko_sceneTex_004F00",
+          "target": "scenes/shared/hakasitarelay_scene/hakasitarelay_room_5Tex_002448",
+          "resource_version": 1,
+          "artwork_git_blob": "e3837009d9cb9ccdc8af04979bcd5f891ca65a1e",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/Interior/THE LEGEND OF ZELDA#C845192A#2#0#834A1F94_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot01_scene/spot01_room_0_tex_012940",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_013F08",
+          "resource_version": 1,
+          "artwork_git_blob": "81c9ee3dd5fdfaf11a5437e86dde7b5356a00bc7",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/THE LEGEND OF ZELDA#B7E55C1F#2#1#D40976DC_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot01_scene/spot01_room_1_tex_011920",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01C998",
+          "resource_version": 1,
+          "artwork_git_blob": "520f830a92d80dca95d11d73595e7a9727930b93",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#F186BC97#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot01_scene/spot01_room_1_tex_013120",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00CB88",
+          "resource_version": 1,
+          "artwork_git_blob": "a48fa8c6495cfdf2df66b3e30a190b5f38af7d62",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#82822607#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot01_scene/spot01_sceneTex_016FB0",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_013F08",
+          "resource_version": 1,
+          "artwork_git_blob": "81c9ee3dd5fdfaf11a5437e86dde7b5356a00bc7",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Monktown Valley/THE LEGEND OF ZELDA#B7E55C1F#2#1#D40976DC_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot01_scene/spot01_sceneTex_01ABB0",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01C998",
+          "resource_version": 1,
+          "artwork_git_blob": "520f830a92d80dca95d11d73595e7a9727930b93",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#F186BC97#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot01_scene/spot01_sceneTex_01BE10",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00CB88",
+          "resource_version": 1,
+          "artwork_git_blob": "a48fa8c6495cfdf2df66b3e30a190b5f38af7d62",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#82822607#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot04_scene/spot04_room_0_tex_012E20",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01F818",
+          "resource_version": 1,
+          "artwork_git_blob": "dfa38ca2038c04be286827fd403e07fe7cb0cd70",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Kokiri Forest/THE LEGEND OF ZELDA#E742BCBE#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot04_scene/spot04_sceneTex_008080",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01F818",
+          "resource_version": 1,
+          "artwork_git_blob": "dfa38ca2038c04be286827fd403e07fe7cb0cd70",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Kokiri Forest/THE LEGEND OF ZELDA#E742BCBE#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot09_scene/spot09_room_0_tex_01C4B0",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_00E108",
+          "resource_version": 1,
+          "artwork_git_blob": "d6ba6dd761212943fd72f54380d447f6ee291b56",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Road/THE LEGEND OF ZELDA#00F3A6F0#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot09_scene/spot09_sceneTex_008660",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_00E108",
+          "resource_version": 1,
+          "artwork_git_blob": "d6ba6dd761212943fd72f54380d447f6ee291b56",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Road/THE LEGEND OF ZELDA#00F3A6F0#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot11_scene/spot11_room_0_tex_001FB0",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot11_scene/spot11_room_1_tex_0022E0",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot11_scene/spot11_room_1_tex_0054E0",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00CB88",
+          "resource_version": 1,
+          "artwork_git_blob": "a48fa8c6495cfdf2df66b3e30a190b5f38af7d62",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#82822607#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot11_scene/spot11_room_2_tex_001EF0",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot11_scene/spot11_sceneTex_003500",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot11_scene/spot11_sceneTex_005F00",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00CB88",
+          "resource_version": 1,
+          "artwork_git_blob": "a48fa8c6495cfdf2df66b3e30a190b5f38af7d62",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#82822607#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_0_tex_004570",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00CB88",
+          "resource_version": 1,
+          "artwork_git_blob": "a48fa8c6495cfdf2df66b3e30a190b5f38af7d62",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#82822607#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_0_tex_005570",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_00BA00",
+          "resource_version": 1,
+          "artwork_git_blob": "35ab8a2f85149fdf303cda8c6e83353a147de6e0",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#75D3CC66#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_0_tex_005D70",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_004100",
+          "resource_version": 1,
+          "artwork_git_blob": "0492dfd2c315ff99de94a723333b80a60f768872",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#40C546A0#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_1_tex_0160C8",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_00BA00",
+          "resource_version": 1,
+          "artwork_git_blob": "35ab8a2f85149fdf303cda8c6e83353a147de6e0",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#75D3CC66#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_1_tex_0168C8",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_004100",
+          "resource_version": 1,
+          "artwork_git_blob": "0492dfd2c315ff99de94a723333b80a60f768872",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#40C546A0#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_1_tex_0170C8",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00CB88",
+          "resource_version": 1,
+          "artwork_git_blob": "a48fa8c6495cfdf2df66b3e30a190b5f38af7d62",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#82822607#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_1_tex_0180C8",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_013D98",
+          "resource_version": 1,
+          "artwork_git_blob": "96ed50ef7330356ea198844dd69f73d681831d8b",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#EEBA5F43#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_2_tex_005D68",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_00BA00",
+          "resource_version": 1,
+          "artwork_git_blob": "35ab8a2f85149fdf303cda8c6e83353a147de6e0",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#75D3CC66#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_2_tex_006568",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_004100",
+          "resource_version": 1,
+          "artwork_git_blob": "0492dfd2c315ff99de94a723333b80a60f768872",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#40C546A0#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_3_tex_00A250",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_00BA00",
+          "resource_version": 1,
+          "artwork_git_blob": "35ab8a2f85149fdf303cda8c6e83353a147de6e0",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#75D3CC66#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_3_tex_00AA50",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_004100",
+          "resource_version": 1,
+          "artwork_git_blob": "0492dfd2c315ff99de94a723333b80a60f768872",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#40C546A0#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_sceneTex_005CE0",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_00BA00",
+          "resource_version": 1,
+          "artwork_git_blob": "35ab8a2f85149fdf303cda8c6e83353a147de6e0",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#75D3CC66#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_sceneTex_008CE0",
+          "target": "scenes/nonmq/Bmori1_scene/Bmori1_room_0Tex_00CB88",
+          "resource_version": 1,
+          "artwork_git_blob": "a48fa8c6495cfdf2df66b3e30a190b5f38af7d62",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#82822607#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_sceneTex_009CE0",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_004100",
+          "resource_version": 1,
+          "artwork_git_blob": "0492dfd2c315ff99de94a723333b80a60f768872",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#40C546A0#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_sceneTex_00F1E0",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_013D98",
+          "resource_version": 1,
+          "artwork_git_blob": "96ed50ef7330356ea198844dd69f73d681831d8b",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#EEBA5F43#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_room_0_tex_00F3E0",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01C998",
+          "resource_version": 1,
+          "artwork_git_blob": "520f830a92d80dca95d11d73595e7a9727930b93",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#F186BC97#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_room_0_tex_012660",
+          "target": "scenes/shared/spot20_scene/spot20_sceneTex_005FE0",
+          "resource_version": 1,
+          "artwork_git_blob": "e99fc405d63abe6cf4065440ea5a6ad30f62cd92",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Cluck Cluck Ranch/THE LEGEND OF ZELDA#107E604F#2#1#BCB7EA02_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_room_0_tex_013A60",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_021018",
+          "resource_version": 1,
+          "artwork_git_blob": "f9c52fa48d62824ceab0d2b317fc89b551593d9a",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#E4BDC937#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_room_0_tex_014880",
+          "target": "scenes/shared/spot02_scene/spot02_room_1Tex_014508",
+          "resource_version": 1,
+          "artwork_git_blob": "6abdcc43a9be6a850e643078df6482e592388a07",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Cluck Cluck Ranch/THE LEGEND OF ZELDA#CEF1B813#2#0#9AEE2B5D_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_room_0_tex_018080",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_00BA00",
+          "resource_version": 1,
+          "artwork_git_blob": "35ab8a2f85149fdf303cda8c6e83353a147de6e0",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#75D3CC66#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_sceneTex_0044D0",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_00BA00",
+          "resource_version": 1,
+          "artwork_git_blob": "35ab8a2f85149fdf303cda8c6e83353a147de6e0",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Deku Grove/THE LEGEND OF ZELDA#75D3CC66#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_sceneTex_005990",
+          "target": "scenes/shared/spot02_scene/spot02_room_1Tex_014508",
+          "resource_version": 1,
+          "artwork_git_blob": "6abdcc43a9be6a850e643078df6482e592388a07",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Cluck Cluck Ranch/THE LEGEND OF ZELDA#CEF1B813#2#0#9AEE2B5D_ciByRGBA.png",
+          "original_format": 3,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_sceneTex_0061B0",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_021018",
+          "resource_version": 1,
+          "artwork_git_blob": "f9c52fa48d62824ceab0d2b317fc89b551593d9a",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#E4BDC937#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_sceneTex_007FD0",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01C998",
+          "resource_version": 1,
+          "artwork_git_blob": "520f830a92d80dca95d11d73595e7a9727930b93",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Objects/THE LEGEND OF ZELDA#F186BC97#0#2_all.png",
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_sceneTex_00B7D0",
+          "target": "scenes/shared/spot20_scene/spot20_sceneTex_005FE0",
+          "resource_version": 1,
+          "artwork_git_blob": "e99fc405d63abe6cf4065440ea5a6ad30f62cd92",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Cluck Cluck Ranch/THE LEGEND OF ZELDA#107E604F#2#1#BCB7EA02_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/testroom_scene/testroom_room_0_tex_002530",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "scenes/shared/testroom_scene/testroom_sceneTex_001F60",
+          "target": "scenes/shared/hakaana2_scene/hakaana2_sceneTex_008090",
+          "resource_version": 1,
+          "artwork_git_blob": "6a9dc43fe189767e69ebc8e797383c0b49a7db4c",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/Hacks/The Missing Link/Effects/THE LEGEND OF ZELDA#239E9782#3#2_all.png",
+          "original_format": 9,
+          "original_dimensions": [
+            128,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        }
+      ]
+    },
+    {
+      "name": "missinglink-assets-references",
+      "output": "MissingLink-Assets-References.o2r",
+      "references": [
+        {
+          "source": "objects/object_ml_nb/gMlThiefEyeClosedTex",
+          "target": "objects/object_geldb/gGerudoRedEyeShutTex",
+          "resource_version": 1,
+          "artwork_git_blob": "a1d4249ed99b280cec72c984ae9cf9b053458b70",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#1B7B19AF#2#1#A035EF5B_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/gMlThiefEyeHalfTex",
+          "target": "objects/object_geldb/gGerudoRedEyeHalfTex",
+          "resource_version": 1,
+          "artwork_git_blob": "66d6ee6941aef8701a8d005097deea5501428d69",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#F1ADF2FB#2#1#438B9F16_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/gMlThiefEyeOpenTex",
+          "target": "objects/object_geldb/gGerudoRedEyeOpenTex",
+          "resource_version": 1,
+          "artwork_git_blob": "122d7648153b62006e2571eee0c2bf773155e5e5",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#6662FE70#2#1#E7694B6C_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_002AB0",
+          "target": "objects/object_ge1/gGerudoWhiteSkinGradientTex",
+          "resource_version": 1,
+          "artwork_git_blob": "714238b160f91972fd29943a88978da7b8f7aa52",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#6265E666#2#1#A6F4A445_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_002AF0",
+          "target": "objects/object_geldb/object_geldbTex_002740",
+          "resource_version": 1,
+          "artwork_git_blob": "ab8fb6392d2ac46264805ee6334071774783527e",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#B805C532#2#1#C4996C60_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_002B30",
+          "target": "objects/object_geldb/object_geldbTex_002780",
+          "resource_version": 1,
+          "artwork_git_blob": "9b43da6efcde076fcaca887a936f3b5653da6c88",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#96B1CAE1#2#1#89118037_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_002C30",
+          "target": "objects/object_geldb/object_geldbTex_002880",
+          "resource_version": 1,
+          "artwork_git_blob": "7953966ae2ff57042d6104b06090f44342f8d91d",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#961C285A#4#1_all.png",
+          "original_format": 6,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_002D30",
+          "target": "objects/object_ge1/gGerudoWhiteNavelTex",
+          "resource_version": 1,
+          "artwork_git_blob": "cced3675c5ce9d1761232d43d88589a3f7e6ce41",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#F956166F#2#1#1859FC37_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_002E30",
+          "target": "objects/object_geldb/object_geldbTex_002A80",
+          "resource_version": 1,
+          "artwork_git_blob": "f6a0e98bb7101621f5a6eb4d39a4d169ddade2a2",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#2CF9082F#4#1_all.png",
+          "original_format": 6,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_002F30",
+          "target": "objects/object_geldb/object_geldbTex_002B80",
+          "resource_version": 1,
+          "artwork_git_blob": "17d53540cabfcf70a0b59c09e9e7b7d864a42113",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#0A9E15D6#4#1_all.png",
+          "original_format": 6,
+          "original_dimensions": [
+            8,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_0062D8",
+          "target": "objects/object_ge1/gGerudoWhiteSkinGradientTex",
+          "resource_version": 1,
+          "artwork_git_blob": "714238b160f91972fd29943a88978da7b8f7aa52",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#B545C8B6#2#1#C0C9A90B_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006318",
+          "target": "objects/object_ge1/gGerudoWhiteEarTex",
+          "resource_version": 1,
+          "artwork_git_blob": "525af363ee53d277dae11caae8c2289deca34b23",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#CE7B849E#2#1#D79D50F9_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            8,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006798",
+          "target": "objects/object_geldb/object_geldbTex_002880",
+          "resource_version": 1,
+          "artwork_git_blob": "7953966ae2ff57042d6104b06090f44342f8d91d",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#961C285A#4#1_all.png",
+          "original_format": 6,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006898",
+          "target": "objects/object_geldb/object_geldbTex_0064E8",
+          "resource_version": 1,
+          "artwork_git_blob": "cbf64822b3b5e104829a2a851bb50dfc644bbfee",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#AEA0CCAA#2#1#18773510_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            8,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006918",
+          "target": "objects/object_ge1/gGerudoWhiteShoeSoleTex",
+          "resource_version": 1,
+          "artwork_git_blob": "f0d247c97c5d9b7e71f8aa6681845faaa48fc974",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#EACEC0B7#2#1#A60F9B37_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006D58",
+          "target": "objects/object_geldb/object_geldbTex_002B80",
+          "resource_version": 1,
+          "artwork_git_blob": "17d53540cabfcf70a0b59c09e9e7b7d864a42113",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#0A9E15D6#4#1_all.png",
+          "original_format": 6,
+          "original_dimensions": [
+            8,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006DD8",
+          "target": "objects/object_ge1/gGerudoWhiteHairTex",
+          "resource_version": 1,
+          "artwork_git_blob": "68fb3b47a19c09780a9483316d456cfa59667319",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#5EE8E84E#2#1#837978E2_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006ED8",
+          "target": "objects/object_geldb/object_geldbTex_006B28",
+          "resource_version": 1,
+          "artwork_git_blob": "1ccf53eebff87e94e6e4af3c3969a63cbc603308",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#BE08E4EE#2#1#450AD9EE_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        },
+        {
+          "source": "objects/object_ml_nb/object_ml_nbTex_006FD8",
+          "target": "objects/object_geldb/object_geldbTex_002780",
+          "resource_version": 1,
+          "artwork_git_blob": "9b43da6efcde076fcaca887a936f3b5653da6c88",
+          "upstream_artwork_path": "THE LEGEND OF ZELDA/NPC/Characters/Gerudo/THE LEGEND OF ZELDA#D905149F#2#1#FF5D99B0_ciByRGBA.png",
+          "original_format": 4,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Exact upstream PNG Git-blob match, original texture format/dimensions match; target scale/header validated against user-installed Reloaded archive on Odin."
+        }
+      ]
+    },
+    {
+      "name": "missinglink-hd-compatibility",
+      "output": "MissingLink-HD-Compatibility-References.o2r",
+      "references": [
+        {
+          "source": "objects/object_link_child/object_link_childTex_00FB50",
+          "target": "objects/object_oF1d_map/object_oF1d_mapTex_009C70",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            64,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_link_child/object_link_childTex_011650",
+          "target": "objects/object_ru1/gRutoChildBlueSkinGradientTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_link_child/object_link_childTex_011ED0",
+          "target": "objects/object_zo/gZoraEyeOpenTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_link_child/object_link_childTex_0126D0",
+          "target": "objects/object_zo/gZoraMouthTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_link_child/object_link_childTex_012ED0",
+          "target": "objects/object_ge1/gGerudoWhiteEyeOpenTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_bv/object_ml_bvTex_033110",
+          "target": "objects/object_ydan_objects/gYdanWebTex",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_cucco/object_ml_cuccoTex_001600",
+          "target": "objects/object_niw/gCuccoBeakTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_cucco/object_ml_cuccoTex_001680",
+          "target": "objects/object_niw/gCuccoCombTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_cucco/object_ml_cuccoTex_002080",
+          "target": "objects/object_niw/gCuccoClawTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_gkeep/object_ml_gkeepTex_04F380",
+          "target": "objects/gameplay_field_keep/gGrottoTex",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_ma1/object_ml_ma1Tex_00F648",
+          "target": "objects/object_ma1/gMalonChildBowserTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_scrub/gMlScrubEyeClosedTex",
+          "target": "objects/object_dnk/gDntStageEyeShutTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_scrub/gMlScrubEyeHalfTex",
+          "target": "objects/object_dnk/gDntStageEyeHalfTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_scrub/gMlScrubEyeOpenTex",
+          "target": "objects/object_dnk/gDntStageEyeOpenTex",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_scrub/gMlScrubTex_000B80",
+          "target": "objects/object_dns/object_dnsTex_0024A0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_scrub/gMlScrubTex_001380",
+          "target": "objects/object_dnk/object_dnkTex_0023D0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_scrub/gMlScrubTex_001580",
+          "target": "objects/object_dnk/object_dnkTex_002650",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_scrub/gMlScrubTex_001600",
+          "target": "objects/object_dnk/object_dnkTex_0026D0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            8,
+            8
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_treebridge/object_ml_treebridgeTex_000790",
+          "target": "objects/object_wood02/object_wood02_Tex_000790",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "objects/object_ml_treebridge/object_ml_treebridgeTex_004790",
+          "target": "objects/object_wood02/object_wood02_Tex_004790",
+          "resource_version": 1,
+          "original_format": 8,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_13_tex_009350",
+          "target": "scenes/nonmq/bdan_scene/bdan_room_5Tex_005090",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_14_tex_0061D0",
+          "target": "scenes/nonmq/bdan_scene/bdan_room_5Tex_005090",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_room_16_tex_00C218",
+          "target": "scenes/nonmq/bdan_scene/bdan_room_5Tex_005090",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/nonmq/HAKAdan_scene/HAKAdan_sceneTex_027EC0",
+          "target": "scenes/nonmq/bdan_scene/bdan_room_5Tex_005090",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kakariko_scene/kakariko_room_0_tex_0097A0",
+          "target": "scenes/shared/ydan_boss_scene/ydan_boss_room_0Tex_005FF0",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kakariko_scene/kakariko_sceneTex_0020A0",
+          "target": "scenes/shared/ydan_boss_scene/ydan_boss_room_0Tex_005FF0",
+          "resource_version": 1,
+          "original_format": 9,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home3_scene/kokiri_home3_room_0_tex_005750",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home3_scene/kokiri_home3_sceneTex_001DF0",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home4_scene/kokiri_home4_room_0_tex_005B60",
+          "target": "textures/parameter_static/gOcarinaBtnIconCLeftTex",
+          "resource_version": 1,
+          "original_format": 8,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home4_scene/kokiri_home4_room_0_tex_005C60",
+          "target": "textures/parameter_static/gOcarinaBtnIconCDownTex",
+          "resource_version": 1,
+          "original_format": 8,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home4_scene/kokiri_home4_room_0_tex_005D60",
+          "target": "textures/parameter_static/gOcarinaBtnIconCRightTex",
+          "resource_version": 1,
+          "original_format": 8,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home4_scene/kokiri_home4_sceneTex_002C00",
+          "target": "textures/parameter_static/gOcarinaBtnIconCLeftTex",
+          "resource_version": 1,
+          "original_format": 8,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home4_scene/kokiri_home4_sceneTex_002D00",
+          "target": "textures/parameter_static/gOcarinaBtnIconCDownTex",
+          "resource_version": 1,
+          "original_format": 8,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home4_scene/kokiri_home4_sceneTex_002E00",
+          "target": "textures/parameter_static/gOcarinaBtnIconCRightTex",
+          "resource_version": 1,
+          "original_format": 8,
+          "original_dimensions": [
+            16,
+            16
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home_scene/kokiri_home_room_0_tex_003BE0",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/kokiri_home_scene/kokiri_home_sceneTex_0018D0",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/malon_stable_scene/malon_stable_room_0_tex_008B70",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/malon_stable_scene/malon_stable_room_0_tex_00C1B0",
+          "target": "scenes/shared/souko_scene/souko_room_2Tex_006AE0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/malon_stable_scene/malon_stable_room_1_tex_0089E0",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/malon_stable_scene/malon_stable_room_1_tex_00A400",
+          "target": "scenes/shared/souko_scene/souko_room_2Tex_006AE0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/malon_stable_scene/malon_stable_sceneTex_006E10",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/malon_stable_scene/malon_stable_sceneTex_007C50",
+          "target": "scenes/shared/souko_scene/souko_room_2Tex_006AE0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot04_scene/spot04_room_0_tex_008DE0",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_020018",
+          "resource_version": 1,
+          "original_format": 5,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot04_scene/spot04_sceneTex_008880",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_020018",
+          "resource_version": 1,
+          "original_format": 5,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot05_scene/spot05_room_0_tex_007740",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot05_scene/spot05_sceneTex_002970",
+          "target": "scenes/shared/souko_scene/souko_room_1Tex_005118",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            16,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot09_scene/spot09_room_1_tex_018AC0",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_014B08",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot09_scene/spot09_sceneTex_01D1E0",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_014B08",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_0_tex_003570",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_014400",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_1_tex_0150C8",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_014400",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_2_tex_003368",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_014400",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_room_3_tex_008850",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_014400",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot12_scene/spot12_sceneTex_0064E0",
+          "target": "scenes/shared/spot15_scene/spot15_sceneTex_014400",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_room_0_tex_008F60",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_014B08",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_room_0_tex_017080",
+          "target": "scenes/shared/souko_scene/souko_room_2Tex_006AE0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_sceneTex_0036D0",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_014B08",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/spot20_scene/spot20_sceneTex_0109F0",
+          "target": "scenes/shared/souko_scene/souko_room_2Tex_006AE0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/testroom_scene/testroom_room_0_tex_001B30",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_014B08",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/testroom_scene/testroom_sceneTex_000960",
+          "target": "scenes/shared/spot04_scene/spot04_room_0Tex_014B08",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/tokinoma_scene/tokinoma_room_0_tex_003900",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_020018",
+          "resource_version": 1,
+          "original_format": 5,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/tokinoma_scene/tokinoma_room_0_tex_004100",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01F818",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/tokinoma_scene/tokinoma_room_0_tex_005100",
+          "target": "scenes/shared/spot05_scene/spot05_sceneTex_012360",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/tokinoma_scene/tokinoma_room_0_tex_006800",
+          "target": "scenes/shared/spot10_scene/spot10_room_5Tex_0037F0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/tokinoma_scene/tokinoma_sceneTex_002F50",
+          "target": "scenes/shared/spot10_scene/spot10_room_5Tex_0037F0",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/tokinoma_scene/tokinoma_sceneTex_004D50",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_020018",
+          "resource_version": 1,
+          "original_format": 5,
+          "original_dimensions": [
+            64,
+            64
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        },
+        {
+          "source": "scenes/shared/tokinoma_scene/tokinoma_sceneTex_005B50",
+          "target": "scenes/shared/spot00_scene/spot00_sceneTex_01F818",
+          "resource_version": 1,
+          "original_format": 2,
+          "original_dimensions": [
+            32,
+            32
+          ],
+          "proof": "Previously reviewed exact original-pixel match; existing 66-entry metadata-only compatibility mapping."
+        }
+      ]
+    }
+  ],
+  "old_mappings_reviewed": 1045,
+  "unavailable_from_verified_soh_pack": 946,
+  "no_embedded_pixels": true
+}

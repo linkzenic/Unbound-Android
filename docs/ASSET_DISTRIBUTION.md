@@ -1,0 +1,47 @@
+# Graphics asset distribution
+
+Compatibility mappings are not artwork. The Android app must reference the user's installed Reloaded or other graphics packs instead of embedding copies of their texture pixels.
+
+## Build inputs
+
+Generate the reference packs from the checked-in resource map:
+
+```sh
+python3 tools/graphics/build_missing_link_references.py --output-dir /path/to/bundle-inputs
+```
+
+This produces three metadata-only packs with 165 reviewed resource references in total. It does not read, download, convert, or copy texture pixels.
+
+Rebuild the retained, locally rendered title-credit images with Python and Pillow:
+
+```sh
+python3 tools/graphics/build_authored_ui.py --output /path/to/bundle-inputs/Unbound-Authored-UI.o2r
+```
+
+The PNG sources and their provenance are in `tools/graphics/authored-ui/`. Rebuilding must preserve the reviewed resource hashes. The original HD font bridge continues to reference the user's installed font assets.
+
+The imported Missing Link HD logo is held outside the distributable build while its original source is unresolved. The prior local artwork is preserved for review. No unverified logo pixels should be added to this repository or an APK.
+
+The remaining Android code/game-overlay/support inputs are recorded in `Android/ml-compatibility-bundle.json`. Point `unboundMlAssetsDir` at the prepared inputs when building. Do not reuse the withdrawn texture-containing packs as replacements for the new reference packs.
+
+## Build checks
+
+`Android/asset-policy.gradle` enforces the catalog's content policy:
+
+- Reference packs may contain only metadata and text; embedded binary or texture resources fail the build.
+- Authored UI must exactly match the external, checked-in provenance allowlist and resource hashes. An archive cannot approve its own artwork merely by including a provenance file.
+- Other code/game-overlay inputs remain hash-pinned in the catalog.
+
+Additional artwork needs its source, author, permission basis and hashes reviewed before it can be included. Renaming, resizing, converting or repackaging a third-party texture does not change its provenance.
+
+## Runtime behavior
+
+The reference loader inherits the actual winning target's binary header, so an older-format texture from a preferred pack can replace a newer-format Reloaded texture safely. Direct user replacements above a reference pack retain priority. Missing or unusable targets fall back to the game's original graphics.
+
+The SoH Reloaded archive used for validation does not contain every ML-specific image previously copied into the withdrawn packs. Those images remain at original resolution unless the user supplies a compatible graphics pack. The reference count is a path count, not a percentage of visible artwork covered.
+
+## Validation
+
+The native tests exercise the actual Android engine in isolated storage, including Reloaded, preferred graphics packs, missing HD packs, direct/shared overrides and invalid-target fallback. The Java bundle checks cover installation, upgrades, corruption repair and save/settings preservation. The policy checks reject texture payloads in reference packs and modified UI artwork.
+
+Release publication and release notes remain subject to the review requirements in `AGENTS.md`.

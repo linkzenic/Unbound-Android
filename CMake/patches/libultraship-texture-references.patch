@@ -1,0 +1,39 @@
+diff --git a/src/ship/resource/ResourceLoader.cpp b/src/ship/resource/ResourceLoader.cpp
+index 335bce88..4d04936d 100644
+--- a/src/ship/resource/ResourceLoader.cpp
++++ b/src/ship/resource/ResourceLoader.cpp
+@@ -233,10 +233,33 @@ std::shared_ptr<ResourceInitData> ResourceLoader::ResolveMetaAlias(const std::st
+     auto archiveManager = resourceManager->GetArchiveManager();
+     int32_t realPriority = archiveManager->GetFilePriority(filePath);
+     int32_t aliasPriority = archiveManager->GetFilePriority(metaInitData->Path);
+-    if (aliasPriority < realPriority) {
++    if (aliasPriority < realPriority || archiveManager->GetFilePriority(filePath + ".meta") < realPriority) {
+         return nullptr;
+     }
+ 
++    // Pixel-free references follow the winning user texture's actual version. A higher-priority
++    // graphics pack may replace a v1 texture with v0; a fixed sidecar version would misread pixels
++    // as flags/scales. Existing metadata keeps its declared version unless it explicitly opts in.
++    auto metaReader = std::make_shared<BinaryReader>(std::make_shared<MemoryStream>(metaFileToLoad->Buffer));
++    const auto metadata = nlohmann::json::parse(metaReader->ReadCString());
++    if (metadata.value("inheritTargetHeader", false)) {
++        if (metaInitData->Format != RESOURCE_FORMAT_BINARY || aliasedFileToLoad->Buffer->size() < OTR_HEADER_SIZE) {
++            return nullptr;
++        }
++        auto header = std::make_shared<BinaryReader>(std::make_shared<MemoryStream>(aliasedFileToLoad->Buffer));
++        auto byteOrder = static_cast<Endianness>(header->ReadInt8());
++        if (byteOrder != Endianness::Little && byteOrder != Endianness::Big) {
++            return nullptr;
++        }
++        header->Seek(0, SeekOffsetType::Start);
++        auto targetData = ReadResourceInitDataBinary(metaInitData->Path, header);
++        if (targetData->Type != metaInitData->Type) {
++            return nullptr;
++        }
++        metaInitData->ResourceVersion = targetData->ResourceVersion;
++        metaInitData->ByteOrder = targetData->ByteOrder;
++    }
++
+     fileToLoad = aliasedFileToLoad;
+     return metaInitData;
+ }

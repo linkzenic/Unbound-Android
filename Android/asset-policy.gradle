@@ -1,0 +1,40 @@
+// Build-time distribution boundary. Reference packs carry paths, never third-party pixels.
+ext.validateMlAssetPolicy = { Map entry, File archive ->
+    def policy = entry.content_policy
+    if (policy == 'code' && entry.kind == 'code') return
+    if (policy == 'game-overlay' && entry.name == 'NewMasterQuest') return
+    if (!(policy in ['references-only', 'authored-ui'])) {
+        throw new GradleException("Missing asset distribution policy: ${entry.name}")
+    }
+    new java.util.zip.ZipFile(archive).withCloseable { zip ->
+        def entries = zip.entries().toList().findAll { !it.isDirectory() }
+        if (policy == 'references-only') {
+            entries.each { item ->
+                if (!(item.name.endsWith('.meta') || item.name.endsWith('.json') || item.name.endsWith('.txt'))) {
+                    throw new GradleException("Embedded pixel/binary payload in reference pack: ${item.name}")
+                }
+                if (item.name.endsWith('.meta') || item.name.endsWith('.json')) {
+                    def text = zip.getInputStream(item).getText('UTF-8').replace('\u0000', '')
+                    new groovy.json.JsonSlurper().parseText(text)
+                }
+            }
+        } else {
+            def reviewed = new groovy.json.JsonSlurper().parse(new File(rootProject.projectDir,
+                '../tools/graphics/authored-ui/provenance.json'))
+            def allowed = reviewed.resources.collectEntries { [(it.resource): it] }
+            if (entries.collect { it.name }.toSet() != (allowed.keySet() + ['asset-provenance.json']).toSet()) {
+                throw new GradleException('Authored UI contains unreviewed artwork')
+            }
+            allowed.each { name, record ->
+                if (record.classification != 'authored-text') {
+                    throw new GradleException("Unreviewed UI provenance: ${name}")
+                }
+                def digest = java.security.MessageDigest.getInstance('SHA-256')
+                    .digest(zip.getInputStream(zip.getEntry(name)).bytes).encodeHex().toString()
+                if (digest != record.resource_sha256) {
+                    throw new GradleException("Authored UI differs from reviewed source: ${name}")
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "resources": [
+    {
+      "resource": "alt/objects/object_ml_mag/gMlTitleText1Tex",
+      "source": "credits-line-1.png",
+      "source_sha256": "7559cd7b8af5142f442beda49576496d41c6331a3acb2beb8af46d39ead7531d",
+      "resource_sha256": "c13aa95331d76407916a3e8657656eaa4f09a75102f08a10c0b141e92cd98d94",
+      "header_hex": "000100005845544f01000000efbeaddeefbeadde0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "type": 8,
+      "width": 896,
+      "height": 104,
+      "flags": 1,
+      "h_byte_scale": 32.0,
+      "v_pixel_scale": 8.0,
+      "provenance": "Linkzenic-rendered title credit lettering, retained byte-for-byte from the player-approved UI. Credits name the original game creators.",
+      "classification": "authored-text"
+    },
+    {
+      "resource": "alt/objects/object_ml_mag/gMlTitleText2Tex",
+      "source": "credits-line-2.png",
+      "source_sha256": "352b09c4e37294aeb0ba02a105ecba52ef0971437cc2dafe12a5810b6a7ee8b6",
+      "resource_sha256": "a8b81695e187fb474ee79774f9def3b728feec7452dc5c84a43f1cffe6d5d30a",
+      "header_hex": "000100005845544f01000000efbeaddeefbeadde0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "type": 8,
+      "width": 896,
+      "height": 96,
+      "flags": 1,
+      "h_byte_scale": 32.0,
+      "v_pixel_scale": 8.0,
+      "provenance": "Linkzenic-rendered title credit lettering, retained byte-for-byte from the player-approved UI. Credits name the original game creators.",
+      "classification": "authored-text"
+    }
+  ],
+  "held_for_provenance_review": [
+    "Missing Link HD logo: original 1000x463 input source unrecorded; preserved outside the distribution until verified."
+  ]
+}

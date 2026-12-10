@@ -527,6 +527,7 @@ endif() # NOT EMSCRIPTEN
 ################################################################################
 # Sub-projects
 ################################################################################
+include(CMake/TextureReferenceSupport.cmake)
 add_subdirectory(libultraship ${CMAKE_BINARY_DIR}/libultraship SYSTEM)
 quiet_target(libultraship "${WARNING_OVERRIDE}")
 target_compile_definitions(libultraship PUBLIC INCLUDE_MPQ_SUPPORT)

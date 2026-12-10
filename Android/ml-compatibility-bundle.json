@@ -6,40 +6,52 @@
       "kind": "graphics",
       "name": "MissingLink-Reloaded-HD",
       "file": "MissingLink-Reloaded-HD.o2r",
-      "source": "MissingLink-Reloaded-HD.o2r",
-      "sha256": "21b122d98e6df275c889e317ee8fb4ed55658414acd4353c47dbd5ffd0dd2c88",
-      "bytes": 44759579,
-      "legacy_sha256": []
+      "source": "MissingLink-Reloaded-References.o2r",
+      "sha256": "388dd6fff096816b2f4f740dc266f152dfadec182c4d0cae8980766fd9bde6f8",
+      "bytes": 28760,
+      "legacy_sha256": [
+        "21b122d98e6df275c889e317ee8fb4ed55658414acd4353c47dbd5ffd0dd2c88"
+      ],
+      "content_policy": "references-only"
     },
     {
       "priority": 20,
       "kind": "graphics",
       "name": "MissingLink-Assets-HD",
       "file": "MissingLink-Assets-HD.o2r",
-      "source": "MissingLink-Assets-HD.o2r",
-      "sha256": "64358e1b2e7e38a1981fcddedd7bd33dd8140f3ba2d981b3b7c8f8770d9b654e",
-      "bytes": 587267,
-      "legacy_sha256": []
+      "source": "MissingLink-Assets-References.o2r",
+      "sha256": "3b4260c04c2d73684b8ae4a64c9bc492846db07fbbfce2adb8cf4e9bdca0f6cf",
+      "bytes": 7522,
+      "legacy_sha256": [
+        "64358e1b2e7e38a1981fcddedd7bd33dd8140f3ba2d981b3b7c8f8770d9b654e"
+      ],
+      "content_policy": "references-only"
     },
     {
       "priority": 30,
       "kind": "graphics",
       "name": "Unbound-HD-UI",
       "file": "Unbound-HD-UI.o2r",
-      "source": "Unbound-HD-UI.o2r",
-      "sha256": "54971cdb2a0d82bda1f8f0ae0909b57864e10720e1eb951c1c2fdbb662ecda7d",
-      "bytes": 537759,
-      "legacy_sha256": []
+      "source": "Unbound-Authored-UI.o2r",
+      "sha256": "5db28e26fa8e8b3d28781e8943f59411b330ba3d399b29bb629d5f501d35107d",
+      "bytes": 18538,
+      "legacy_sha256": [
+        "54971cdb2a0d82bda1f8f0ae0909b57864e10720e1eb951c1c2fdbb662ecda7d"
+      ],
+      "content_policy": "authored-ui"
     },
     {
       "priority": 40,
       "kind": "graphics",
       "name": "MissingLink-HD-Compatibility",
       "file": "MissingLink-HD-Compatibility.o2r",
-      "source": "MissingLink-HD-Compatibility.o2r",
-      "sha256": "e7d54df7b98e36110a6714d1e8ab1afa45f3c7d3227794cf711d59869f738394",
-      "bytes": 28729,
-      "legacy_sha256": []
+      "source": "MissingLink-HD-Compatibility-References.o2r",
+      "sha256": "f74b02c4711aa4d1be96fd6f0e33d6c8c28ad272fcebe0f6570ba6ad32898d12",
+      "bytes": 23263,
+      "legacy_sha256": [
+        "e7d54df7b98e36110a6714d1e8ab1afa45f3c7d3227794cf711d59869f738394"
+      ],
+      "content_policy": "references-only"
     },
     {
       "priority": 50,
@@ -52,7 +64,8 @@
       "legacy_sha256": [
         "ba2d7a0bb6935483271c5d3eb049a3e2ffe4bbdc7ead05af893cc21992dd264f",
         "bb2c8fa8c176fad10f1783a3c9146790097fbb5ddc3cab72ccedf36035242b83"
-      ]
+      ],
+      "content_policy": "code"
     },
     {
       "priority": 60,
@@ -64,7 +77,8 @@
       "bytes": 874843,
       "legacy_sha256": [
         "ebea2dfacca5e2d7100c62a5b257b5f4bcc215e530d5131ae2726e65e36da2b9"
-      ]
+      ],
+      "content_policy": "game-overlay"
     }
   ]
 }

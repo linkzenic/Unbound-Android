@@ -25,7 +25,7 @@ android {
         }
         minSdkVersion 24
         targetSdkVersion 33
-        versionCode 34
+        versionCode 35
         versionName androidAppVersionName
     }
     signingConfigs {
@@ -165,6 +165,7 @@ tasks.register("generateExtractorVersion") {
 }
 // Bundled ML support is versioned independently of shaders/extractor YAML.
 // Reference the existing output directory; never copy large source archives into the checkout.
+apply from: "../asset-policy.gradle"
 def mlCatalogFile = file("../ml-compatibility-bundle.json")
 def mlCatalog = new groovy.json.JsonSlurper().parse(mlCatalogFile)
 def mlRequired = ['MissingLink-Reloaded-HD', 'MissingLink-Assets-HD', 'Unbound-HD-UI', 'MissingLink-HD-Compatibility', 'missinglink']
@@ -176,6 +177,8 @@ def mlAssetsDir = providers.gradleProperty("unboundMlAssetsDir").orElse("../../a
 def mlManifestFile = layout.buildDirectory.file("generated/mlBundle/bundle.tsv")
 tasks.register("generateMlBundleManifest") {
     inputs.file(mlCatalogFile)
+    inputs.file(file("../asset-policy.gradle"))
+    inputs.file(file("../../tools/graphics/authored-ui/provenance.json"))
     inputs.files(provider { mlCatalog.entries.collect { file(mlAssetsDir.get() + "/" + it.source) } })
     outputs.file(mlManifestFile)
     doLast {
@@ -194,6 +197,7 @@ tasks.register("generateMlBundleManifest") {
             if (digest.digest().encodeHex().toString() != entry.sha256) {
                 throw new GradleException("ML support checksum mismatch: ${entry.source}")
             }
+            validateMlAssetPolicy(entry as Map, archive)
             rows.add([entry.priority, entry.kind, entry.name, entry.file, entry.sha256,
                       entry.bytes, entry.legacy_sha256.join(",")].join("\t"))
         }
