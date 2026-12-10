@@ -17,6 +17,7 @@ enum class StoreModState {
     InstallsOnRestart,
     DisabledOnRestart,
     RemovedOnRestart,
+    Bundled,
 };
 
 struct StoreView {
@@ -27,6 +28,7 @@ struct StoreView {
     std::map<std::string, StoreModState> states;
     std::optional<StoreRelease> newerRelease;
     bool restartNeeded = false;
+    bool canCancel = false;
 };
 
 std::unique_lock<std::mutex> ModStore_LockView();
@@ -35,6 +37,7 @@ StoreView& ModStore_View();
 
 void ModStore_Refresh();
 void ModStore_Install(const std::vector<std::string>& ids);
+void ModStore_CancelDownload();
 void ModStore_Disable(const std::string& id);
 void ModStore_Enable(const std::string& id);
 void ModStore_Remove(const std::string& id);

@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_blkobj.c
  * Overlay: ovl_En_Blkobj
@@ -107,7 +108,7 @@ void EnBlkobj_DarkLinkFight(EnBlkobj* this, PlayState* play) {
         // Check for if all enemies are defeated with enemy randomizer or crowd control on.
         uint8_t roomCleared = (!CVarGetInteger(CVAR_ENHANCEMENT("RandomizedEnemies"), 0) &&
                                !(CVarGetInteger(CVAR_REMOTE_CROWD_CONTROL("Enabled"), 0)) &&
-                               Actor_Find(&play->actorCtx, ACTOR_EN_TORCH2, ACTORCAT_BOSS) == NULL) ||
+                               Actor_Find(&play->actorCtx, ACTOR_EN_TORCH2, NMQ_IsActive() ? ACTORCAT_ENEMY : ACTORCAT_BOSS) == NULL) ||
                               ((CVarGetInteger(CVAR_ENHANCEMENT("RandomizedEnemies"), 0) ||
                                 (CVarGetInteger(CVAR_REMOTE_CROWD_CONTROL("Enabled"), 0))) &&
                                Flags_GetTempClear(play, this->dyna.actor.room));

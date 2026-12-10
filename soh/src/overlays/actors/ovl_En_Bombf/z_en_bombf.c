@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_bombf.c
  * Overlay: ovl_En_Bombf
@@ -155,7 +156,7 @@ void EnBombf_GrowBomb(EnBombf* this, PlayState* play) {
                                                this->actor.world.pos.y, this->actor.world.pos.z, 0, 0, 0, 0);
             if (bombFlower != NULL) {
                 func_8002F5C4(&this->actor, &bombFlower->actor, play);
-                this->timer = 180;
+                this->timer = NMQ_IsActive() ? 166 : 180;
                 this->flowerBombScale = 0.0f;
                 Audio_PlayActorSound2(&this->actor, NA_SE_PL_PULL_UP_ROCK);
                 this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
@@ -175,7 +176,7 @@ void EnBombf_GrowBomb(EnBombf* this, PlayState* play) {
                 if (bombFlower != NULL) {
                     bombFlower->isFuseEnabled = 1;
                     bombFlower->timer = 0;
-                    this->timer = 180;
+                    this->timer = NMQ_IsActive() ? 26 : 180;
                     this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
                     this->flowerBombScale = 0.0f;
                 }
@@ -186,7 +187,7 @@ void EnBombf_GrowBomb(EnBombf* this, PlayState* play) {
                                                    this->actor.world.pos.y, this->actor.world.pos.z, 0, 0, 0, 0);
                 if (bombFlower != NULL) {
                     bombFlower->timer = 100;
-                    this->timer = 180;
+                    this->timer = NMQ_IsActive() ? 126 : 180;
                     this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
                     this->flowerBombScale = 0.0f;
                 }

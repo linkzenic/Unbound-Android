@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_fhg.c
  * Overlay: ovl_En_fHG
@@ -442,7 +443,7 @@ void EnfHG_SetupApproach(EnfHG* this, PlayState* play, s16 paintingIndex) {
         this->inPaintingVelZ = 1.0f;
     }
 
-    this->timers[0] = 100;
+    this->timers[0] = NMQ_IsActive() ? 50 : 100;
     this->actor.scale.x = 0.002f;
     this->actor.scale.y = 0.002f;
     this->actor.scale.z = 0.001f;
@@ -472,8 +473,8 @@ void EnfHG_Approach(EnfHG* this, PlayState* play) {
     }
     SkelAnime_Update(&this->skin.skelAnime);
     Math_ApproachF(&this->actor.scale.x, 0.011499999f, 1.0f, this->approachRate);
-    Math_ApproachF(&this->approachRate, 0.0002f, 1.0f, 0.0000015f);
-    Math_ApproachF(&this->actor.world.pos.y, 60.0f, 0.1f, 1.0f);
+    Math_ApproachF(&this->approachRate, NMQ_IsActive() ? 0.0004f : 0.0002f, 1.0f, NMQ_IsActive() ? 0.000006f : 0.0000015f);
+    Math_ApproachF(&this->actor.world.pos.y, 60.0f, 0.1f, NMQ_IsActive() ? 2.0f : 1.0f);
     this->actor.scale.y = this->actor.scale.x;
     if (this->timers[0] == 0) {
         osSyncPrintf("arg_data ------------------------------------>%d\n", this->actor.params);
@@ -617,7 +618,7 @@ void EnfHG_Damage(EnfHG* this, PlayState* play) {
         this->timers[0] = 140;
         this->actionFunc = EnfHG_Retreat;
         Animation_MorphToLoop(&this->skin.skelAnime, &gPhantomHorseRunningAnim, 0.0f);
-        if (bossGnd->actor.colChkInfo.health > 24) {
+        if (bossGnd->actor.colChkInfo.health > (NMQ_IsActive() ? 26 : 24)) {
             this->bossGndSignal = FHG_RIDE;
         } else {
             bossGnd->flyMode = GND_FLY_NEUTRAL;

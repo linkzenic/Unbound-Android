@@ -427,6 +427,15 @@ extern "C" const char* ModQuests_GetFileLabel(const char* fileQuest) {
     return quest != nullptr ? quest->declaration.label.c_str() : "MOD";
 }
 
+extern "C" const char* ModQuests_GetFileLogo(const char* fileQuest) {
+    if (fileQuest == nullptr || fileQuest[0] == '\0') return nullptr;
+    const ModQuest* quest = FindQuest(fileQuest);
+    if (quest == nullptr || quest->logoPath.empty() || !ResourceMgr_FileExists(quest->declaration.logo.c_str())) {
+        return nullptr;
+    }
+    return quest->logoPath.c_str();
+}
+
 extern "C" void ModQuests_ChooseModQuest(uint32_t index) {
     sChosen = GetQuestAt(index);
 }
@@ -458,6 +467,11 @@ extern "C" void ModQuests_ShowTitleWorld(void) {
 
 extern "C" void ModQuests_ShowGameWorld(void) {
     SetWorld("");
+}
+
+extern "C" bool ModQuests_UsesOcarinaSongAutosaveGuard(void) {
+    const ModQuest* quest = FindQuest(sActive);
+    return quest == nullptr || quest->declaration.ocarinaSongAutosaveGuard;
 }
 
 extern "C" const char* ModQuests_GetActive(void) {

@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_si.c
  * Overlay: En_Si
@@ -98,7 +99,7 @@ void func_80AFB768(EnSi* this, PlayState* play) {
                 if (GameInteractor_Should(VB_GIVE_ITEM_SKULL_TOKEN, true, this)) {
                     Item_Give(play, ITEM_SKULL_TOKEN);
                     if (GameInteractor_Should(VB_FREEZE_ON_SKULL_TOKEN, true)) {
-                        player->actor.freezeTimer = 10;
+                        player->actor.freezeTimer = NMQ_IsActive() ? 0 : 10;
                     }
                     Message_StartTextbox(play, TEXT_GS_NO_FREEZE, NULL);
                     Audio_PlayFanfare(NA_BGM_SMALL_ITEM_GET);
@@ -124,7 +125,7 @@ void func_80AFB89C(EnSi* this, PlayState* play) {
         if (GameInteractor_Should(VB_GIVE_ITEM_SKULL_TOKEN, true, this)) {
             Item_Give(play, ITEM_SKULL_TOKEN);
             if (GameInteractor_Should(VB_FREEZE_ON_SKULL_TOKEN, true)) {
-                player->actor.freezeTimer = 10;
+                player->actor.freezeTimer = NMQ_IsActive() ? 0 : 10;
             }
             Message_StartTextbox(play, TEXT_GS_NO_FREEZE, NULL);
             Audio_PlayFanfare(NA_BGM_SMALL_ITEM_GET);
@@ -136,9 +137,9 @@ void func_80AFB89C(EnSi* this, PlayState* play) {
 void func_80AFB950(EnSi* this, PlayState* play) {
     Player* player = GET_PLAYER(play);
 
-    if (Message_GetState(&play->msgCtx) != TEXT_STATE_CLOSING &&
+    if ((NMQ_IsActive() ? Message_GetState(&play->msgCtx) == TEXT_STATE_CLOSING : Message_GetState(&play->msgCtx) != TEXT_STATE_CLOSING) &&
         GameInteractor_Should(VB_FREEZE_ON_SKULL_TOKEN, true)) {
-        player->actor.freezeTimer = 10;
+        player->actor.freezeTimer = NMQ_IsActive() ? 0 : 10;
     } else {
         SET_GS_FLAGS((this->actor.params & 0x1F00) >> 8, this->actor.params & 0xFF);
         GameInteractor_ExecuteOnFlagSet(FLAG_GS_TOKEN, this->actor.params);

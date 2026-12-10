@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_boss_tw.h"
 #include "objects/gameplay_keep/gameplay_keep.h"
 #include "textures/boss_title_cards/object_tw.h"
@@ -545,12 +546,12 @@ void BossTw_Init(Actor* thisx, PlayState* play2) {
             // twinrova has been defeated.
             Actor_Kill(&this->actor);
             if (GameInteractor_Should(VB_SPAWN_BLUE_WARP, true, this)) {
-                Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_DOOR_WARP1, 600.0f, 230.0f, 0.0f, 0, 0, 0,
+                Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_DOOR_WARP1, (NMQ_IsActive() ? 160.0f : 600.0f), (NMQ_IsActive() ? 240.0f : 230.0f), 0.0f, 0, 0, 0,
                                    WARP_DUNGEON_ADULT);
             }
 
             if (GameInteractor_Should(VB_SPAWN_HEART_CONTAINER, true)) {
-                Actor_Spawn(&play->actorCtx, play, ACTOR_ITEM_B_HEART, -600.0f, 230.0f, 0.0f, 0, 0, 0, 0);
+                Actor_Spawn(&play->actorCtx, play, ACTOR_ITEM_B_HEART, (NMQ_IsActive() ? -160.0f : -600.0f), (NMQ_IsActive() ? 240.0f : 230.0f), 0.0f, 0, 0, 0, 0);
             }
         } else {
             sKotakePtr =
@@ -590,9 +591,9 @@ void BossTw_SetupTurnToPlayer(BossTw* this, PlayState* play) {
     this->actionFunc = BossTw_TurnToPlayer;
 
     if ((otherTw != NULL) && (otherTw->actionFunc == BossTw_ShootBeam)) {
-        this->timers[0] = 40;
+        this->timers[0] = NMQ_IsActive() ? 10 : 40;
     } else {
-        this->timers[0] = 60;
+        this->timers[0] = NMQ_IsActive() ? 10 : 60;
     }
 
     this->rotateSpeed = 0.0f;
@@ -733,9 +734,9 @@ void BossTw_SpawnGroundBlast(BossTw* this, PlayState* play, s16 blastType) {
                                         this->groundBlastPos.y, this->groundBlastPos.z, 0, 0, 0, TW_FIRE_BLAST_GROUND);
         if (groundBlast != NULL) {
             if (sTwinrovaPtr->actionFunc == BossTw_Wait) {
-                groundBlast->timers[0] = 100;
+                groundBlast->timers[0] = NMQ_IsActive() ? 150 : 100;
             } else {
-                groundBlast->timers[0] = 50;
+                groundBlast->timers[0] = NMQ_IsActive() ? 150 : 50;
             }
             sKoumePtr->workf[KM_GD_FLM_A] = sKoumePtr->workf[KM_GD_SMOKE_A] = sKoumePtr->workf[KM_GRND_CRTR_A] = 255.0f;
             sKoumePtr->workf[KM_GD_FLM_SCL] = 1.0f;
@@ -750,9 +751,9 @@ void BossTw_SpawnGroundBlast(BossTw* this, PlayState* play, s16 blastType) {
                                         this->groundBlastPos.y, this->groundBlastPos.z, 0, 0, 0, TW_ICE_BLAST_GROUND);
         if (groundBlast != NULL) {
             if (sTwinrovaPtr->actionFunc == BossTw_Wait) {
-                groundBlast->timers[0] = 100;
+                groundBlast->timers[0] = NMQ_IsActive() ? 150 : 100;
             } else {
-                groundBlast->timers[0] = 50;
+                groundBlast->timers[0] = NMQ_IsActive() ? 76 : 50;
             }
 
             sKotakePtr->workf[UNK_F11] = 50.0f;
@@ -1104,7 +1105,7 @@ void BossTw_ShootBeam(BossTw* this, PlayState* play) {
 
                         if (this->csState1 == 0) {
                             Math_ApproachF(&this->beamDist, 2.0f * sqrtf(SQ(xDiff) + SQ(yDiff) + SQ(zDiff)), 1.0f,
-                                           40.0f);
+                                           (NMQ_IsActive() ? 60.0f : 40.0f));
                         }
                     }
                 }
@@ -2792,19 +2793,19 @@ void BossTw_TwinrovaDeathCS(BossTw* this, PlayState* play) {
                 Player_SetCsActionWithHaltedActors(play, &this->actor, 7);
                 Audio_QueueSeqCmd(SEQ_PLAYER_BGM_MAIN << 24 | NA_BGM_BOSS_CLEAR);
                 if (GameInteractor_Should(VB_SPAWN_BLUE_WARP, true, this)) {
-                    Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_DOOR_WARP1, 600.0f, 230.0f, 0.0f, 0,
+                    Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_DOOR_WARP1, (NMQ_IsActive() ? 160.0f : 600.0f), (NMQ_IsActive() ? 240.0f : 230.0f), 0.0f, 0,
                                        0, 0, WARP_DUNGEON_ADULT);
                 }
 
                 if (GameInteractor_Should(VB_SPAWN_HEART_CONTAINER, true)) {
-                    Actor_Spawn(&play->actorCtx, play, ACTOR_ITEM_B_HEART, -600.0f, 230.f, 0.0f, 0, 0, 0, 0);
+                    Actor_Spawn(&play->actorCtx, play, ACTOR_ITEM_B_HEART, (NMQ_IsActive() ? -160.0f : -600.0f), (NMQ_IsActive() ? 240.0f : 230.0f), 0.0f, 0, 0, 0, 0);
                 }
 
                 this->actor.world.pos.y = -2000.0f;
                 this->workf[UNK_F18] = 0.0f;
                 sKoumePtr->visible = sKotakePtr->visible = false;
                 if (&this->subCamEye) {} // fixes regalloc, may be fake
-                Flags_SetClear(play, play->roomCtx.curRoom.num);
+                if (!NMQ_IsActive()) { Flags_SetClear(play, play->roomCtx.curRoom.num); }
             }
             break;
         case 4:
@@ -3156,7 +3157,7 @@ void BossTw_TwinrovaUpdate(Actor* thisx, PlayState* play2) {
             damage = CollisionCheck_GetSwordDamage(info->toucher.dmgFlags, play);
 
             if (damage == 0) {
-                damage = 2;
+                damage = NMQ_IsActive() ? 0 : 2;
             } else {
                 swordDamage = true;
             }
@@ -3960,7 +3961,7 @@ void BossTw_BlastFire(BossTw* this, PlayState* play) {
                     Actor_SetScale(&this->actor, 0.03f);
                     this->csState1 = 1;
                     xDiff = player->actor.world.pos.x - this->actor.world.pos.x;
-                    yDiff = (player->actor.world.pos.y + 30.0f) - this->actor.world.pos.y;
+                    yDiff = (player->actor.world.pos.y + (NMQ_IsActive() ? -60.0f : 30.0f)) - this->actor.world.pos.y;
                     zDiff = player->actor.world.pos.z - this->actor.world.pos.z;
                     // yaw
                     this->actor.world.rot.y = Math_FAtan2F(xDiff, zDiff) * (32768 / M_PI);
@@ -4150,7 +4151,7 @@ void BossTw_BlastIce(BossTw* this, PlayState* play) {
                     Actor_SetScale(&this->actor, 0.03f);
                     this->csState1 = 1;
                     xDiff = player->actor.world.pos.x - this->actor.world.pos.x;
-                    yDiff = (player->actor.world.pos.y + 30.0f) - this->actor.world.pos.y;
+                    yDiff = (player->actor.world.pos.y + (NMQ_IsActive() ? -60.0f : 30.0f)) - this->actor.world.pos.y;
                     zDiff = player->actor.world.pos.z - this->actor.world.pos.z;
                     this->actor.world.rot.y = Math_FAtan2F(xDiff, zDiff) * (32768 / M_PI);
                     xzDist = sqrtf(SQ(xDiff) + SQ(zDiff));
@@ -5215,7 +5216,7 @@ void BossTw_TwinrovaChargeBlast(BossTw* this, PlayState* play) {
     Math_ApproachS(&this->actor.shape.rot.y, this->actor.yawTowardsPlayer, 5, 0x1000);
 
     if (Animation_OnFrame(&this->skelAnime, this->workf[ANIM_SW_TGT])) {
-        if ((s8)this->actor.colChkInfo.health < 10) {
+        if ((s8)this->actor.colChkInfo.health < (NMQ_IsActive() ? 255 : 10)) {
             sTwinrovaBlastType = Rand_ZeroFloat(1.99f);
         } else {
             if (++sFixedBlatSeq >= 4) {
@@ -5297,7 +5298,7 @@ void BossTw_TwinrovaShootBlast(BossTw* this, PlayState* play) {
 void BossTw_TwinrovaSetupDoneBlastShoot(BossTw* this, PlayState* play) {
     this->actionFunc = BossTw_TwinrovaDoneBlastShoot;
     Animation_MorphToLoop(&this->skelAnime, &gTwinrovaHoverAnim, -10.0f);
-    this->timers[1] = 60;
+    this->timers[1] = NMQ_IsActive() ? 0 : 60;
 }
 
 void BossTw_TwinrovaDoneBlastShoot(BossTw* this, PlayState* play) {
@@ -5318,7 +5319,7 @@ void BossTw_TwinrovaDoneBlastShoot(BossTw* this, PlayState* play) {
 void BossTw_TwinrovaDamage(BossTw* this, PlayState* play, u8 damage) {
     if (this->actionFunc != BossTw_TwinrovaStun) {
         Animation_MorphToPlayOnce(&this->skelAnime, &gTwinrovaChargedAttackHitAnim, -15.0f);
-        this->timers[0] = 150;
+        this->timers[0] = NMQ_IsActive() ? 110 : 150;
         this->timers[1] = 20;
         this->csState1 = 0;
         this->actor.velocity.y = 0.0f;
@@ -5410,7 +5411,7 @@ void BossTw_TwinrovaSetupGetUp(BossTw* this, PlayState* play) {
     Animation_MorphToPlayOnce(&this->skelAnime, &gTwinrovaStunEndAnim, 0.0f);
     this->workf[ANIM_SW_TGT] = Animation_GetLastFrame(&gTwinrovaStunEndAnim);
     this->actionFunc = BossTw_TwinrovaGetUp;
-    this->timers[0] = 50;
+    this->timers[0] = NMQ_IsActive() ? 0 : 50;
 }
 
 void BossTw_TwinrovaGetUp(BossTw* this, PlayState* play) {
@@ -5435,13 +5436,13 @@ void BossTw_TwinrovaSetupFly(BossTw* this, PlayState* play) {
     Player* player = GET_PLAYER(play);
 
     do {
-        this->work[TW_PLLR_IDX] += (s16)(((s16)Rand_ZeroFloat(2.99f)) + 1);
+        this->work[TW_PLLR_IDX] += (s16)(((s16)Rand_ZeroFloat(NMQ_IsActive() ? 3.99f : 2.99f)) + 1);
         this->work[TW_PLLR_IDX] %= 4;
         this->targetPos = sTwinrovaPillarPos[this->work[TW_PLLR_IDX]];
         xDiff = this->targetPos.x - player->actor.world.pos.x;
         zDiff = this->targetPos.z - player->actor.world.pos.z;
         xzDist = SQ(xDiff) + SQ(zDiff);
-    } while (!(xzDist > SQ(300.0f)));
+    } while (!NMQ_IsActive() && !(xzDist > SQ(300.0f)));
 
     this->targetPos.y = 480.0f;
     xDiff = this->targetPos.x - this->actor.world.pos.x;
@@ -5486,7 +5487,7 @@ void BossTw_TwinrovaFly(BossTw* this, PlayState* play) {
     Math_ApproachF(&this->actor.world.pos.z, this->targetPos.z, 0.1f, fabsf(this->actor.velocity.z) * 1.5f);
 
     if (xzDist < 200.0f) {
-        BossTw_TwinrovaSetupArriveAtTarget(this, play);
+        (NMQ_IsActive() ? BossTw_TwinrovaSetupChargeBlast : BossTw_TwinrovaSetupArriveAtTarget)(this, play);
     }
 }
 

@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_gb.c
  * Overlay: ovl_En_Gb
@@ -357,7 +358,7 @@ void func_80A2FA50(EnGb* this, PlayState* play) {
 void func_80A2FB40(EnGb* this, PlayState* play) {
     if (Message_GetState(&play->msgCtx) == TEXT_STATE_DONE && Message_ShouldAdvance(play)) {
         if (GameInteractor_Should(VB_GIVE_ITEM_FROM_POE_COLLECTOR, true, this)) {
-            Actor_OfferGetItem(&this->dyna.actor, play, GI_BOTTLE, 100.0f, 10.0f);
+            Actor_OfferGetItem(&this->dyna.actor, play, NMQ_IsActive() ? GI_ARROW_ICE : GI_BOTTLE, 100.0f, 10.0f);
             this->actionFunc = func_80A2FBB0;
         }
     }
@@ -368,7 +369,7 @@ void func_80A2FBB0(EnGb* this, PlayState* play) {
         this->dyna.actor.parent = NULL;
         this->actionFunc = func_80A2FC0C;
     } else {
-        Actor_OfferGetItem(&this->dyna.actor, play, GI_BOTTLE, 100.0f, 10.0f);
+        Actor_OfferGetItem(&this->dyna.actor, play, NMQ_IsActive() ? GI_ARROW_ICE : GI_BOTTLE, 100.0f, 10.0f);
     }
 }
 

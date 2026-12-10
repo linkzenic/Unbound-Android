@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_bg_po_event.c
  * Overlay: ovl_Bg_Po_Event
@@ -269,7 +270,7 @@ void BgPoEvent_BlockShake(BgPoEvent* this, PlayState* play) {
     if (this->timer == 0) {
         this->dyna.actor.world.pos.x = this->dyna.actor.home.pos.x;
         sPuzzleState = 0;
-        this->timer = 60;
+        this->timer = NMQ_IsActive() ? 0 : 60;
         this->actionFunc = BgPoEvent_BlockFall;
     }
 }
@@ -435,15 +436,15 @@ void BgPoEvent_BlockReset(BgPoEvent* this, PlayState* play) {
         player->stateFlags2 &= ~PLAYER_STATE2_MOVING_DYNAPOLY;
         this->dyna.unk_150 = 0.0f;
     }
-    if (Math_StepToF(&this->dyna.actor.world.pos.y, 493.0f, 1.0f) &&
+    if (Math_StepToF(&this->dyna.actor.world.pos.y, 493.0f, NMQ_IsActive() ? 4.0f : 1.0f) &&
         Math_ScaledStepToS(&this->dyna.actor.shape.rot.z, this->dyna.actor.world.rot.z - 0x4000, 0x400)) {
 
         this->index = (this->index + 1) % 4;
         this->actionFunc = BgPoEvent_BlockFall;
         sPuzzleState = 0;
         if (this->type == 1) {
-            this->timer += 10;
-            this->timer = CLAMP_MAX(this->timer, 120);
+            this->timer += NMQ_IsActive() ? 60 : 10;
+            this->timer = CLAMP_MAX(this->timer, NMQ_IsActive() ? 60 : 120);
         }
     }
 }

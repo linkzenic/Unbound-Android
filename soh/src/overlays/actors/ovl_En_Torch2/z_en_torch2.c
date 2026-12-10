@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_torch2.c
  * Overlay: ovl_En_Torch2
@@ -131,7 +132,7 @@ void EnTorch2_Init(Actor* thisx, PlayState* play2) {
 
     // Change Dark Link to regular enemy instead of boss with enemy randomizer and crowd control.
     // This way Dark Link will be considered for "clear enemy" rooms properly.
-    if (CVarGetInteger(CVAR_ENHANCEMENT("RandomizedEnemies"), 0) ||
+    if (NMQ_IsActive() || CVarGetInteger(CVAR_ENHANCEMENT("RandomizedEnemies"), 0) ||
         (CVarGetInteger(CVAR_REMOTE_CROWD_CONTROL("Enabled"), 0))) {
         Actor_ChangeCategory(play, &play->actorCtx, thisx, ACTORCAT_ENEMY);
     }
@@ -147,7 +148,7 @@ void EnTorch2_Init(Actor* thisx, PlayState* play2) {
     this->meleeWeaponQuads[0].base.atFlags = this->meleeWeaponQuads[1].base.atFlags = AT_ON | AT_TYPE_ENEMY;
     this->meleeWeaponQuads[0].base.acFlags = this->meleeWeaponQuads[1].base.acFlags = AC_ON | AC_HARD | AC_TYPE_PLAYER;
     this->meleeWeaponQuads[0].base.colType = this->meleeWeaponQuads[1].base.colType = COLTYPE_METAL;
-    this->meleeWeaponQuads[0].info.toucher.damage = this->meleeWeaponQuads[1].info.toucher.damage = 8;
+    this->meleeWeaponQuads[0].info.toucher.damage = this->meleeWeaponQuads[1].info.toucher.damage = NMQ_IsActive() ? 16 : 8;
     this->meleeWeaponQuads[0].info.bumperFlags = this->meleeWeaponQuads[1].info.bumperFlags = BUMP_ON;
     this->shieldQuad.base.atFlags = AT_ON | AT_TYPE_ENEMY;
     this->shieldQuad.base.acFlags = AC_ON | AC_HARD | AC_TYPE_PLAYER;
@@ -165,7 +166,7 @@ void EnTorch2_Init(Actor* thisx, PlayState* play2) {
     sJumpslashFlag = false;
     sCounterState = sStaggerTimer = sStaggerCount = 0;
     sLastSwordAnim = 0;
-    sAlpha = 95;
+    sAlpha = NMQ_IsActive() ? 255 : 95;
     sSpawnPoint = this->actor.home.pos;
 }
 
@@ -199,7 +200,7 @@ s32 EnTorch2_SwingSword(PlayState* play, Input* input, Player* this) {
     if ((this->linearVelocity < 0.0f) || (player->linearVelocity < 0.0f)) {
         return 0;
     }
-    if (gSaveContext.health < 0x50) {
+    if (!NMQ_IsActive() && gSaveContext.health < 0x50) {
         attackDelay = 15;
         noAttackChance += 0.3f;
     }
@@ -313,7 +314,7 @@ void EnTorch2_Update(Actor* thisx, PlayState* play2) {
                  *  creating a hole in his defenses. This also makes Dark Link harder at low
                  *  health, while the other health checks are intended to make him easier.
                  */
-                if ((gSaveContext.health < 0x50) && (sCounterState != 0)) {
+                if ((NMQ_IsActive() || gSaveContext.health < 0x50) && (sCounterState != 0)) {
                     sCounterState = 0;
                     sStaggerTimer = 50;
                 }
@@ -530,7 +531,7 @@ void EnTorch2_Update(Actor* thisx, PlayState* play2) {
         case ENTORCH2_DAMAGE:
             this->meleeWeaponState = 0;
             input->cur.stick_x = input->cur.stick_y = 0;
-            if ((this->invincibilityTimer > 0) && (this->actor.world.pos.y < (this->actor.floorHeight - 160.0f))) {
+            if ((this->invincibilityTimer > 0) && (NMQ_IsActive() || (this->actor.world.pos.y < (this->actor.floorHeight - 160.0f)))) {
                 this->stateFlags3 &= ~PLAYER_STATE3_IGNORE_CEILING_FLOOR_WATER;
                 this->actor.flags |= ACTOR_FLAG_ATTENTION_ENABLED;
                 this->invincibilityTimer = 0;
@@ -677,7 +678,7 @@ void EnTorch2_Update(Actor* thisx, PlayState* play2) {
          *  lock on Link. If he presses A while not locked on, he'll put his sword away.
          *  This clears his held item param permanently and makes him unable to attack.
          */
-        input->cur.button = 0;
+        input->cur.button = NMQ_IsActive() ? (input->cur.button & BTN_Z) : 0;
         input->press.button = 0;
         this->linearVelocity = 0.0f;
     }
@@ -689,8 +690,8 @@ void EnTorch2_Update(Actor* thisx, PlayState* play2) {
      * if he's had to counter with enough different sword animations in a row.
      */
     if (this->linearVelocity == -18.0f) {
-        staggerThreshold = (u32)Rand_CenteredFloat(2.0f) + 6;
-        if (gSaveContext.health < 0x50) {
+        staggerThreshold = (u32)Rand_CenteredFloat(NMQ_IsActive() ? 4.0f : 2.0f) + (NMQ_IsActive() ? 4 : 6);
+        if (!NMQ_IsActive() && gSaveContext.health < 0x50) {
             staggerThreshold = (u32)Rand_CenteredFloat(2.0f) + 3;
         }
         if (this->actor.xzDistToPlayer > 80.0f) {

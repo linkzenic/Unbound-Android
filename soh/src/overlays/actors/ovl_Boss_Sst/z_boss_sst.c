@@ -1,3 +1,5 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+#include <string.h>
 /*
  * File: z_boss_sst.c
  * Overlay: ovl_Boss_Sst
@@ -63,6 +65,8 @@ void BossSst_DrawHead(Actor* thisx, PlayState* play);
 void BossSst_UpdateEffect(Actor* thisx, PlayState* play);
 void BossSst_DrawEffect(Actor* thisx, PlayState* play);
 void BossSst_Reset(void);
+void BossSst_HandSetupReadyPunch(BossSst* this);
+void BossSst_HandSetupReadyGrab(BossSst* this);
 
 void BossSst_HeadSfx(BossSst* this, u16 sfxId);
 
@@ -295,6 +299,12 @@ void BossSst_Init(Actor* thisx, PlayState* play2) {
     Collider_InitCylinder(play, &this->colliderCyl);
     Collider_InitJntSph(play, &this->colliderJntSph);
     CollisionCheck_SetInfo(&this->actor.colChkInfo, &sDamageTable, &sColChkInfoInit);
+    if (NMQ_IsActive()) {
+        static DamageTable nmqDamageTable;
+        memcpy(&nmqDamageTable, &sDamageTable, sizeof(nmqDamageTable));
+        nmqDamageTable.table[0] = DMG_ENTRY(1, 0);
+        this->actor.colChkInfo.damageTable = &nmqDamageTable;
+    }
     Flags_SetSwitch(play, 0x14);
     if (this->actor.params == BONGO_HEAD) {
         sFloor = (BgSstFloor*)Actor_Spawn(&play->actorCtx, play, ACTOR_BG_SST_FLOOR, sRoomCenter.x, sRoomCenter.y,
@@ -657,7 +667,7 @@ void BossSst_HeadWait(BossSst* this, PlayState* play) {
 }
 
 void BossSst_HeadSetupNeutral(BossSst* this) {
-    this->timer = 127;
+    this->timer = NMQ_IsActive() ? 63 : 127;
     this->ready = false;
     this->actionFunc = BossSst_HeadNeutral;
 }
@@ -751,12 +761,12 @@ void BossSst_HeadCharge(BossSst* this, PlayState* play) {
 
     if (!this->ready && Animation_OnFrame(&this->skelAnime, 6.0f)) {
         this->ready = true;
-        this->actor.speedXZ = 0.25f;
+        this->actor.speedXZ = NMQ_IsActive() ? 2.0f : 0.25f;
         this->skelAnime.playSpeed = 0.2f;
     }
 
     this->actor.speedXZ *= 1.25f;
-    this->actor.speedXZ = CLAMP_MAX(this->actor.speedXZ, 45.0f);
+    this->actor.speedXZ = CLAMP_MAX(this->actor.speedXZ, NMQ_IsActive() ? 90.0f : 45.0f);
 
     if (this->ready) {
         if (Math_SmoothStepToF(&this->radius, 650.0f, 0.4f, this->actor.speedXZ, 1.0f) < 10.0f) {
@@ -786,7 +796,7 @@ void BossSst_HeadCharge(BossSst* this, PlayState* play) {
         this->colliderJntSph.base.atFlags &= ~(AT_ON | AT_HIT);
         sHands[LEFT]->colliderJntSph.base.atFlags &= ~(AT_ON | AT_HIT);
         sHands[RIGHT]->colliderJntSph.base.atFlags &= ~(AT_ON | AT_HIT);
-        Actor_SetPlayerKnockbackLargeNoDamage(play, &this->actor, 10.0f, this->actor.shape.rot.y, 5.0f);
+        Actor_SetPlayerKnockbackLargeNoDamage(play, &this->actor, NMQ_IsActive() ? 20.0f : 10.0f, this->actor.shape.rot.y, 5.0f);
         Player_PlaySfx(&GET_PLAYER(play)->actor, NA_SE_PL_BODY_HIT);
     }
 }
@@ -910,7 +920,7 @@ void BossSst_HeadVulnerable(BossSst* this, PlayState* play) {
     Math_StepToF(&sHandOffsets[LEFT].x, 200.0f, 20.0f);
     Math_StepToF(&sHandOffsets[RIGHT].x, -200.0f, 20.0f);
     if (CHECK_FLAG_ALL(this->actor.flags, ACTOR_FLAG_HOOKSHOT_ATTACHED)) {
-        this->timer += 2;
+        this->timer += NMQ_IsActive() ? 0 : 2;
         this->timer = CLAMP_MAX(this->timer, 50);
     } else {
         if (this->timer != 0) {
@@ -1210,7 +1220,7 @@ void BossSst_HeadFinish(BossSst* this, PlayState* play) {
             Actor_Kill(&this->actor);
             Actor_Kill(&sHands[LEFT]->actor);
             Actor_Kill(&sHands[RIGHT]->actor);
-            Flags_SetClear(play, play->roomCtx.curRoom.num);
+            if (!NMQ_IsActive()) { Flags_SetClear(play, play->roomCtx.curRoom.num); }
         }
     } else if (this->effects[0].alpha == 0) {
         if (GameInteractor_Should(VB_SPAWN_BLUE_WARP, true, this)) {
@@ -1249,7 +1259,7 @@ void BossSst_HandSetupWait(BossSst* this) {
     this->colliderJntSph.base.atFlags &= ~(AT_ON | AT_HIT);
     Animation_MorphToLoop(&this->skelAnime, sHandIdleAnims[this->actor.params], 5.0f);
     this->ready = false;
-    this->timer = 20;
+    this->timer = NMQ_IsActive() ? 0 : 20;
     this->actionFunc = BossSst_HandWait;
 }
 
@@ -1290,7 +1300,7 @@ void BossSst_HandSetupDownbeat(BossSst* this) {
 void BossSst_HandDownbeat(BossSst* this, PlayState* play) {
     SkelAnime_Update(&this->skelAnime);
     if (HAND_STATE(OTHER_HAND(this)) == HAND_DAMAGED) {
-        BossSst_HandSetupWait(this);
+        (NMQ_IsActive() ? BossSst_HandSetupReadyPunch : BossSst_HandSetupWait)(this);
     } else {
         if (this->timer != 0) {
             this->timer--;
@@ -1310,7 +1320,7 @@ void BossSst_HandDownbeat(BossSst* this, PlayState* play) {
                 if (this->ready) {
                     BossSst_HandSelectAttack(this);
                 } else {
-                    BossSst_HandSetupWait(this);
+                    if (NMQ_IsActive()) { BossSst_HandSelectAttack(this); } else { BossSst_HandSetupWait(this); }
                 }
             } else {
                 BossSst_HandSetupDownbeatEnd(this);
@@ -1330,7 +1340,7 @@ void BossSst_HandSetupDownbeatEnd(BossSst* this) {
 void BossSst_HandDownbeatEnd(BossSst* this, PlayState* play) {
     SkelAnime_Update(&this->skelAnime);
     if (HAND_STATE(OTHER_HAND(this)) == HAND_DAMAGED) {
-        BossSst_HandSetupWait(this);
+        (NMQ_IsActive() ? BossSst_HandSetupReadyPunch : BossSst_HandSetupWait)(this);
     } else {
         Math_SmoothStepToF(&this->actor.world.pos.y, ROOM_CENTER_Y + 40.0f, 0.5f, 20.0f, 3.0f);
         Math_ScaledStepToS(&this->actor.shape.rot.x, -0x800, 0x100);
@@ -1353,7 +1363,7 @@ void BossSst_HandSetupOffbeat(BossSst* this) {
 void BossSst_HandOffbeat(BossSst* this, PlayState* play) {
     SkelAnime_Update(&this->skelAnime);
     if (HAND_STATE(OTHER_HAND(this)) == HAND_DAMAGED) {
-        BossSst_HandSetupWait(this);
+        (NMQ_IsActive() ? BossSst_HandSetupReadyPunch : BossSst_HandSetupWait)(this);
     } else {
         if (this->timer != 0) {
             this->timer--;
@@ -1382,7 +1392,7 @@ void BossSst_HandSetupOffbeatEnd(BossSst* this) {
 void BossSst_HandOffbeatEnd(BossSst* this, PlayState* play) {
     SkelAnime_Update(&this->skelAnime);
     if (HAND_STATE(OTHER_HAND(this)) == HAND_DAMAGED) {
-        BossSst_HandSetupWait(this);
+        (NMQ_IsActive() ? BossSst_HandSetupReadyPunch : BossSst_HandSetupWait)(this);
     } else {
         Math_SmoothStepToF(&this->actor.world.pos.y, ROOM_CENTER_Y + 40.0f, 0.5f, 20.0f, 3.0f);
         Math_ScaledStepToS(&this->actor.shape.rot.x, -0x400, 0xA0);
@@ -1392,7 +1402,7 @@ void BossSst_HandOffbeatEnd(BossSst* this, PlayState* play) {
             if (this->ready) {
                 BossSst_HandSelectAttack(this);
             } else {
-                BossSst_HandSetupWait(this);
+                if (NMQ_IsActive()) { BossSst_HandSelectAttack(this); } else { BossSst_HandSetupWait(this); }
             }
         } else if ((sHead->actionFunc != BossSst_HeadIntro) && ((sHead->timer % 7) == 5) &&
                    ((sHead->timer % 28) != 5)) {
@@ -1423,7 +1433,7 @@ void BossSst_HandSetupRetreat(BossSst* this) {
     BossSst_HandSetInvulnerable(this, false);
     this->timer = 0;
     this->actionFunc = BossSst_HandRetreat;
-    this->actor.speedXZ = 3.0f;
+    this->actor.speedXZ = NMQ_IsActive() ? 6.0f : 3.0f;
 }
 
 void BossSst_HandRetreat(BossSst* this, PlayState* play) {
@@ -1454,7 +1464,7 @@ void BossSst_HandRetreat(BossSst* this, PlayState* play) {
         Actor_PlaySfx_Flagged(&this->actor, NA_SE_EN_SHADEST_HAND_FLY - SFX_FLAG);
         if ((Math_SmoothStepToF(&this->actor.world.pos.y, ROOM_CENTER_Y + 250.0f, 0.5f, 70.0f, 5.0f) < 1.0f) &&
             inPosition && (diff < 10.0f)) {
-            this->timer = 8;
+            this->timer = NMQ_IsActive() ? 5 : 8;
         }
     }
 }
@@ -1481,7 +1491,7 @@ void BossSst_HandReadySlam(BossSst* this, PlayState* play) {
 
         if (Math_StepToF(&this->actor.world.pos.y, ROOM_CENTER_Y + 300.0f, 30.0f) &&
             (this->actor.xzDistToPlayer < 140.0f)) {
-            this->timer = 20;
+            this->timer = NMQ_IsActive() ? 6 : 20;
         }
         Math_ScaledStepToS(&this->actor.shape.rot.x, -0x1000, 0x100);
         Math_ApproachF(&this->actor.world.pos.x, player->actor.world.pos.x, 0.5f, 40.0f);
@@ -1512,15 +1522,15 @@ void BossSst_HandSlam(BossSst* this, PlayState* play) {
 
         if (this->timer == 0) {
             if (this->colliderJntSph.base.acFlags & AC_ON) {
-                BossSst_HandSetupEndSlam(this);
+                (NMQ_IsActive() ? BossSst_HandSetupReadyGrab : BossSst_HandSetupEndSlam)(this);
             } else {
                 this->colliderJntSph.base.acFlags |= AC_ON;
-                BossSst_HandSetupWait(this);
+                (NMQ_IsActive() ? BossSst_HandSetupReadyPunch : BossSst_HandSetupWait)(this);
             }
         }
     } else {
         if (this->ready) {
-            this->timer = 30;
+            this->timer = NMQ_IsActive() ? 3 : 30;
             this->colliderJntSph.base.atFlags &= ~(AT_ON | AT_HIT);
         } else {
             this->actor.velocity.y *= 1.5f;
@@ -1561,7 +1571,7 @@ void BossSst_HandReadySweep(BossSst* this, PlayState* play) {
     s32 inPosition;
 
     SkelAnime_Update(&this->skelAnime);
-    inPosition = Math_StepToF(&this->actor.world.pos.y, ROOM_CENTER_Y + 50.0f, 4.0f);
+    inPosition = Math_StepToF(&this->actor.world.pos.y, ROOM_CENTER_Y + (NMQ_IsActive() ? 35.0f : 50.0f), 4.0f);
     inPosition &= Math_ScaledStepToS(&this->actor.shape.rot.y, this->targetYaw, 0x200);
     inPosition &= Math_ScaledStepToS(&this->actor.world.rot.y, this->targetYaw, 0x400);
     inPosition &= (Math_SmoothStepToF(&this->radius, sHead->actor.xzDistToPlayer, 0.5f, 60.0f, 1.0f) < 10.0f);
@@ -1596,7 +1606,7 @@ void BossSst_HandSweep(BossSst* this, PlayState* play) {
 
     if (!Math_SmoothStepToS(&this->actor.shape.rot.y, this->targetYaw, 4, this->handAngSpeed, 0x10)) {
         this->colliderJntSph.base.ocFlags1 &= ~OC1_NO_PUSH;
-        BossSst_HandSetupRetreat(this);
+        (NMQ_IsActive() ? BossSst_HandSetupReadySlam : BossSst_HandSetupRetreat)(this);
     } else if (this->colliderJntSph.base.atFlags & AT_HIT) {
         this->colliderJntSph.base.atFlags &= ~(AT_ON | AT_HIT);
         this->ready = true;
@@ -1609,7 +1619,7 @@ void BossSst_HandSweep(BossSst* this, PlayState* play) {
         }
     }
 
-    if (!this->ready && ((player->cylinder.dim.height > 40.0f) || (player->actor.world.pos.y > 1.0f))) {
+    if (!this->ready && ((player->cylinder.dim.height > (NMQ_IsActive() ? 20.0f : 40.0f)) || (player->actor.world.pos.y > 1.0f))) {
         this->colliderJntSph.base.atFlags |= AT_ON;
         this->colliderJntSph.base.ocFlags1 &= ~OC1_NO_PUSH;
     } else {
@@ -1636,11 +1646,11 @@ void BossSst_HandReadyPunch(BossSst* this, PlayState* play) {
 }
 
 void BossSst_HandSetupPunch(BossSst* this) {
-    this->actor.speedXZ = 0.5f;
-    Animation_MorphToPlayOnce(&this->skelAnime, sHandFistPoses[this->actor.params], 5.0f);
+    this->actor.speedXZ = NMQ_IsActive() ? 2.0f : 0.5f;
+    Animation_MorphToPlayOnce(&this->skelAnime, sHandFistPoses[this->actor.params], NMQ_IsActive() ? 2.0f : 5.0f);
     BossSst_HandSetInvulnerable(this, true);
     this->targetRoll = this->vParity * 0x3F00;
-    BossSst_HandSetDamage(this, 0x10);
+    BossSst_HandSetDamage(this, NMQ_IsActive() ? 0x18 : 0x10);
     this->actionFunc = BossSst_HandPunch;
 }
 
@@ -1652,7 +1662,7 @@ void BossSst_HandPunch(BossSst* this, PlayState* play) {
     }
 
     this->actor.speedXZ *= 1.25f;
-    this->actor.speedXZ = CLAMP_MAX(this->actor.speedXZ, 50.0f);
+    this->actor.speedXZ = CLAMP_MAX(this->actor.speedXZ, NMQ_IsActive() ? 60.0f : 50.0f);
 
     this->actor.world.pos.x += this->actor.speedXZ * Math_SinS(this->actor.shape.rot.y);
     this->actor.world.pos.z += this->actor.speedXZ * Math_CosS(this->actor.shape.rot.y);
@@ -1660,7 +1670,7 @@ void BossSst_HandPunch(BossSst* this, PlayState* play) {
         BossSst_HandSetupRetreat(this);
     } else if (this->colliderJntSph.base.atFlags & AT_HIT) {
         Player_PlaySfx(&GET_PLAYER(play)->actor, NA_SE_PL_BODY_HIT);
-        Actor_SetPlayerKnockbackLargeNoDamage(play, &this->actor, 10.0f, this->actor.shape.rot.y, 5.0f);
+        Actor_SetPlayerKnockbackLargeNoDamage(play, &this->actor, NMQ_IsActive() ? 15.0f : 10.0f, this->actor.shape.rot.y, 5.0f);
         BossSst_HandSetupRetreat(this);
     }
 
@@ -1707,7 +1717,7 @@ void BossSst_HandReadyClap(BossSst* this, PlayState* play) {
         this->actor.world.pos.x = Math_SinS(this->actor.world.rot.y) * this->radius + sHead->actor.world.pos.x;
         this->actor.world.pos.z = Math_CosS(this->actor.world.rot.y) * this->radius + sHead->actor.world.pos.z;
     } else if (OTHER_HAND(this)->ready) {
-        this->timer = 20;
+        this->timer = NMQ_IsActive() ? 6 : 20;
     }
 }
 
@@ -1717,7 +1727,7 @@ void BossSst_HandSetupClap(BossSst* this) {
     this->handMaxSpeed = 0x240;
     this->handAngSpeed = 0;
     this->ready = false;
-    BossSst_HandSetDamage(this, 0x20);
+    BossSst_HandSetDamage(this, NMQ_IsActive() ? 0x30 : 0x20);
     this->actionFunc = BossSst_HandClap;
 }
 
@@ -2504,13 +2514,13 @@ void BossSst_HandSelectAttack(BossSst* this) {
     if (randInt == 0) {
         BossSst_HandSetupReadySlam(this);
     } else if (randInt == 1) {
-        BossSst_HandSetupReadySweep(this);
+        (NMQ_IsActive() ? BossSst_HandSetupReadyPunch : BossSst_HandSetupReadySweep)(this);
     } else if (randInt == 2) {
         BossSst_HandSetupReadyPunch(this);
     } else if (randInt == 5) {
         BossSst_HandSetupReadyClap(this);
     } else { // randInt == 3 || randInt == 4
-        BossSst_HandSetupReadyGrab(this);
+        (NMQ_IsActive() ? BossSst_HandSetupReadySweep : BossSst_HandSetupReadyGrab)(this);
     }
 }
 

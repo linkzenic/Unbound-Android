@@ -60,6 +60,8 @@ const char* DescribeState(StoreModState state) {
             return "not installed";
         case StoreModState::Installed:
             return "installed";
+        case StoreModState::Bundled:
+            return "included with Unbound";
         case StoreModState::Outdated:
             return "update available";
         case StoreModState::Disabled:
@@ -106,6 +108,7 @@ std::string Join(const std::vector<std::string>& values) {
 void DrawModTooltip(const StoreMod& mod) {
     std::string text = mod.description.empty() ? mod.name : mod.description;
     text += "\n\nBy " + mod.author + " (" + mod.repository + ")";
+    if (mod.androidBuild) text += "\nAndroid build published by Linkzenic";
     if (!mod.permissions.empty()) {
         text += "\nPermissions: " + Join(mod.permissions);
     }
@@ -119,6 +122,10 @@ void DrawModLabel(const StoreView& view, const StoreMod& mod) {
     ImGui::SameLine();
     ImGui::TextDisabled("v%s", mod.version.c_str());
     ImGui::SameLine();
+    if (mod.androidBuild) {
+        ImGui::SameLine();
+        ImGui::TextDisabled("Android");
+    }
     const StoreModState state = StateOf(view, mod.id);
     ImGui::TextColored(StateColor(state), "%s", DescribeState(state));
 }
@@ -325,6 +332,10 @@ void DrawPackDetails(const StoreView& view, const StorePack& pack, Actions& acti
     std::vector<std::string> selected;
     for (const auto& id : pack.mods) {
         const auto& mod = view.catalog.mods.at(id);
+        if (StateOf(view, id) == StoreModState::Bundled) {
+            ImGui::Text("%s — included with Unbound", ModStore_DisplayName(mod).c_str());
+            continue;
+        }
         bool checked = unchecked.count(id) == 0;
         ImGui::PushID(id.c_str());
         if (UIWidgets::Checkbox("##selected", &checked, UIWidgets::CheckboxOptions().Color(THEME_COLOR))) {
@@ -372,11 +383,18 @@ void DrawPacks(const StoreView& view, Actions& actions) {
         ImGui::TextDisabled("No packs found.");
         return;
     }
+#ifdef __ANDROID__
+    const float contentWidth = std::max(1.0f, ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ScrollbarSize);
+    const size_t Columns = std::clamp(static_cast<size_t>(contentWidth / (ImGui::GetFontSize() * 22.0f)), size_t{1}, size_t{3});
+    constexpr ImGuiWindowFlags scrollFlags = ImGuiWindowFlags_None;
+#else
     constexpr size_t Columns = 3;
     const float contentWidth = std::max(ImGui::GetContentRegionAvail().x, ImGui::GetFontSize() * 60.0f);
+    constexpr ImGuiWindowFlags scrollFlags = ImGuiWindowFlags_HorizontalScrollbar;
+#endif
     ImGui::SetNextWindowContentSize(ImVec2(contentWidth, 0));
     if (ImGui::BeginChild("##PackGridScroll", ImVec2(0, 0), ImGuiChildFlags_None,
-                          ImGuiWindowFlags_HorizontalScrollbar)) {
+                          scrollFlags)) {
         for (size_t row = 0; row < visible.size(); row += Columns) {
             ImGui::PushID(static_cast<int>(row));
             if (ImGui::BeginTable("##PackGrid", Columns,
@@ -406,6 +424,10 @@ void DrawInstalledRow(const StoreView& view, const StoreMod& mod, StoreModState 
     ImGui::TextUnformatted(ModStore_DisplayName(mod).c_str());
     DrawModTooltip(mod);
     DrawModLabel(view, mod);
+    if (state == StoreModState::Bundled) {
+        ImGui::TextDisabled("Managed automatically by Unbound");
+        return;
+    }
     const std::string id = mod.id;
     ImGui::BeginDisabled(view.busy);
     if (state == StoreModState::Outdated) {
@@ -518,7 +540,11 @@ void DrawRestartBanner(const StoreView& view) {
 void DrawStartupChoice() {
     const int choice = CVarGetInteger(CVAR_STORE_CHECK_AT_STARTUP, StartupCheckUnasked);
     if (choice == StartupCheckUnasked) {
+#ifdef __ANDROID__
+        ImGui::TextWrapped("Check for mod updates every time the game starts?");
+#else
         ImGui::TextWrapped("Check for new versions of Unbound and of your mods every time the game starts?");
+#endif
         if (UIWidgets::Button("Yes##StoreStartup", InlineButton())) {
             SetStartupCheck(StartupCheckOn);
         }
@@ -542,12 +568,24 @@ void DrawToolbar(const StoreView& view, Actions& actions) {
         actions.push_back(ModStore_Refresh);
     }
     ImGui::EndDisabled();
+#ifdef __ANDROID__
+    if (view.busy && view.canCancel) {
+        ImGui::SameLine();
+        if (UIWidgets::Button("Cancel download", InlineButton())) actions.push_back(ModStore_CancelDownload);
+    }
+    ImGui::TextWrapped("%s", view.status.empty() && view.busy ? "Working..." : view.status.c_str());
+#else
     ImGui::SameLine();
     if (view.busy) {
         ImGui::Text("%s", view.status.empty() ? "Working..." : view.status.c_str());
+        if (view.canCancel) {
+            ImGui::SameLine();
+            if (UIWidgets::Button("Cancel download", InlineButton())) actions.push_back(ModStore_CancelDownload);
+        }
     } else {
         ImGui::TextDisabled("%s", view.status.c_str());
     }
+#endif
 }
 
 } // namespace
@@ -558,6 +596,9 @@ void ModStore_DrawMenu() {
         return;
     }
     DrawStartupChoice();
+#ifdef __ANDROID__
+    ImGui::TextWrapped("Code mods need an Android build. Desktop-only code packages cannot be installed here.");
+#endif
 
     Actions actions;
     {

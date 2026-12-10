@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "priority": 10,
+      "kind": "graphics",
+      "name": "MissingLink-Reloaded-HD",
+      "file": "MissingLink-Reloaded-HD.o2r",
+      "source": "MissingLink-Reloaded-HD.o2r",
+      "sha256": "21b122d98e6df275c889e317ee8fb4ed55658414acd4353c47dbd5ffd0dd2c88",
+      "bytes": 44759579,
+      "legacy_sha256": []
+    },
+    {
+      "priority": 20,
+      "kind": "graphics",
+      "name": "MissingLink-Assets-HD",
+      "file": "MissingLink-Assets-HD.o2r",
+      "source": "MissingLink-Assets-HD.o2r",
+      "sha256": "64358e1b2e7e38a1981fcddedd7bd33dd8140f3ba2d981b3b7c8f8770d9b654e",
+      "bytes": 587267,
+      "legacy_sha256": []
+    },
+    {
+      "priority": 30,
+      "kind": "graphics",
+      "name": "Unbound-HD-UI",
+      "file": "Unbound-HD-UI.o2r",
+      "source": "Unbound-HD-UI.o2r",
+      "sha256": "54971cdb2a0d82bda1f8f0ae0909b57864e10720e1eb951c1c2fdbb662ecda7d",
+      "bytes": 537759,
+      "legacy_sha256": []
+    },
+    {
+      "priority": 40,
+      "kind": "graphics",
+      "name": "MissingLink-HD-Compatibility",
+      "file": "MissingLink-HD-Compatibility.o2r",
+      "source": "MissingLink-HD-Compatibility.o2r",
+      "sha256": "e7d54df7b98e36110a6714d1e8ab1afa45f3c7d3227794cf711d59869f738394",
+      "bytes": 28729,
+      "legacy_sha256": []
+    },
+    {
+      "priority": 50,
+      "kind": "code",
+      "name": "missinglink",
+      "file": "missinglink.o2r",
+      "source": "missinglink-hd-icons-android.o2r",
+      "sha256": "8a6d39707d018e8603d75edee2d71316a8ae88f61eb5ddf178d8b2bb60a27dd4",
+      "bytes": 3323163,
+      "legacy_sha256": [
+        "ba2d7a0bb6935483271c5d3eb049a3e2ffe4bbdc7ead05af893cc21992dd264f",
+        "bb2c8fa8c176fad10f1783a3c9146790097fbb5ddc3cab72ccedf36035242b83"
+      ]
+    },
+    {
+      "priority": 60,
+      "kind": "graphics",
+      "name": "NewMasterQuest",
+      "file": "NewMasterQuest.o2r",
+      "source": "new-master-quest-unbound.o2r",
+      "sha256": "016eaa41377660d49d862e54467c2d33f55a864b59ee2cc4261dfe3072518d21",
+      "bytes": 874843,
+      "legacy_sha256": [
+        "ebea2dfacca5e2d7100c62a5b257b5f4bcc215e530d5131ae2726e65e36da2b9"
+      ]
+    }
+  ]
+}

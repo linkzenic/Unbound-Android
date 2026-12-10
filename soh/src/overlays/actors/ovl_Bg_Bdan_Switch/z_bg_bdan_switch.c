@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_bg_bdan_switch.c
  * Overlay: ovl_Bg_Bdan_Switch
@@ -371,7 +372,7 @@ void func_8086DA1C(BgBdanSwitch* this, PlayState* play) {
     Actor* heldActor = GET_PLAYER(play)->heldActor;
 
     if (DynaPolyActor_IsPlayerOnTop(&this->dyna)) {
-        if (heldActor != NULL && heldActor->id == ACTOR_EN_RU1) {
+        if (heldActor != NULL && (NMQ_IsActive() ? heldActor->id >= ACTOR_EN_RU1 : heldActor->id == ACTOR_EN_RU1)) {
             if (this->unk_1D8 <= 0) {
                 func_8086D944(this);
                 func_8086D4B4(this, play);

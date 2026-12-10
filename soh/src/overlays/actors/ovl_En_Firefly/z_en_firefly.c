@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_firefly.c
  * Overlay: ovl_En_Firefly
@@ -120,12 +121,15 @@ static InitChainEntry sInitChain[] = {
     ICHAIN_F32(targetArrowOffset, 4000, ICHAIN_STOP),
 };
 
+void EnFirefly_Ignite(EnFirefly* this);
+
 void EnFirefly_Extinguish(EnFirefly* this) {
     this->actor.params += 2;
     this->collider.elements[0].info.toucher.effect = 0; // None
     this->auraType = KEESE_AURA_NONE;
     this->onFire = false;
     this->actor.naviEnemyId = 0x12; // Keese
+    if (NMQ_IsActive()) { EnFirefly_Ignite(this); }
 }
 
 void EnFirefly_Ignite(EnFirefly* this) {
@@ -504,10 +508,10 @@ void EnFirefly_Rebound(EnFirefly* this, PlayState* play) {
     Math_ScaledStepToS(&this->actor.shape.rot.x, 0, 0x100);
     Math_StepToF(&this->actor.velocity.y, 0.0f, 0.4f);
     if (Math_StepToF(&this->actor.speedXZ, 0.0f, 0.15f)) {
-        if (this->timer != 0) {
-            this->timer--;
+        if ((NMQ_IsActive() ? this->actor.params : this->timer) != 0) {
+            this->timer = (NMQ_IsActive() ? this->actor.params : this->timer) - 1;
         }
-        if (this->timer == 0) {
+        if ((NMQ_IsActive() ? this->actor.params : this->timer) == 0) {
             EnFirefly_SetupFlyAway(this);
         }
     }
@@ -628,7 +632,9 @@ void EnFirefly_UpdateDamage(EnFirefly* this, PlayState* play) {
         this->collider.base.acFlags &= ~AC_HIT;
         Actor_SetDropFlag(&this->actor, &this->collider.elements[0].info, 1);
 
-        if ((this->actor.colChkInfo.damageEffect != 0) || (this->actor.colChkInfo.damage != 0)) {
+        if (((this->actor.colChkInfo.damageEffect != 0) || (this->actor.colChkInfo.damage != 0)) &&
+            (!NMQ_IsActive() || (this->actor.colChkInfo.health != 0 && this->actionFunc != EnFirefly_Fall &&
+                               this->actionFunc != EnFirefly_Die && this->actionFunc != EnFirefly_FrozenFall))) {
             if (Actor_ApplyDamage(&this->actor) == 0) {
                 Enemy_StartFinishingBlow(play, &this->actor);
                 this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;

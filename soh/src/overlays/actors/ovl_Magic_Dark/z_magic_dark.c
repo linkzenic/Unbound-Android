@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_magic_dark.c
  * Overlay: ovl_Magic_Dark
@@ -82,7 +83,7 @@ void MagicDark_DiamondUpdate(Actor* thisx, PlayState* play) {
         return;
     }
 
-    if (nayrusLoveTimer >= 1200) {
+    if (nayrusLoveTimer >= (NMQ_IsActive() ? 600 : 1200)) {
         player->invincibilityTimer = 0;
         gSaveContext.nayrusLoveTimer = 0;
         Actor_Kill(thisx);
@@ -105,12 +106,12 @@ void MagicDark_DiamondUpdate(Actor* thisx, PlayState* play) {
 
     phi_a0 = (this->timer < 20) ? (this->timer * 12) : 255;
 
-    if (nayrusLoveTimer >= 1180) {
-        this->primAlpha = 15595 - (nayrusLoveTimer * 13);
+    if (nayrusLoveTimer >= (NMQ_IsActive() ? 580 : 1180)) {
+        this->primAlpha = (NMQ_IsActive() ? 7795 : 15595) - (nayrusLoveTimer * 13);
         if (nayrusLoveTimer & 1) {
             this->primAlpha = this->primAlpha >> 1;
         }
-    } else if (nayrusLoveTimer >= 1100) {
+    } else if (nayrusLoveTimer >= (NMQ_IsActive() ? 500 : 1100)) {
         this->primAlpha = (u8)(nayrusLoveTimer << 7) + 127;
     } else {
         this->primAlpha = 255;
@@ -125,7 +126,7 @@ void MagicDark_DiamondUpdate(Actor* thisx, PlayState* play) {
     this->timer++;
     gSaveContext.nayrusLoveTimer = nayrusLoveTimer + 1;
 
-    if (nayrusLoveTimer < 1100) {
+    if (nayrusLoveTimer < (NMQ_IsActive() ? 500 : 1100)) {
         Actor_PlaySfx_Flagged(thisx, NA_SE_PL_MAGIC_SOUL_NORMAL - SFX_FLAG);
     } else {
         Actor_PlaySfx_Flagged(thisx, NA_SE_PL_MAGIC_SOUL_FLASH - SFX_FLAG);

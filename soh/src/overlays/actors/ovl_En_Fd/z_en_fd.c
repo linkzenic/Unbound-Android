@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_fd.c
  * Overlay: ovl_En_Fd
@@ -460,6 +461,9 @@ void EnFd_Init(Actor* thisx, PlayState* play) {
     ActorShape_Init(&this->actor.shape, 0.0f, ActorShadow_DrawCircle, 32.0f);
     Collider_InitJntSph(play, &this->collider);
     Collider_SetJntSph(play, &this->collider, &this->actor, &sJntSphInit, this->colSphs);
+    if (NMQ_IsActive()) {
+        for (s32 i = 0; i < this->collider.count; ++i) { this->collider.elements[i].info.toucher.damage = 8; }
+    }
     CollisionCheck_SetInfo2(&this->actor.colChkInfo, DamageTable_Get(0xF), &sColChkInit);
     this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
     this->actor.flags |= ACTOR_FLAG_SFX_FOR_PLAYER_BODY_HIT;
@@ -543,7 +547,7 @@ void EnFd_SpinAndSpawnFire(EnFd* this, PlayState* play) {
     if (DECR(this->spinTimer) != 0) {
         this->actor.shape.rot.y += (this->runDir * 0x2000);
         if (this->spinTimer == 30 && this->invincibilityTimer == 0) {
-            if (this->actor.xzDistToPlayer > 160.0f) {
+            if (this->actor.xzDistToPlayer > (NMQ_IsActive() ? 800.0f : 160.0f)) {
                 // orange flames
                 EnFd_SpawnChildFire(this, play, 8, 0);
             } else {

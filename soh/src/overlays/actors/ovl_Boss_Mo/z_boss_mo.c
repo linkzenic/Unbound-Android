@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_boss_mo.c
  * Overlay: ovl_Boss_Mo
@@ -311,6 +312,7 @@ static s16 sCurlRot[41] = {
     0, 0, 0, 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  2,  4, 8, 8, 8, 9, 9, 9,
     9, 9, 9, 12, 15, 15, 15, 15, 15, 15, 15, 20, 20, 20, 0, 0, 0, 0, 0, 0,
 };
+static const s16 sNMQCurlRot[41] = { 0, 0, 0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 12, 15, 15, 15, 15, 15, 18, 18, 20, 20, 20, 25, 25, 25, 30, 30, 30, 30, 30, 0, 0, 0, 0, 0, 0 };
 static s16 sGrabRot[41] = {
     0, 0, 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0, 0, 0, -5, -5, -5,
     0, 5, 10, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0,  0,
@@ -397,7 +399,7 @@ void BossMo_Init(Actor* thisx, PlayState* play2) {
             MO_WATER_LEVEL(play) = -500;
             return;
         }
-        if (Flags_GetEventChkInf(EVENTCHKINF_BEGAN_MORPHA_BATTLE)) {
+        if (!NMQ_IsActive() && Flags_GetEventChkInf(EVENTCHKINF_BEGAN_MORPHA_BATTLE)) {
             Audio_QueueSeqCmd(SEQ_PLAYER_BGM_MAIN << 24 | NA_BGM_BOSS);
             this->tentMaxAngle = 5.0f;
             this->timers[0] = 50;
@@ -405,7 +407,7 @@ void BossMo_Init(Actor* thisx, PlayState* play2) {
             this->csState = MO_INTRO_WAIT;
             this->work[MO_TENT_ACTION_STATE] = MO_CORE_INTRO_WAIT;
             this->actor.world.pos.x = 1000.0f;
-            this->timers[0] = 60;
+            this->timers[0] = NMQ_IsActive() ? 20 : 60;
         }
         sMorphaTent1 =
             (BossMo*)Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_BOSS_MO, this->actor.world.pos.x,
@@ -595,7 +597,7 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
             this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
             if (this == sMorphaTent2) {
                 this->work[MO_TENT_ACTION_STATE] = MO_TENT_SPAWN;
-                this->timers[0] = 70;
+                this->timers[0] = NMQ_IsActive() ? 35 : 70;
                 this->actor.shape.rot.y = this->actor.yawTowardsPlayer;
             }
             break;
@@ -680,7 +682,7 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
                     if (this == sMorphaTent1) {
                         this->timers[0] = 175;
                     } else {
-                        this->timers[0] = 55;
+                        this->timers[0] = NMQ_IsActive() ? 27 : 55;
                     }
                 }
             }
@@ -692,7 +694,7 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
             for (indS1 = 0; indS1 < 41; indS1++) {
                 Math_ApproachF(&this->tentStretch[indS1].y,
                                this->fwork[MO_TENT_MAX_STRETCH] * ((((40 - indS1) * 25.0f) / 100.0f) + 5.0f), 0.5f,
-                               0.7f);
+                               (NMQ_IsActive() ? 1.4f : 0.7f));
                 Math_ApproachS(&this->tentRot[indS1].x, sAttackRot[indS1] * 0x100, 1.0f / this->tentMaxAngle,
                                this->tentSpeed);
                 Math_ApproachS(&this->tentRot[indS1].z, 0, 1.0f / this->tentMaxAngle, this->tentSpeed);
@@ -704,7 +706,7 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
                 dx = this->tentPos[22].x - player->actor.world.pos.x;
                 dy = this->tentPos[22].y - player->actor.world.pos.y;
                 dz = this->tentPos[22].z - player->actor.world.pos.z;
-                if ((fabsf(dy) < 50.0f) && !HAS_LINK(otherTent) && (sqrtf(SQ(dx) + SQ(dy) + SQ(dz)) < 120.0f)) {
+                if ((fabsf(dy) < 50.0f) && !HAS_LINK(otherTent) && (sqrtf(SQ(dx) + SQ(dy) + SQ(dz)) < (NMQ_IsActive() ? 300.0f : 120.0f))) {
                     this->tentMaxAngle = .001f;
                     this->work[MO_TENT_ACTION_STATE] = MO_TENT_CURL;
                     this->timers[0] = 40;
@@ -715,14 +717,14 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
                         this->linkToLeft = true;
                     }
                 } else {
-                    this->tentMaxAngle = .001f;
-                    this->work[MO_TENT_ACTION_STATE] = MO_TENT_READY;
+                    if (!NMQ_IsActive()) { this->tentMaxAngle = .001f; }
+                    this->work[MO_TENT_ACTION_STATE] = NMQ_IsActive() ? MO_TENT_RETREAT : MO_TENT_READY;
                     this->tentSpeed = 0;
                     this->fwork[MO_TENT_SWING_RATE_X] = 0;
                     this->fwork[MO_TENT_SWING_RATE_Z] = 0;
                     this->fwork[MO_TENT_SWING_SIZE_X] = 0;
                     this->fwork[MO_TENT_SWING_SIZE_Z] = 0;
-                    this->timers[0] = 30;
+                    this->timers[0] = NMQ_IsActive() ? 75 : 30;
                     if ((fabsf(player->actor.world.pos.x - this->actor.world.pos.x) > 300.0f) ||
                         (player->actor.world.pos.y < MO_WATER_LEVEL(play)) || HAS_LINK(otherTent) ||
                         (fabsf(player->actor.world.pos.z - this->actor.world.pos.z) > 300.0f)) {
@@ -743,10 +745,10 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
             for (indS1 = 0; indS1 < 41; indS1++) {
                 if (this->timers[0] > 25) {
                     if (!this->linkToLeft) {
-                        Math_ApproachS(&this->tentRot[indS1].z, sCurlRot[indS1] * 0x100, 1.0f / this->tentMaxAngle,
+                        Math_ApproachS(&this->tentRot[indS1].z, (NMQ_IsActive() ? sNMQCurlRot[indS1] : sCurlRot[indS1]) * 0x100, 1.0f / this->tentMaxAngle,
                                        this->tentSpeed);
                     } else {
-                        Math_ApproachS(&this->tentRot[indS1].z, sCurlRot[indS1] * -0x100, 1.0f / this->tentMaxAngle,
+                        Math_ApproachS(&this->tentRot[indS1].z, (NMQ_IsActive() ? sNMQCurlRot[indS1] : sCurlRot[indS1]) * -0x100, 1.0f / this->tentMaxAngle,
                                        this->tentSpeed);
                     }
                 } else {
@@ -833,7 +835,7 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
                 Letterbox_SetSizeTarget(0);
                 Interface_ChangeHudVisibilityMode(0xB);
             }
-            if ((this->timers[0] % 8) == 0) {
+            if ((this->timers[0] & (NMQ_IsActive() ? 5 : 7)) == 0) {
                 play->damagePlayer(play, -1);
             }
             Math_ApproachF(&this->waterLevelMod, -5.0f, 0.1f, 0.4f);
@@ -867,7 +869,7 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
             Math_ApproachF(&this->tentMaxAngle, 0.5f, 1.0f, 0.005f);
             Math_ApproachF(&this->tentSpeed, 480.0f, 1.0f, 10.0f);
             Math_ApproachF(&this->tentPulse, 0.3f, 0.5f, 0.03f);
-            if ((this->mashCounter >= 40) || (this->timers[0] == 0)) {
+            if ((this->mashCounter >= (NMQ_IsActive() ? 60 : 40)) || (this->timers[0] == 0)) {
                 tentXrot = this->tentRot[15].x;
                 if ((tentXrot < 0) && (sp1B4 >= 0)) {
                     this->work[MO_TENT_ACTION_STATE] = MO_TENT_RETREAT;
@@ -977,22 +979,22 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
                         this->targetPos.x = sTentSpawnPos[indS0].x;
                         this->targetPos.z = sTentSpawnPos[indS0].y;
                         this->tentSpawnPos = indS0;
-                        this->timers[0] = (s16)Rand_ZeroFloat(20.0f) + 30;
+                        this->timers[0] = (s16)Rand_ZeroFloat(NMQ_IsActive() ? 0.0f : 20.0f) + 30;
                         this->work[MO_TENT_ACTION_STATE] = MO_TENT_DESPAWN;
                         break;
                     }
                 }
             }
-            if ((this == sMorphaTent1) && (sMorphaCore->hitCount >= 3) && (sMorphaTent2 == NULL)) {
+            if ((this == sMorphaTent1) && (sMorphaCore->hitCount >= (NMQ_IsActive() ? 0 : 3)) && (sMorphaTent2 == NULL)) {
                 sMorphaTent2 =
                     (BossMo*)Actor_Spawn(&play->actorCtx, play, ACTOR_BOSS_MO, this->actor.world.pos.x,
                                          this->actor.world.pos.y, this->actor.world.pos.z, 0, 0, 0, BOSSMO_TENTACLE);
 
                 sMorphaTent2->tentSpawnPos = this->tentSpawnPos;
                 if (sMorphaTent2->tentSpawnPos > 10) {
-                    sMorphaTent2->tentSpawnPos--;
+                    sMorphaTent2->tentSpawnPos -= NMQ_IsActive() ? 0 : 1;
                 } else {
-                    sMorphaTent2->tentSpawnPos++;
+                    sMorphaTent2->tentSpawnPos += NMQ_IsActive() ? 0 : 1;
                 }
                 sMorphaTent2->targetPos.x = sTentSpawnPos[sMorphaTent2->tentSpawnPos].x;
                 sMorphaTent2->targetPos.z = sTentSpawnPos[sMorphaTent2->tentSpawnPos].y;
@@ -1150,7 +1152,7 @@ void BossMo_Tentacle(BossMo* this, PlayState* play) {
                     }
 
                     Audio_QueueSeqCmd(SEQ_PLAYER_BGM_MAIN << 24 | NA_BGM_BOSS_CLEAR);
-                    Flags_SetClear(play, play->roomCtx.curRoom.num);
+                    if (!NMQ_IsActive()) { Flags_SetClear(play, play->roomCtx.curRoom.num); }
                 }
             }
             break;

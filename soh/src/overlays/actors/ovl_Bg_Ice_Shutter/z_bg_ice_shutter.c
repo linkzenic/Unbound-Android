@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_bg_ice_shutter.c
  * Overlay: ovl_Bg_Ice_Shutter
@@ -110,7 +111,7 @@ void func_80891D6C(BgIceShutter* this, PlayState* play) {
     if (Flags_GetSwitch(play, this->dyna.actor.params)) {
         SoundSource_PlaySfxAtFixedWorldPos(play, &this->dyna.actor.world.pos, 30, NA_SE_EV_SLIDE_DOOR_OPEN);
         this->actionFunc = func_80891DD4;
-        OnePointCutscene_Attention(play, &this->dyna.actor);
+        if (!NMQ_IsActive() || this->dyna.actor.shape.rot.x == 0) { OnePointCutscene_Attention(play, &this->dyna.actor); }
     }
 }
 

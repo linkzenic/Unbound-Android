@@ -7,6 +7,8 @@
 #include "z_bg_ydan_maruta.h"
 #include "objects/object_ydan_objects/object_ydan_objects.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS 0
 
 void BgYdanMaruta_Init(Actor* thisx, PlayState* play);
@@ -100,8 +102,8 @@ void BgYdanMaruta_Init(Actor* thisx, PlayState* play) {
         DynaPolyActor_Init(&this->dyna, DPM_UNK);
         CollisionHeader_GetVirtual(&gDTFallingLadderCol, &colHeader);
         this->dyna.bgId = DynaPoly_SetBgActor(play, &play->colCtx.dyna, thisx, colHeader);
-        thisx->home.pos.y += -280.0f;
-        if (Flags_GetSwitch(play, this->switchFlag)) {
+        thisx->home.pos.y += NMQDeku_IsActive() ? 0.0f : -280.0f;
+        if (NMQDeku_IsActive() || Flags_GetSwitch(play, this->switchFlag)) {
             thisx->world.pos.y = thisx->home.pos.y;
             this->actionFunc = BgYdanMaruta_DoNothing;
         } else {

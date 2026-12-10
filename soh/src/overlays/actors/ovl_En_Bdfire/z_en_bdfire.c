@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_bdfire.c
  * Overlay: ovl_En_Bdfire
@@ -55,8 +56,8 @@ void EnBdfire_Init(Actor* thisx, PlayState* play) {
     } else {
         EnBdfire_SetupAction(this, func_809BC598);
         ActorShape_Init(&this->actor.shape, 0.0f, ActorShadow_DrawCircle, 0.0f);
-        this->actor.speedXZ = 30.0f;
-        this->unk_154 = (25 - (s32)(this->actor.params * 0.8f));
+        this->actor.speedXZ = (NMQ_IsActive() ? 36.0f : 30.0f);
+        this->unk_154 = ((NMQ_IsActive() ? 64 : 25) - (s32)(this->actor.params * 0.8f));
         if (this->unk_154 < 0) {
             this->unk_154 = 0;
         }
@@ -181,7 +182,7 @@ void func_809BC598(EnBdfire* this, PlayState* play) {
                 player->bodyFlameTimers[i] = Rand_S16Offset(0, 200);
             }
             player->bodyIsBurning = true;
-            Actor_SetPlayerKnockbackLarge(play, &this->actor, 20.0f, this->actor.world.rot.y, 0.0f, 8);
+            Actor_SetPlayerKnockbackLarge(play, &this->actor, 20.0f, this->actor.world.rot.y, 0.0f, NMQ_IsActive() ? 16 : 8);
             osSyncPrintf("POWER\n");
         }
     }

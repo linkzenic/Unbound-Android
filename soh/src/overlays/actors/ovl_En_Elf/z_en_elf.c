@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_elf.c
  * Overlay: ovl_En_Elf
@@ -390,7 +391,7 @@ void EnElf_Init(Actor* thisx, PlayState* play) {
             this->func_2C8 = func_80A0214C;
             func_80A0232C(this, play);
             this->unk_2C0 = 0;
-            this->disappearTimer = 240;
+            this->disappearTimer = NMQ_IsActive() ? 600 : 240;
             break;
         case FAIRY_KOKIRI:
             colorConfig = Rand_ZeroFloat(11.99f) + 1.0f;

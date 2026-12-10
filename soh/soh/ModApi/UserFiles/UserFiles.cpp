@@ -17,7 +17,11 @@
 #include "soh/ModApi/ModPermissions/ModPermissions.h"
 #include "soh/ModApi/AssetSetup/AssetSetup.h"
 
-#if !defined(__SWITCH__) && !defined(__WIIU__) && !defined(__EMSCRIPTEN__)
+#ifdef __ANDROID__
+#include "soh/ModApi/AndroidFilePicker.h"
+#endif
+
+#if !defined(__ANDROID__) && !defined(__SWITCH__) && !defined(__WIIU__) && !defined(__EMSCRIPTEN__)
 #define USER_FILES_HAS_DIALOGS 1
 #include "soh/Extractor/portable-file-dialogs.h"
 #endif
@@ -118,7 +122,16 @@ bool PickFor(const ModIdentity* mod, const char* title, const char* filterName, 
         SPDLOG_INFO("[UserFiles] Fleet's asset setup gave '{}' the ROM '{}'", mod->name, file->name);
         return true;
     }
-#ifdef USER_FILES_HAS_DIALOGS
+#ifdef __ANDROID__
+    const std::string path = Android_PickModFile(mod->name + ": " + (title != nullptr ? title : "Choose a file"));
+    if (path.empty()) {
+        return false;
+    }
+    const bool read = ReadPickedFile(path, file);
+    std::error_code removeError;
+    std::filesystem::remove(path, removeError);
+    return read;
+#elif defined(USER_FILES_HAS_DIALOGS)
     const std::string dialogTitle = mod->name + ": " + (title != nullptr ? title : "Choose a file to give it");
     const std::vector<std::string> filters = { filterName != nullptr ? filterName : "Files",
                                                filterPatterns != nullptr ? filterPatterns : "*", "All files", "*" };
@@ -138,7 +151,21 @@ bool MountFor(const ModIdentity* mod, const char* title) {
     if (!CanUseFiles(mod)) {
         return false;
     }
-#ifdef USER_FILES_HAS_DIALOGS
+#ifdef __ANDROID__
+    const std::string path = Android_PickModFile(mod->name + ": " + (title != nullptr ? title : "Choose an archive"));
+    if (path.empty()) {
+        return false;
+    }
+    auto archive = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->AddArchive(path);
+    if (archive == nullptr) {
+        std::error_code removeError;
+        std::filesystem::remove(path, removeError);
+        return false;
+    }
+    // A mounted archive may read its backing file later. Android clears these
+    // app-cache staging files at the next launch, after all archives are closed.
+    return true;
+#elif defined(USER_FILES_HAS_DIALOGS)
     const std::string dialogTitle = mod->name + ": " + (title != nullptr ? title : "Choose an archive to load");
     const std::vector<std::string> chosen =
         pfd::open_file(dialogTitle, ".", { "Ship archives", "*.o2r *.otr *.zip" }).result();

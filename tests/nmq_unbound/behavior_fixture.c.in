@@ -1,0 +1,98 @@
+#include <assert.h>
+#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <math.h>
+typedef int16_t s16;
+typedef int32_t s32;
+typedef float f32;
+typedef struct {float x,y,z;} Vec3f;
+typedef struct PlayState {int sceneNum;} PlayState;
+static PlayState currentScene={0},*gPlayState=&currentScene;
+enum{SCENE_DEKU_TREE=0,SCENE_DEKU_TREE_BOSS=17,CAM_ID_MAIN=0,
+ VB_SWITCH_TIMER_TICK=0,NA_SE_EV_ELEVATOR_MOVE=1,SFX_FLAG=0,NA_SE_EN_GOMA_UNARI=2,
+ EYESTATE_IRIS_NO_FOLLOW_NO_IFRAMES=3,EYESTATE_IRIS_FOLLOW_NO_IFRAMES=4,VISUALSTATE_RED=5,
+ ANIMMODE_LOOP=0};
+static int profile,cutscenes,clockSounds,clears,spawns,nextAction;
+static uint8_t ResourceMgr_FileExists(const char* p){return strcmp(p,"romhacks/new-master-quest/v3")==0 ? profile : 0;}
+static const char* activeQuest="new-master-quest";
+static const char* ModQuests_GetActive(void){return activeQuest;}
+@PROFILE@
+typedef struct Actor Actor;
+struct Actor {float speedXZ,xzDistToPlayer;struct{Vec3f pos;struct{s16 y;}rot;}world,home;
+ struct {struct {s16 y;}rot;} worldRot;
+ void(*draw)(Actor*,PlayState*);};
+typedef struct {Actor actor;} Dyna;
+typedef struct BgYdanHasi BgYdanHasi;
+struct BgYdanHasi{Dyna dyna;int timer,type;void(*actionFunc)(BgYdanHasi*,PlayState*);};
+static int Flags_GetSwitch(PlayState*p,int flag){return 1;}
+static void Flags_UnsetSwitch(PlayState*p,int flag){clears++;}
+static int GameInteractor_Should(int event,int value,...){return value;}
+static int Math_StepToF(float* pos,float target,float step){
+ if(fabsf(*pos-target)<=step){*pos=target;return 1;}
+ *pos+=*pos<target?step:-step;return 0;
+}
+static void Actor_PlaySfx_FlaggedTimer(Actor*a,int timer){clockSounds++;}
+static void Actor_PlaySfx_FlaggedCentered2(Actor*a,int sound){}
+static void OnePointCutscene_Init(PlayState*p,int id,int time,Actor*a,int cam){cutscenes++;}
+static void BgYdanHasi_Draw(Actor*a,PlayState*p){}
+static void BgYdanHasi_MoveWater(BgYdanHasi*a,PlayState*p){}
+static void BgYdanHasi_SetupThreeBlocks(BgYdanHasi*a,PlayState*p);
+static void BgYdanHasi_UpdateThreeBlocks(BgYdanHasi*a,PlayState*p);
+@PLATFORMS@
+typedef struct {float curFrame;} SkelAnime;
+typedef struct BossGoma BossGoma;
+struct BossGoma{Actor actor;SkelAnime skelanime;int frameCount,framesUntilNextAction,sfxFaintTimer,
+ patienceTimer,spawnGohmasActionTimer,tailLimbsScaleTimers[4],childrenGohmaState[3],eyeState,visualState;
+ float currentAnimFrameCount;void(*actionFunc)(BossGoma*,PlayState*);};
+static int gGohmaPrepareEggsAnim,gGohmaPrepareAttackAnim;
+static int Animation_GetLastFrame(int*a){return 30;}
+static void Animation_Change(SkelAnime*a,int*b,float c,float d,float e,int f,float g){}
+static void SkelAnime_Update(SkelAnime*a){}
+static int Animation_OnFrame(SkelAnime*a,float frame){return 1;}
+static void Math_ApproachZeroF(float*a,float b,float c){}
+static void Math_ApproachS(void*a,int b,int c,int d){}
+static int Actor_WorldYawTowardActor(Actor*a,Actor*b){return 0;}
+static struct {Actor actor;} player;
+#define GET_PLAYER(p) (&player)
+#define ARRAY_COUNT(a) (sizeof(a)/sizeof((a)[0]))
+static void Actor_SpawnFloorDustRing(PlayState*p,Actor*a,Vec3f*v,float b,int c,float d,int e,int f,int g){}
+static void Audio_PlayActorSound2(Actor*a,int s){}
+static void BossGoma_CeilingPrepareSpawnGohmas(BossGoma*a,PlayState*p){}
+static void BossGoma_SetupFloorIdle(BossGoma*a){nextAction=1;}
+static void BossGoma_SetupFloorMain(BossGoma*a){nextAction=2;}
+static void BossGoma_SetupFloorPrepareAttack(BossGoma*a){nextAction=3;}
+static void BossGoma_SetupFloorStunned(BossGoma*a){nextAction=4;}
+static void BossGoma_SetupCeilingIdle(BossGoma*a){nextAction=5;}
+static void BossGoma_SpawnChildGohma(BossGoma*a,PlayState*p,int i){a->childrenGohmaState[i]=1;spawns++;}
+@BOSS@
+int main(void){
+ for(profile=0;profile<2;profile++){
+  cutscenes=clockSounds=clears=spawns=0;
+  BgYdanHasi water={0};BgYdanHasi_InitWater(&water,&currentScene);
+  assert(water.timer==(profile?288:600));
+  BgYdanHasi blocks={0};blocks.type=2;blocks.dyna.actor.world.pos.y=120;
+  BgYdanHasi_SetupThreeBlocks(&blocks,&currentScene);
+  assert(cutscenes==(profile?0:1));
+  blocks.timer=5;BgYdanHasi_UpdateThreeBlocks(&blocks,&currentScene);
+  assert(blocks.timer==(profile?5:4));assert(clockSounds==(profile?0:1));
+  blocks.type=0x38;blocks.timer=5;clockSounds=0;
+  BgYdanHasi_UpdateThreeBlocks(&blocks,&currentScene);
+  assert(blocks.timer==4);assert(clockSounds==1);
+  BossGoma boss={0};BossGoma_SetupCeilingPrepareSpawnGohmas(&boss);
+  assert(boss.framesUntilNextAction==(profile?32:70));
+  BossGoma_FloorLandStruckDown(&boss,&currentScene);
+  assert(boss.framesUntilNextAction==(profile?64:150));
+  BossGoma_FloorLand(&boss,&currentScene);assert(boss.patienceTimer==(profile?300:200));
+  boss.actor.xzDistToPlayer=180;boss.eyeState=boss.visualState=42;
+  BossGoma_FloorAttackPosture(&boss,&currentScene);
+  assert(nextAction==(profile?2:3));
+  assert(boss.eyeState==(profile?42:EYESTATE_IRIS_FOLLOW_NO_IFRAMES));
+  boss.spawnGohmasActionTimer=54;boss.tailLimbsScaleTimers[0]=2;
+  BossGoma_CeilingSpawnGohmas(&boss,&currentScene);
+  assert(spawns==(profile?3:1));assert(boss.spawnGohmasActionTimer==(profile?55:23));
+ }
+ puts("Passed: native platform persistence/timers/cameras; Gohma attack range, landing timers and three-child spawn; vanilla counterparts.");
+}

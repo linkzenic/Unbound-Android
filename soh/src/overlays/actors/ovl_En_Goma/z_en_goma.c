@@ -6,6 +6,8 @@
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 #include "soh/Enhancements/savestate_serialize.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS                                                                                 \
     (ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_UPDATE_CULLING_DISABLED | \
      ACTOR_FLAG_DRAW_CULLING_DISABLED)
@@ -203,7 +205,7 @@ void EnGoma_SetupFlee(EnGoma* this) {
 
 void EnGoma_Flee(EnGoma* this, PlayState* play) {
     SkelAnime_Update(&this->skelanime);
-    Math_ApproachF(&this->actor.speedXZ, 20.0f / 3.0f, 0.5f, 2.0f);
+    Math_ApproachF(&this->actor.speedXZ, (NMQDeku_IsActive() ? 7.979166507720947f : 20.0f / 3.0f), 0.5f, 2.0f);
     Math_ApproachS(&this->actor.world.rot.y, Actor_WorldYawTowardActor(&this->actor, &GET_PLAYER(play)->actor) + 0x8000,
                    3, 2000);
     Math_ApproachS(&this->actor.shape.rot.y, this->actor.world.rot.y, 2, 3000);
@@ -254,7 +256,7 @@ void EnGoma_EggFallToGround(EnGoma* this, PlayState* play) {
         case 2:
             if (this->actionTimer == 0) {
                 this->hatchState = 3;
-                this->actionTimer = 80;
+                this->actionTimer = NMQDeku_IsActive() ? 0 : 80;
             } else {
                 Math_ApproachF(&this->eggScale, 0.75f, 0.5f, 1.0f);
             }
@@ -335,7 +337,7 @@ void EnGoma_SetupHurt(EnGoma* this, PlayState* play) {
         this->actionTimer = 5;
         Enemy_StartFinishingBlow(play, &this->actor);
     } else {
-        this->actionTimer = 10;
+        this->actionTimer = NMQDeku_IsActive() ? 0 : 10;
     }
 
     this->actor.speedXZ = 20.0f;
@@ -441,7 +443,7 @@ void EnGoma_SetupStand(EnGoma* this) {
     f32 lastFrame;
 
     lastFrame = Animation_GetLastFrame(&gObjectGolStandAnim);
-    this->actionTimer = Rand_S16Offset(10, 30);
+    this->actionTimer = Rand_S16Offset(10, NMQDeku_IsActive() ? 0 : 30);
     Animation_Change(&this->skelanime, &gObjectGolStandAnim, 1.0f, 0.0f, lastFrame, ANIMMODE_LOOP, -5.0f);
     this->actionFunc = EnGoma_Stand;
     this->gomaType = ENGOMA_NORMAL;
@@ -458,7 +460,7 @@ void EnGoma_SetupPrepareJump(EnGoma* this) {
     Animation_Change(&this->skelanime, &gObjectGolPrepareJumpAnim, 1.0f, 0.0f,
                      Animation_GetLastFrame(&gObjectGolPrepareJumpAnim), ANIMMODE_ONCE, -5.0f);
     this->actionFunc = EnGoma_PrepareJump;
-    this->actionTimer = 30;
+    this->actionTimer = NMQDeku_IsActive() ? 7 : 30;
 }
 
 void EnGoma_PrepareJump(EnGoma* this, PlayState* play) {
@@ -481,7 +483,7 @@ void EnGoma_SetupLand(EnGoma* this) {
     Animation_Change(&this->skelanime, &gObjectGolLandFromJumpAnim, 1.0f, 0.0f,
                      Animation_GetLastFrame(&gObjectGolLandFromJumpAnim), ANIMMODE_ONCE, 0.0f);
     this->actionFunc = EnGoma_Land;
-    this->actionTimer = 10;
+    this->actionTimer = NMQDeku_IsActive() ? 0 : 10;
 }
 
 void EnGoma_Land(EnGoma* this, PlayState* play) {
@@ -546,7 +548,7 @@ void EnGoma_ChasePlayer(EnGoma* this, PlayState* play) {
         }
     }
 
-    Math_ApproachF(&this->actor.speedXZ, 10.0f / 3.0f, 0.5f, 2.0f);
+    Math_ApproachF(&this->actor.speedXZ, (NMQDeku_IsActive() ? 5.322916507720947f : 10.0f / 3.0f), 0.5f, 2.0f);
     Math_ApproachS(&this->actor.world.rot.y, this->actor.yawTowardsPlayer, 3, 2000);
     Math_ApproachS(&this->actor.shape.rot.y, this->actor.world.rot.y, 2, 3000);
 
@@ -733,7 +735,8 @@ void EnGoma_Update(Actor* thisx, PlayState* play) {
         Math_SmoothStepToF(&this->actor.scale.y, 0.01f, 0.5f, 0.00075f, 0.000001f);
         Math_SmoothStepToF(&this->actor.scale.z, 0.01f, 0.5f, 0.00075f, 0.000001f);
         EnGoma_UpdateHit(this, play);
-        Actor_UpdateBgCheckInfo(play, &this->actor, 50.0f, 50.0f, 100.0f, 5);
+        Actor_UpdateBgCheckInfo(play, &this->actor, NMQDeku_IsActive() ? 30.0f : 50.0f,
+                                NMQDeku_IsActive() ? 30.0f : 50.0f, 100.0f, 5);
         EnGoma_SetFloorRot(this);
         Actor_SetFocus(&this->actor, 20.0f);
         EnGoma_LookAtPlayer(this, play);

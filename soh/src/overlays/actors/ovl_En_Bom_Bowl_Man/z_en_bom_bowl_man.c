@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_en_bom_bowl_man.h"
 #include "vt.h"
 #include "overlays/actors/ovl_En_Syateki_Niw/z_en_syateki_niw.h"
@@ -88,6 +89,7 @@ void EnBomBowlMan_Init(Actor* thisx, PlayState* play2) {
 
     if (GameInteractor_Should(VB_SET_BOMBCHU_BOWLING_PRIZE_SELECT, true, this)) {
         this->prizeSelect = (s16)Rand_ZeroFloat(4.99f);
+    if (NMQ_IsActive()) { this->prizeSelect = 0; }
     }
     this->actor.targetMode = 1;
     this->actionFunc = EnBomBowMan_SetupWaitAsleep;

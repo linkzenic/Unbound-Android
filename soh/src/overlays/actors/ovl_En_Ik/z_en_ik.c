@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_ik.c
  * Overlay: ovl_En_Ik
@@ -202,7 +203,7 @@ void func_80A74398(Actor* thisx, PlayState* play) {
     thisx->colChkInfo.damageTable = &sDamageTable;
     thisx->colChkInfo.mass = MASS_HEAVY;
     this->isBreakingProp = 0;
-    thisx->colChkInfo.health = 30;
+    thisx->colChkInfo.health = NMQ_IsActive() ? 32 : 30;
     thisx->gravity = -1.0f;
     this->switchFlags = (thisx->params >> 8) & 0xFF;
     thisx->params &= 0xFF;
@@ -250,8 +251,8 @@ void func_80A74398(Actor* thisx, PlayState* play) {
 }
 
 s32 func_80A745E4(EnIk* this, PlayState* play) {
-    if (((this->armorStatusFlag != 0) || (this->actor.params == 0)) &&
-        (func_800354B4(play, &this->actor, 100.0f, 0x2710, 0x4000, this->actor.shape.rot.y) != 0) &&
+    if ((NMQ_IsActive() || (this->armorStatusFlag != 0) || (this->actor.params == 0)) &&
+        (func_800354B4(play, &this->actor, NMQ_IsActive() ? 200.0f : 100.0f, 0x2710, 0x4000, this->actor.shape.rot.y) != 0) &&
         (play->gameplayFrames & 1)) {
         func_80A755F0(this);
         return true;
@@ -328,7 +329,7 @@ void func_80A7489C(EnIk* this) {
 }
 
 void func_80A7492C(EnIk* this, PlayState* play) {
-    s32 phi_a0 = (this->armorStatusFlag == 0) ? 0xAAA : 0x3FFC;
+    s32 phi_a0 = (!NMQ_IsActive() && this->armorStatusFlag == 0) ? 0xAAA : 0x3FFC;
     s16 yawDiff = this->actor.yawTowardsPlayer - this->actor.shape.rot.y;
 
     if ((ABS(yawDiff) <= phi_a0) && (this->actor.xzDistToPlayer < 100.0f) &&
@@ -372,8 +373,8 @@ void func_80A74BA4(EnIk* this, PlayState* play) {
     s16 phi_a3;
 
     if (this->armorStatusFlag == 0) {
-        temp_t0 = 0xAAA;
-        phi_a3 = 0x320;
+        temp_t0 = NMQ_IsActive() ? 0x3FFC : 0xAAA;
+        phi_a3 = NMQ_IsActive() ? 0x4B0 : 0x320;
         sp30 = 0;
         sp2E = 0x10;
     } else {
@@ -449,7 +450,7 @@ void func_80A74EBC(EnIk* this, PlayState* play) {
     if ((this->skelAnime.curFrame > 17.0f) && (this->skelAnime.curFrame < 23.0f)) {
         this->unk_2FE = 1;
     } else {
-        if ((this->armorStatusFlag != 0) && (this->skelAnime.curFrame < 10.0f)) {
+        if ((NMQ_IsActive() || this->armorStatusFlag != 0) && (this->skelAnime.curFrame < (NMQ_IsActive() ? 15.0f : 10.0f))) {
             Math_SmoothStepToS(&this->actor.world.rot.y, this->actor.yawTowardsPlayer, 1, 0x5DC, 0);
             this->actor.shape.rot.y = this->actor.world.rot.y;
         }
@@ -468,8 +469,8 @@ void func_80A7506C(EnIk* this) {
     this->animationTimer = (s8)frames;
     this->unk_2F8 = 7;
     this->unk_2FF = this->unk_2FE;
-    Animation_Change(&this->skelAnime, &gIronKnuckleAxeStuckAnim, 1.0f, 0.0f, frames, ANIMMODE_LOOP, -4.0f);
-    Audio_PlayActorSound2(&this->actor, NA_SE_EN_IRONNACK_PULLOUT);
+    if (!NMQ_IsActive()) { Animation_Change(&this->skelAnime, &gIronKnuckleAxeStuckAnim, 1.0f, 0.0f, frames, ANIMMODE_LOOP, -4.0f); }
+    if (!NMQ_IsActive()) { Audio_PlayActorSound2(&this->actor, NA_SE_EN_IRONNACK_PULLOUT); }
     EnIk_SetupAction(this, func_80A7510C);
 }
 
@@ -482,7 +483,7 @@ void func_80A7510C(EnIk* this, PlayState* play) {
         } else {
             frames = Animation_GetLastFrame(&gIronKnuckleRecoverFromVerticalAttackAnim);
             this->unk_2F8 = 8;
-            Animation_Change(&this->skelAnime, &gIronKnuckleRecoverFromVerticalAttackAnim, 1.5f, 0.0f, frames,
+            Animation_Change(&this->skelAnime, &gIronKnuckleRecoverFromVerticalAttackAnim, (NMQ_IsActive() ? 6.0f : 1.5f), 0.0f, frames,
                              ANIMMODE_ONCE_INTERP, -4.0f);
         }
     }
@@ -534,7 +535,7 @@ void func_80A753D0(EnIk* this) {
 
     this->unk_2FF = this->unk_2FE = 0;
     this->unk_2F8 = 8;
-    Animation_Change(&this->skelAnime, &gIronKnuckleRecoverFromHorizontalAttackAnim, 1.5f, 0.0f, frames,
+    Animation_Change(&this->skelAnime, &gIronKnuckleRecoverFromHorizontalAttackAnim, (NMQ_IsActive() ? 6.0f : 1.5f), 0.0f, frames,
                      ANIMMODE_ONCE_INTERP, -4.0f);
     EnIk_SetupAction(this, func_80A7545C);
 }
@@ -732,7 +733,7 @@ void func_80A75C38(EnIk* this, PlayState* play) {
             Flags_SetSwitch(play, this->switchFlags);
         }
         return;
-    } else if (prevHealth == 50) {
+    } else if (prevHealth == (NMQ_IsActive() ? 52 : 50)) {
         Actor_ChangeCategory(play, &play->actorCtx, &this->actor, ACTORCAT_ENEMY);
     }
 
@@ -742,7 +743,7 @@ void func_80A75C38(EnIk* this, PlayState* play) {
         return;
     }
     Math_SmoothStepToS(&this->actor.world.rot.y, this->actor.yawTowardsPlayer, 1, 0x7D0, 0);
-    if ((this->actor.params == 0) && (Rand_ZeroOne() < 0.5f)) {
+    if ((NMQ_IsActive() || this->actor.params == 0) && (Rand_ZeroOne() < 0.5f)) {
         if (ABS((s16)(this->actor.yawTowardsPlayer - this->actor.shape.rot.y)) > 0x4000) {
             func_80A754A0(this);
         }

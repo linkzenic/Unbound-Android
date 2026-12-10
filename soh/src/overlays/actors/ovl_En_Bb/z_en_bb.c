@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_bb.c
  * Overlay: ovl_En_Bb
@@ -675,7 +676,7 @@ void EnBb_Blue(EnBb* this, PlayState* play) {
 void EnBb_SetupDown(EnBb* this) {
     Animation_PlayLoop(&this->skelAnime, &object_Bb_Anim_000444);
     this->action = BB_DOWN;
-    this->timer = 200;
+    this->timer = NMQ_IsActive() ? 190 : 200;
     this->actor.colorFilterTimer = 0;
     this->actor.bgCheckFlags &= ~1;
     this->actor.speedXZ = 3.0f;

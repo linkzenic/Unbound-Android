@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_player.c
  * Overlay: ovl_player_actor
@@ -6,6 +7,8 @@
 
 #include <libultraship/libultra.h>
 #include "global.h"
+#include "soh/Enhancements/ManualJump/ManualJump.h"
+#include "soh/Enhancements/controls/TouchHud.h"
 
 #include "overlays/actors/ovl_Bg_Heavy_Block/z_bg_heavy_block.h"
 #include "overlays/actors/ovl_Door_Shutter/z_door_shutter.h"
@@ -39,6 +42,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <assert.h>
+#ifdef __ANDROID__
+extern void Ship_Mobile_HandleTouchCamera(f32* camX, f32* camY);
+extern bool Ship_Mobile_IsTouchItemButtonPulse(void);
+extern bool Ship_Mobile_IsItemButtonHeld(void);
+#endif
 #include <libultraship/bridge/consolevariablebridge.h>
 
 // Some player animations are played at this reduced speed, for reasons yet unclear.
@@ -2528,28 +2536,32 @@ s32 Player_ItemIsItemAction(s32 item1, s32 itemAction) {
     }
 }
 
+extern u8 BombArrows_GetEffectiveButtonItem(s16 buttonIndex, u8 item);
+
 s32 Player_GetItemOnButton(PlayState* play, s32 index) {
+    s32 item = ITEM_NONE;
     if (index >= ((CVarGetInteger(CVAR_ENHANCEMENT("DpadEquips"), 0) != 0) ? 8 : 4)) {
         return ITEM_NONE;
     } else if (play->bombchuBowlingStatus != 0) {
         return (play->bombchuBowlingStatus > 0) ? ITEM_BOMBCHU : ITEM_NONE;
     } else if (index == 0) {
-        return B_BTN_ITEM;
+        item = B_BTN_ITEM;
     } else if (index == 1) {
-        return C_BTN_ITEM(0);
+        item = C_BTN_ITEM(0);
     } else if (index == 2) {
-        return C_BTN_ITEM(1);
+        item = C_BTN_ITEM(1);
     } else if (index == 3) {
-        return C_BTN_ITEM(2);
+        item = C_BTN_ITEM(2);
     } else if (index == 4) {
-        return DPAD_ITEM(0);
+        item = DPAD_ITEM(0);
     } else if (index == 5) {
-        return DPAD_ITEM(1);
+        item = DPAD_ITEM(1);
     } else if (index == 6) {
-        return DPAD_ITEM(2);
+        item = DPAD_ITEM(2);
     } else if (index == 7) {
-        return DPAD_ITEM(3);
+        item = DPAD_ITEM(3);
     }
+    return BombArrows_GetEffectiveButtonItem(index, item);
 }
 
 /**
@@ -2587,11 +2599,13 @@ void Player_ProcessItemButtons(Player* this, PlayState* play) {
             bool hasOnDpad = false;
             if (CVarGetInteger(CVAR_ENHANCEMENT("DpadEquips"), 0) != 0) {
                 for (int buttonIndex = 0; buttonIndex < 4; buttonIndex++) {
-                    hasOnDpad |= Player_ItemIsInUse(this, DPAD_ITEM(buttonIndex));
+                    hasOnDpad |= Player_ItemIsInUse(this, Player_GetItemOnButton(play, buttonIndex + 4));
                 }
             }
-            if (!Player_ItemIsInUse(this, B_BTN_ITEM) && !Player_ItemIsInUse(this, C_BTN_ITEM(0)) &&
-                !Player_ItemIsInUse(this, C_BTN_ITEM(1)) && !Player_ItemIsInUse(this, C_BTN_ITEM(2)) && !hasOnDpad) {
+            if (!Player_ItemIsInUse(this, Player_GetItemOnButton(play, 0)) &&
+                !Player_ItemIsInUse(this, Player_GetItemOnButton(play, 1)) &&
+                !Player_ItemIsInUse(this, Player_GetItemOnButton(play, 2)) &&
+                !Player_ItemIsInUse(this, Player_GetItemOnButton(play, 3)) && !hasOnDpad) {
                 if (GameInteractor_Should(VB_PUTAWAY_BECAUSE_DISABLED_ITEM_BUTTONS, true)) {
                     Player_UseItem(play, this, ITEM_NONE);
                     return;
@@ -2599,6 +2613,12 @@ void Player_ProcessItemButtons(Player* this, PlayState* play) {
             }
         }
 
+#ifdef __ANDROID__
+        if (Ship_Mobile_IsTouchItemButtonPulse() && this->heldItemButton > 0 &&
+            this->heldItemButton < (s8)ARRAY_COUNT(sItemButtons)) {
+            sControlInput->press.button |= sItemButtons[this->heldItemButton];
+        }
+#endif
         for (i = 0; i < ARRAY_COUNT(sItemButtons); i++) {
             if (CHECK_BTN_ALL(sControlInput->press.button, sItemButtons[i])) {
                 break;
@@ -2620,6 +2640,11 @@ void Player_ProcessItemButtons(Player* this, PlayState* play) {
             if ((item < ITEM_NONE_FE) && (Player_ItemToItemAction(item) == this->heldItemAction)) {
                 sHeldItemButtonIsHeldDown = true;
             }
+#ifdef __ANDROID__
+            if (Ship_Mobile_IsItemButtonHeld()) {
+                sHeldItemButtonIsHeldDown = true;
+            }
+#endif
         } else if (GameInteractor_Should(VB_CHANGE_HELD_ITEM_AND_USE_ITEM, true, item)) {
             this->heldItemButton = i;
             if ((Player_ItemToItemAction(item) == PLAYER_IA_CUSTOM) &&
@@ -2818,7 +2843,7 @@ s32 func_80834758(PlayState* play, Player* this) {
     if (!(this->stateFlags1 & (PLAYER_STATE1_SHIELDING | PLAYER_STATE1_ON_HORSE | PLAYER_STATE1_IN_CUTSCENE)) &&
         (play->shootingGalleryStatus == 0) && (this->heldItemAction == this->itemAction) &&
         (this->currentShield != PLAYER_SHIELD_NONE) && !Player_IsChildWithHylianShield(this) &&
-        Player_IsZTargeting(this) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_R)) {
+        (NMQ_IsActive() ? Player_IsZTargetingWithHostileUpdate(this) : Player_IsZTargeting(this)) && CHECK_BTN_ALL(sControlInput->cur.button, BTN_R)) {
 
         anim = func_808346C4(play, this);
         frame = Animation_GetLastFrame(anim);
@@ -4288,6 +4313,12 @@ s32 Player_TryActionHandlerList(PlayState* play, Player* this, s8* actionHandler
                 return true;
             }
         }
+        // Steady carrying keeps the upper body busy every frame. The manual-jump
+        // policy validates the carry state and still rejects action transitions.
+        if (updateUpperBody && (!sUpperBodyIsBusy || (this->stateFlags1 & PLAYER_STATE1_CARRYING_ACTOR)) &&
+            GameInteractor_Should(VB_PLAYER_TRY_MANUAL_JUMP, false, this, play, sControlInput)) {
+            return true;
+        }
     }
 
     return false;
@@ -4915,7 +4946,7 @@ s32 func_808382DC(Player* this, PlayState* play) {
             // Additionally, `Collider.atHit` can never be set while already colliding as AC, so it's also bugged.
             // This behavior was later fixed in MM, most likely by removing both the `atHit` and `atFlags` checks.
             if (sp64 || ((this->invincibilityTimer < 0) && (this->cylinder.base.acFlags & AC_HIT) &&
-                         (this->cylinder.info.atHit != NULL) && (this->cylinder.info.atHit->atFlags & 0x20000000))) {
+                         (NMQ_IsActive() ? ((this->cylinder.info.acHitInfo != NULL) && (this->cylinder.info.acHitInfo->toucher.dmgFlags & 0x20000000)) : ((this->cylinder.info.atHit != NULL) && (this->cylinder.info.atHit->atFlags & 0x20000000))))) {
 
                 Player_RequestRumble(this, 180, 20, 100, 0);
 
@@ -5081,6 +5112,15 @@ s32 Player_ActionHandler_12(Player* this, PlayState* play) {
             sp3C = 1;
         }
 
+        // Gate only movement-triggered short step-ups. Keep explicit A climbing,
+        // tall climbs, water exits and the native eligibility checks above.
+        if (sp3C && (this->ledgeClimbType <= 3) && (this->yDistToLedge < this->ageProperties->unk_14) &&
+            !(this->stateFlags1 & PLAYER_STATE1_IN_WATER) &&
+            !CHECK_BTN_ALL(sControlInput->press.button, BTN_A) &&
+            !ManualJump_ShouldTraverseObstacle(this, play, sControlInput)) {
+            sp3C = 0;
+        }
+
         if (sp3C != 0) {
             Player_SetupAction(play, this, Player_Action_80845668, 0);
 
@@ -5121,7 +5161,7 @@ s32 Player_ActionHandler_12(Player* this, PlayState* play) {
 
             this->actor.bgCheckFlags |= 1;
 
-            LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime, anim, 1.3f);
+            LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime, anim, (NMQ_IsActive() ? 1.95f : 1.3f));
             AnimationContext_DisableQueue(play);
 
             this->actor.shape.rot.y = this->yaw = this->actor.wallYaw + 0x8000;
@@ -5129,7 +5169,7 @@ s32 Player_ActionHandler_12(Player* this, PlayState* play) {
             return 1;
         }
     } else if ((this->actor.bgCheckFlags & BGCHECKFLAG_GROUND) && (this->ledgeClimbType == 1) &&
-               (this->ledgeClimbDelayTimer >= 3)) {
+               (this->ledgeClimbDelayTimer >= 3) && ManualJump_ShouldTraverseObstacle(this, play, sControlInput)) {
         temp = (this->yDistToLedge * 0.08f) + 5.5f;
         func_808389E8(this, &gPlayerAnim_link_normal_jump, temp, play);
         this->linearVelocity = 2.5f;
@@ -5881,7 +5921,7 @@ s32 func_8083A6AC(Player* this, PlayState* play) {
 
 void func_8083A9B8(Player* this, LinkAnimationHeader* anim, PlayState* play) {
     Player_SetupAction(play, this, Player_Action_8084BDFC, 0);
-    LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime, anim, 1.3f);
+    LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime, anim, (NMQ_IsActive() ? 1.95f : 1.3f));
 }
 
 static Vec3f D_8085451C = { 0.0f, 0.0f, 100.0f };
@@ -5952,8 +5992,10 @@ void func_8083AA10(Player* this, PlayState* play) {
                         }
                     }
 
-                    func_8083A4A8(this, play);
-                    return;
+                    if (GameInteractor_Should(VB_PLAYER_AUTO_LEDGE_JUMP, true, this, play)) {
+                        func_8083A4A8(this, play);
+                        return;
+                    }
                 }
 
                 if ((sPrevFloorProperty == FLOOR_PROPERTY_9) || (sYDistToFloor <= this->ageProperties->unk_34) ||
@@ -6329,7 +6371,7 @@ s32 Player_ActionHandler_Talk(Player* this, PlayState* play) {
                             this->stateFlags2 |= PLAYER_STATE2_NAVI_ALERT;
                         }
 
-                        if (!CHECK_BTN_ALL(sControlInput->press.button,
+                        if (!TouchHud_NaviPressed() && !CHECK_BTN_ALL(sControlInput->press.button,
                                            CVarGetInteger(CVAR_ENHANCEMENT("NaviOnL"), 0) ? BTN_L : BTN_CUP) &&
                             !forceTalkToNavi) {
                             return 0;
@@ -7756,7 +7798,7 @@ s32 func_8083EC18(Player* this, PlayState* play, u32 wallFlags) {
 
 void Player_SetupDismountLadder(Player* this, LinkAnimationHeader* anim, PlayState* play) {
     Player_SetupActionPreserveAnimMovement(play, this, Player_Action_DismountLadder, 0);
-    LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime, anim, (4.0f / 3.0f));
+    LinkAnimation_PlayOnceSetSpeed(play, &this->skelAnime, anim, (NMQ_IsActive() ? 2.0f : (4.0f / 3.0f)));
 }
 
 /**
@@ -11236,7 +11278,7 @@ void Player_UpdateInterface(PlayState* play, Player* this) {
         }
 
         if (doAction != DO_ACTION_PUTAWAY) {
-            this->putAwayCooldownTimer = 20;
+            this->putAwayCooldownTimer = NMQ_IsActive() ? 10 : 20;
         } else if (this->putAwayCooldownTimer != 0) {
             if (CVarGetInteger(CVAR_ENHANCEMENT("InstantPutaway"), 0) != 0) {
                 this->putAwayCooldownTimer = 0;
@@ -12754,6 +12796,10 @@ s16 func_8084ABD8(PlayState* play, Player* this, s32 arg2, s16 arg3) {
     f32 yAxisMulti = CVarGetFloat(CVAR_SETTING("FirstPersonCameraSensitivity.Y"), 1.0f);
 
     GameInteractor_ExecuteOnPlayerFirstPersonControl(this);
+#ifdef __ANDROID__
+    f32 touchCamX = 0.0f, touchCamY = 0.0f;
+    Ship_Mobile_HandleTouchCamera(&touchCamX, &touchCamY);
+#endif
 
     s32 midairWeaponAim = (this->unk_6AD == 2) && Player_AllowsMidairAim(this);
     s32 weaponAim = func_8002DD78(this) || func_808334B4(this) || midairWeaponAim;
@@ -12806,6 +12852,9 @@ s16 func_8084ABD8(PlayState* play, Player* this, s32 arg2, s16 arg3) {
         if (fabsf(sControlInput->cur.gyro_x) > 0.01f) {
             temp3 += (-sControlInput->cur.gyro_x) * 750.0f;
         }
+#ifdef __ANDROID__
+        temp3 += (s32)(touchCamY * -5.0f * invertYAxisMulti * yAxisMulti);
+#endif
         this->actor.focus.rot.x += temp3;
         this->actor.focus.rot.x = CLAMP(this->actor.focus.rot.x, -temp1, temp1);
 
@@ -12826,6 +12875,9 @@ s16 func_8084ABD8(PlayState* play, Player* this, s32 arg2, s16 arg3) {
         if (fabsf(sControlInput->cur.gyro_y) > 0.01f) {
             temp3 += (sControlInput->cur.gyro_y) * 750.0f * invertXAxisMulti;
         }
+#ifdef __ANDROID__
+        temp3 += (s32)(touchCamX * -5.0f * invertXAxisMulti * xAxisMulti);
+#endif
         temp2 += temp3;
         this->actor.focus.rot.y = CLAMP(temp2, -temp1, temp1) + this->actor.shape.rot.y;
     }
@@ -13336,17 +13388,17 @@ void Player_Action_8084BF1C(Player* this, PlayState* play) {
     }
 
     if ((this->av1.actionVar1 != 0) && (ABS(sp84) < ABS(sp80))) {
-        phi_f0 = ABS(sp80) * 0.0325f;
+        phi_f0 = ABS(sp80) * (NMQ_IsActive() ? 0.04875f : 0.0325f);
         sp84 = 0;
     } else {
-        phi_f0 = ABS(sp84) * 0.05f;
+        phi_f0 = ABS(sp84) * (NMQ_IsActive() ? 0.075f : 0.05f);
         sp80 = 0;
     }
 
     if (phi_f0 < 1.0f) {
         phi_f0 = 1.0f;
-    } else if (phi_f0 > 3.35f) {
-        phi_f0 = 3.35f;
+    } else if (phi_f0 > (NMQ_IsActive() ? 5.025f : 3.35f)) {
+        phi_f0 = NMQ_IsActive() ? 5.025f : 3.35f;
     }
 
     if (this->skelAnime.playSpeed >= 0.0f) {
@@ -13534,7 +13586,7 @@ void Player_Action_8084C760(Player* this, PlayState* play) {
             // player speed in a tunnel
             if (!Player_TryLeavingCrawlspace(this, play)) {
                 if (GameInteractor_Should(VB_CRAWL_SPEED_INCREASE, true)) {
-                    this->linearVelocity = sControlInput->rel.stick_y * 0.03f;
+                    this->linearVelocity = sControlInput->rel.stick_y * (NMQ_IsActive() ? 0.04f : 0.03f);
                 }
             }
         }
@@ -14256,17 +14308,15 @@ s32 func_8084DFF4(PlayState* play, Player* this) {
         }
     } else if (equipNow && Message_ShouldAdvanceSilent(play) && Message_GetState(&play->msgCtx) == TEXT_STATE_CHOICE) {
         if (play->msgCtx.choiceIndex == 0) { // Equip now? Yes
-
             if (equipItem >= ITEM_SWORD_KOKIRI && equipItem <= ITEM_SWORD_BGS) {
                 gSaveContext.equips.buttonItems[0] = equipItem;
                 Inventory_ChangeEquipment(EQUIP_TYPE_SWORD, equipItem - ITEM_SWORD_KOKIRI + 1);
+                Flags_UnsetInfTable(INFTABLE_SWORDLESS);
                 func_808328EC(this, NA_SE_IT_SWORD_PUTAWAY);
-
             } else if (equipItem >= ITEM_SHIELD_DEKU && equipItem <= ITEM_SHIELD_MIRROR) {
                 Inventory_ChangeEquipment(EQUIP_TYPE_SHIELD, equipItem - ITEM_SHIELD_DEKU + 1);
                 func_808328EC(&this->actor, NA_SE_IT_SHIELD_REMOVE);
                 Player_SetEquipmentData(play, this);
-
             } else if (equipItem == ITEM_TUNIC_GORON || equipItem == ITEM_TUNIC_ZORA) {
                 Inventory_ChangeEquipment(EQUIP_TYPE_TUNIC, equipItem - ITEM_TUNIC_KOKIRI + 1);
                 func_808328EC(this, NA_SE_PL_CHANGE_ARMS);

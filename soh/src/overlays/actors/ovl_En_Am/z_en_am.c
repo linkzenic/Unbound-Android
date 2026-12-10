@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_am.c
  * Overlay: ovl_En_Am
@@ -570,7 +571,7 @@ void EnAm_Cooldown(EnAm* this, PlayState* play) {
 
     yawDiff = ABS(yawDiff);
 
-    if (this->cooldownTimer != 0) {
+    if (!NMQ_IsActive() && this->cooldownTimer != 0) {
         this->cooldownTimer--;
     } else {
         if (this->skelAnime.curFrame == 8.0f) {
@@ -860,7 +861,7 @@ void EnAm_Update(Actor* thisx, PlayState* play) {
     }
 
     if (this->dyna.actor.colChkInfo.damageEffect != AM_DMGEFF_MAGIC_FIRE_LIGHT) {
-        if (this->attackTimer != 0) {
+        if (NMQ_IsActive() || this->attackTimer != 0) {
             this->attackTimer--;
         }
 

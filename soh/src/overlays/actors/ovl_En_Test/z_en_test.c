@@ -8,6 +8,8 @@
 #include "objects/object_sk2/object_sk2.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS (ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_UPDATE_CULLING_DISABLED)
 
 void EnTest_Init(Actor* thisx, PlayState* play);
@@ -335,7 +337,7 @@ void EnTest_ChooseRandomAction(EnTest* this, PlayState* play) {
         case 5:
         case 6:
             if ((this->actor.xzDistToPlayer < 220.0f) && (this->actor.xzDistToPlayer > 170.0f) &&
-                Actor_IsFacingPlayer(&this->actor, 0x71C) && Actor_IsTargeted(play, &this->actor)) {
+                Actor_IsFacingPlayer(&this->actor, 0x71C) && (NMQDeku_IsActive() || Actor_IsTargeted(play, &this->actor))) {
                 EnTest_SetupJumpslash(this);
                 break;
             }
@@ -395,7 +397,7 @@ void EnTest_ChooseAction(EnTest* this, PlayState* play) {
                 this->actor.world.rot.y = this->actor.yawTowardsPlayer;
                 EnTest_SetupJumpBack(this);
             } else if ((this->actor.xzDistToPlayer < 220.0f) && (this->actor.xzDistToPlayer > 170.0f)) {
-                if (Actor_IsFacingPlayer(&this->actor, 0x71C) && !Actor_IsTargeted(play, &this->actor)) {
+                if (Actor_IsFacingPlayer(&this->actor, 0x71C) && (NMQDeku_IsActive() || !Actor_IsTargeted(play, &this->actor))) {
                     EnTest_SetupJumpslash(this);
                 }
             } else {
@@ -405,7 +407,7 @@ void EnTest_ChooseAction(EnTest* this, PlayState* play) {
             if (this->actor.xzDistToPlayer < 110.0f) {
                 if (Rand_ZeroOne() > 0.2f) {
                     if (player->stateFlags1 & PLAYER_STATE1_HOSTILE_LOCK_ON) {
-                        if (this->actor.isTargeted) {
+                        if ((NMQDeku_IsActive() || this->actor.isTargeted)) {
                             EnTest_SetupSlashDown(this);
                         } else {
                             func_808627C4(this, play);
@@ -512,7 +514,7 @@ void EnTest_Idle(EnTest* this, PlayState* play) {
             if (Actor_IsFacingPlayer(&this->actor, 0x1555)) {
                 if ((this->actor.xzDistToPlayer < 220.0f) && (this->actor.xzDistToPlayer > 160.0f) &&
                     (Rand_ZeroOne() < 0.3f)) {
-                    if (Actor_IsTargeted(play, &this->actor)) {
+                    if ((NMQDeku_IsActive() || Actor_IsTargeted(play, &this->actor))) {
                         EnTest_SetupJumpslash(this);
                     } else {
                         func_808627C4(this, play);
@@ -580,7 +582,7 @@ void EnTest_WalkAndBlock(EnTest* this, PlayState* play) {
         this->timer++;
 
         if (Actor_OtherIsTargeted(play, &this->actor)) {
-            checkDist = 150.0f;
+            checkDist = NMQDeku_IsActive() ? 100.0f : 150.0f;
         }
 
         if (this->actor.xzDistToPlayer <= (80.0f + checkDist)) {
@@ -665,7 +667,7 @@ void EnTest_WalkAndBlock(EnTest* this, PlayState* play) {
                     return;
                 }
             } else if (player->heldItemAction != PLAYER_IA_NONE) {
-                if (this->actor.isTargeted) {
+                if ((NMQDeku_IsActive() || this->actor.isTargeted)) {
                     if ((play->gameplayFrames % 2) != 0) {
                         func_808627C4(this, play);
                         return;
@@ -691,7 +693,7 @@ void EnTest_WalkAndBlock(EnTest* this, PlayState* play) {
         if (this->actor.xzDistToPlayer < 110.0f) {
             if (Rand_ZeroOne() > 0.2f) {
                 if (player->stateFlags1 & PLAYER_STATE1_HOSTILE_LOCK_ON) {
-                    if (this->actor.isTargeted) {
+                    if ((NMQDeku_IsActive() || this->actor.isTargeted)) {
                         EnTest_SetupSlashDown(this);
                     } else {
                         func_808627C4(this, play);
@@ -846,7 +848,7 @@ void func_80860F84(EnTest* this, PlayState* play) {
         }
 
         if (Actor_OtherIsTargeted(play, &this->actor)) {
-            checkDist = 200.0f;
+            checkDist = NMQDeku_IsActive() ? 100.0f : 200.0f;
         }
 
         if (this->actor.xzDistToPlayer <= (80.0f + checkDist)) {
@@ -976,7 +978,7 @@ void EnTest_SlashDownEnd(EnTest* this, PlayState* play) {
                 this->actor.world.rot.y = this->actor.yawTowardsPlayer;
                 EnTest_SetupJumpBack(this);
             } else if (player->stateFlags1 & PLAYER_STATE1_HOSTILE_LOCK_ON) {
-                if (this->actor.isTargeted) {
+                if ((NMQDeku_IsActive() || this->actor.isTargeted)) {
                     EnTest_SetupSlashDown(this);
                 } else if ((play->gameplayFrames % 2) != 0) {
                     func_808627C4(this, play);
@@ -1422,7 +1424,7 @@ void func_808628C8(EnTest* this, PlayState* play) {
     this->actor.world.rot.y = this->actor.shape.rot.y + 0x3FFF;
 
     if (Actor_OtherIsTargeted(play, &this->actor)) {
-        checkDist = 200.0f;
+        checkDist = NMQDeku_IsActive() ? 100.0f : 200.0f;
     }
 
     if (this->actor.xzDistToPlayer <= (80.0f + checkDist)) {
@@ -2008,7 +2010,7 @@ s32 EnTest_ReactToProjectile(PlayState* play, EnTest* this) {
         }
 
         if (Math_Vec3f_DistXYZ(&this->actor.world.pos, &projectileActor->world.pos) < 200.0f) {
-            if (Actor_IsTargeted(play, &this->actor) && (projectileActor->id == ACTOR_ARMS_HOOK)) {
+            if ((NMQDeku_IsActive() || Actor_IsTargeted(play, &this->actor)) && (projectileActor->id == ACTOR_ARMS_HOOK)) {
                 EnTest_SetupJumpUp(this);
             } else if (ABS(yawToProjectile) < 0x2000) {
                 EnTest_SetupStopAndBlock(this);
@@ -2021,7 +2023,7 @@ s32 EnTest_ReactToProjectile(PlayState* play, EnTest* this) {
             return true;
         }
 
-        if (Actor_IsTargeted(play, &this->actor) && (projectileActor->id == ACTOR_ARMS_HOOK)) {
+        if ((NMQDeku_IsActive() || Actor_IsTargeted(play, &this->actor)) && (projectileActor->id == ACTOR_ARMS_HOOK)) {
             EnTest_SetupJumpUp(this);
             return true;
         }

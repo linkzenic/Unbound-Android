@@ -1,6 +1,8 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "global.h"
 #include "soh/Fleet/FleetRuntimeBridge.h"
 #include "soh/unbound/SceneDB.h"
+#include "soh/unbound/EntranceTransition.h"
 #include "vt.h"
 
 #include <string.h>
@@ -514,7 +516,9 @@ void Play_Init(GameState* thisx) {
 
     Play_SpawnScene(play,
                     gEntranceTable[((void)0, gSaveContext.entranceIndex) + ((void)0, gSaveContext.sceneLayer)].scene,
-                    gEntranceTable[((void)0, gSaveContext.sceneLayer) + ((void)0, gSaveContext.entranceIndex)].spawn);
+                    ((NMQ_IsActive() && (gSaveContext.entranceIndex + gSaveContext.sceneLayer >= 0x351) &&
+                      (gSaveContext.entranceIndex + gSaveContext.sceneLayer <= 0x354)) ? 7 :
+                     gEntranceTable[((void)0, gSaveContext.sceneLayer) + ((void)0, gSaveContext.entranceIndex)].spawn));
 
     osSyncPrintf("\nSCENE_NO=%d COUNTER=%d\n", ((void)0, gSaveContext.entranceIndex), gSaveContext.sceneLayer);
 
@@ -821,8 +825,8 @@ void Play_Update(PlayState* play) {
                         }
 
                         // fade out bgm if "continue bgm" flag is not set
-                        if (!(gEntranceTable[play->nextEntranceIndex + sceneLayer].field &
-                              ENTRANCE_INFO_CONTINUE_BGM_FLAG)) {
+                        if (!Entrance_TransitionContinuesBgm(gEntranceTable, EntranceDB_GetEntryCount(),
+                                                             play->nextEntranceIndex, sceneLayer)) {
                             // "Sound initalized. 111"
                             osSyncPrintf("\n\n\nサウンドイニシャル来ました。111");
                             if ((play->transitionType < TRANS_TYPE_MAX) && !Environment_IsForcedSequenceDisabled()) {

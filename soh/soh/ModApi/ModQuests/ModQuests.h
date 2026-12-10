@@ -18,6 +18,8 @@ const char* ModQuests_GetLogo(uint32_t index);
 // fileQuest is a file's SaveFileMetaInfo::modQuest, "" for the game's own quests.
 bool ModQuests_CanOpenFile(const char* fileQuest);
 const char* ModQuests_GetFileLabel(const char* fileQuest);
+// The owning quest's logo for a saved file, or NULL when it is unavailable.
+const char* ModQuests_GetFileLogo(const char* fileQuest);
 
 void ModQuests_ChooseModQuest(uint32_t index);
 void ModQuests_ChooseGameQuest(void);
@@ -28,6 +30,8 @@ void ModQuests_ShowTitleWorld(void);
 void ModQuests_ShowGameWorld(void);
 
 const char* ModQuests_GetActive(void);
+// Keep the vanilla Ocarina/Song of Time autosave guard unless a romhack explicitly opts out.
+bool ModQuests_UsesOcarinaSongAutosaveGuard(void);
 // A path only a sleeping world's archives provide, such as a text override that must not leak into other worlds.
 bool ModQuests_IsPathAsleep(const char* path);
 
@@ -45,6 +49,7 @@ struct ModQuestDeclaration {
     std::vector<std::string> worldArchives;
     std::string logo;
     bool adoptsOriginalFiles;
+    bool ocarinaSongAutosaveGuard = true;
 };
 
 struct ModQuestWorld {

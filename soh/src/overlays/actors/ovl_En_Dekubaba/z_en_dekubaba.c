@@ -4,6 +4,8 @@
 #include "overlays/effects/ovl_Effect_Ss_Hahen/z_eff_ss_hahen.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS (ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE)
 
 void EnDekubaba_Init(Actor* thisx, PlayState* play);
@@ -1056,7 +1058,7 @@ void EnDekubaba_UpdateDamage(EnDekubaba* this, PlayState* play) {
                     EnDekubaba_SetupHit(this, 2);
                 } else if (this->actionFunc == EnDekubaba_PullBack) {
                     if (phi_s0 <= 0) {
-                        phi_s0 = 1;
+                        phi_s0 = NMQDeku_IsActive() ? 0 : 1;
                     }
 
                     EnDekubaba_SetupHit(this, 1);

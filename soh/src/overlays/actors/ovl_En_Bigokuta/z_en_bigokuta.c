@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_en_bigokuta.h"
 #include "objects/object_bigokuta/object_bigokuta.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
@@ -177,6 +178,7 @@ void EnBigokuta_Init(Actor* thisx, PlayState* play) {
     }
 
     CollisionCheck_SetInfo(&this->actor.colChkInfo, &sDamageTable, sColChkInfoInit);
+    if (NMQ_IsActive()) { this->actor.colChkInfo.health = 10; }
 
     this->unk_194 = 1;
 
@@ -366,7 +368,7 @@ void func_809BD658(EnBigokuta* this) {
 }
 
 void func_809BD6B8(EnBigokuta* this) {
-    if (!this->unk_195) {
+    if (!NMQ_IsActive() && !this->unk_195) {
         if (Rand_ZeroOne() < 0.5f) {
             this->unk_196 = 24;
         } else {
@@ -506,10 +508,11 @@ void func_809BDC08(EnBigokuta* this, PlayState* play) {
     if (fabsf(sp28.x) > 263.0f || ((sp28.z > 0.0f) && !Actor_IsFacingPlayer(&this->actor, 0x1B00) &&
                                    !Player_IsFacingActor(&this->actor, 0x2000, play))) {
         phi_v1 -= 0x80;
-        if (this->unk_196 != 0) {
+        if (!NMQ_IsActive() && this->unk_196 != 0) {
             this->unk_196--;
         }
     }
+    if (NMQ_IsActive() && this->unk_196 != 0) { this->unk_196--; }
 
     if ((this->actor.xzDistToPlayer < 250.0f) && !Actor_IsFacingPlayer(&this->actor, 0x6000)) {
         if (this->unk_198 != 0) {
@@ -521,7 +524,7 @@ void func_809BDC08(EnBigokuta* this, PlayState* play) {
     } else {
         this->unk_198 = 80;
     }
-    if (this->actor.colChkInfo.health == 1) {
+    if (NMQ_IsActive() || this->actor.colChkInfo.health == 1) {
         phi_v1 = (phi_v1 + 0x130) * 1.1f;
     } else {
         phi_v1 += 0x130;
@@ -532,7 +535,7 @@ void func_809BDC08(EnBigokuta* this, PlayState* play) {
     if (this->unk_198 == 0) {
         func_809BD768(this);
     } else if (this->unk_196 == 0) {
-        func_809BD4A4(this);
+        (NMQ_IsActive() ? func_809BD6B8 : func_809BD4A4)(this);
     } else if (this->unk_195) {
         phi_v0 = this->actor.yawTowardsPlayer - this->actor.shape.rot.y;
         if (phi_v0 < 0) {
@@ -541,7 +544,7 @@ void func_809BDC08(EnBigokuta* this, PlayState* play) {
         if (phi_v0 < 0x4100 && phi_v0 > 0x3F00) {
             if (Rand_ZeroOne() < 0.6f) {
                 this->unk_196 = 0;
-                func_809BD4A4(this);
+                (NMQ_IsActive() ? func_809BD768 : func_809BD4A4)(this);
             }
             this->unk_195 = false;
         }
@@ -690,7 +693,7 @@ void func_809BE4A4(EnBigokuta* this, PlayState* play) {
 void func_809BE518(EnBigokuta* this, PlayState* play) {
     if (Math_StepToF(&this->actor.world.pos.y, this->actor.home.pos.y, 10.0f)) {
         this->actor.flags |= ACTOR_FLAG_ATTENTION_ENABLED;
-        func_809BD3F8(this);
+        (NMQ_IsActive() ? func_809BD6B8 : func_809BD3F8)(this);
     }
 }
 
@@ -738,8 +741,8 @@ void func_809BE798(EnBigokuta* this, PlayState* play) {
         }
         Actor_SetPlayerKnockbackLargeNoDamage(play, &this->actor, 10.0f, this->actor.world.rot.y + effectRot, 5.0f);
         if (this->actionFunc == func_809BDC08) {
-            func_809BD4A4(this);
-            this->unk_196 = 40;
+            (NMQ_IsActive() ? func_809BD768 : func_809BD4A4)(this);
+            this->unk_196 = NMQ_IsActive() ? 350 : 40;
         } else if (this->actionFunc == func_809BE3E4) {
             if ((effectRot * this->unk_194) > 0) {
                 this->unk_194 = 0 - this->unk_194;
@@ -758,7 +761,7 @@ void EnBigokuta_UpdateDamage(EnBigokuta* this, PlayState* play) {
                     func_809BD524(this);
                 }
             } else if (this->actor.colChkInfo.damageEffect == 0xF) {
-                func_809BD47C(this);
+                (NMQ_IsActive() ? func_809BD768 : func_809BD47C)(this);
             } else if (!Actor_IsFacingPlayer(&this->actor, 0x4000)) {
                 if (Actor_ApplyDamage(&this->actor) == 0) { // Dead
                     Audio_PlayActorSound2(&this->actor, NA_SE_EN_DAIOCTA_DEAD);

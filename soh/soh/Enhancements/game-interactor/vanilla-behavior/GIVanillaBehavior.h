@@ -4256,6 +4256,14 @@ typedef enum {
     // #### `args`
     // - `*Player`
     VB_PLAYER_GRAB_LEDGE,
+    // Whether a normal running-off-a-ledge forward jump is triggered.
+    // Default: true. args: Player*, PlayState*. Does not govern special water dives.
+    VB_PLAYER_AUTO_LEDGE_JUMP,
+
+    // Try a grounded manual jump after ordinary action handlers decline.
+    // Default: false. args: Player*, PlayState*, Input*.
+    // A handler returns true only after changing the player to the vanilla jump action.
+    VB_PLAYER_TRY_MANUAL_JUMP,
 
     VB_MOD_BASE = 10000
 } GIVanillaBehavior;

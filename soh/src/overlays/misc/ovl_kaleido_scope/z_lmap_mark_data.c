@@ -1046,3 +1046,5 @@ PauseMapMarksData gPauseMapMarkDataTableMasterQuest[] = {
         { PAUSE_MAP_MARK_NONE, 0, NULL, 0, 0, { 0 } },
     },
 };
+
+#include "nmq_pause_map_marks.inc"

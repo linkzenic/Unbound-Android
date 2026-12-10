@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "soh/Enhancements/game-interactor/GameInteractor.h"
+#include "soh/Enhancements/controls/TouchHud.h"
 #include "soh/Enhancements/controls/Mouse.h"
 #include "soh/OTRGlobals.h"
 #include "soh/ResourceManagerHelpers.h"
@@ -228,6 +229,12 @@ void PadMgr_ProcessInputs(PadMgr* padMgr) {
             case 0:
                 input->cur = *padnow1;
 
+                if (i == 0) {
+                    input->cur.button |= TouchHud_Buttons();
+                    TouchHud_Stick(&input->cur.stick_x, &input->cur.stick_y);
+                    input->cur.button |= TouchHud_RightStick(&input->cur.right_stick_x, &input->cur.right_stick_y);
+                }
+
                 if (GameInteractor_DisableZTargetingActive()) {
                     input->cur.button &= ~(BTN_Z);
                 }
@@ -288,8 +295,9 @@ void PadMgr_ProcessInputs(PadMgr* padMgr) {
         }
 
         buttonDiff = input->prev.button ^ input->cur.button;
-        input->press.button |= (u16)(buttonDiff & input->cur.button);
-        input->rel.button |= (u16)(buttonDiff & input->prev.button);
+        // Preserve enhancement actions above the original 16 N64 button bits.
+        input->press.button |= (CONTROLLERBUTTONS_T)(buttonDiff & input->cur.button);
+        input->rel.button |= (CONTROLLERBUTTONS_T)(buttonDiff & input->prev.button);
         PadUtils_UpdateRelXY(input);
         input->press.stick_x += (s8)(input->cur.stick_x - input->prev.stick_x);
         input->press.stick_y += (s8)(input->cur.stick_y - input->prev.stick_y);

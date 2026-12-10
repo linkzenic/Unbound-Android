@@ -28,6 +28,7 @@ struct StoreMod {
     std::string icon;
     std::string owner;
     bool dependencyOnly = false;
+    bool androidBuild = false;
     std::vector<StoreOption> options;
     std::vector<std::string> permissions;
     std::vector<std::string> dependencies;

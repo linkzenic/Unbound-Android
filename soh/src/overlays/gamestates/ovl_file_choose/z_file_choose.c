@@ -1917,6 +1917,39 @@ static void FileChoose_DrawQuestLabelText(FileChooseContext* this, Vtx* labelVtx
 
     CLOSE_DISPS(this->state.gfxCtx);
 }
+// Reuse the approved title artwork: its two-line wordmark fits the existing disk-label inset.
+// UVs are in the logo's original 160x160 coordinates; installed HD replacements retain their detail.
+static bool FileChoose_DrawQuestBadge(FileChooseContext* this, Vtx* labelVtx, const char* fileQuest, u8 alpha) {
+    const char* logo = ModQuests_GetFileLogo(fileQuest);
+    if (logo == NULL || strcmp(logo, "__OTR__objects/object_ml_mag/gMlTitleLogoTex") != 0) return false;
+    Vtx* vtx = Graph_Alloc(this->state.gfxCtx, 4 * sizeof(Vtx));
+    for (int j = 0; j < 4; j++) {
+        vtx[j] = labelVtx[0];
+        vtx[j].v.ob[0] += (j & 1) ? 41 : 8;
+        vtx[j].v.ob[1] -= (j & 2) ? 13 : 2;
+        vtx[j].v.tc[0] = ((j & 1) ? 130 : 67) << 5;
+        vtx[j].v.tc[1] = ((j & 2) ? 126 : 105) << 5;
+    }
+    OPEN_DISPS(this->state.gfxCtx);
+    gDPPipeSync(POLY_OPA_DISP++);
+    gDPSetCombineLERP(POLY_OPA_DISP++, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                      TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0);
+    gDPSetPrimColor(POLY_OPA_DISP++, 0, 0, 255, 255, 255, alpha);
+    gDPSetTileCustom(POLY_OPA_DISP++, G_IM_FMT_RGBA, G_IM_SIZ_32b, 160, 160, 0,
+                     G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
+                     G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+    gDPSetTextureImage(POLY_OPA_DISP++, G_IM_FMT_RGBA, G_IM_SIZ_32b, 160, logo);
+    gDPLoadSync(POLY_OPA_DISP++);
+    gDPLoadTile(POLY_OPA_DISP++, G_TX_LOADTILE, 0, 0, 159 << 2, 159 << 2);
+    gSPVertex(POLY_OPA_DISP++, vtx, 4, 0);
+    gSP1Quadrangle(POLY_OPA_DISP++, 0, 2, 3, 1, 0);
+    gDPPipeSync(POLY_OPA_DISP++);
+    gDPSetCombineLERP(POLY_OPA_DISP++, PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, PRIMITIVE, 0,
+                      PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, PRIMITIVE, 0);
+    CLOSE_DISPS(this->state.gfxCtx);
+    return true;
+}
+
 // #endregion
 
 /**
@@ -2278,7 +2311,11 @@ void FileChoose_DrawWindowContents(GameState* thisx) {
 
             // drawn last since it loads its own vertices over the ones above
             if (questLabelText != NULL) {
-                FileChoose_DrawQuestLabelText(this, &this->windowContentVtx[temp + 8], questLabelText, questLabelAlpha);
+                if (Save_GetSaveMetaInfo(i)->quest != QUEST_NORMAL ||
+                    !FileChoose_DrawQuestBadge(this, &this->windowContentVtx[temp + 8],
+                                               Save_GetSaveMetaInfo(i)->modQuest, questLabelAlpha)) {
+                    FileChoose_DrawQuestLabelText(this, &this->windowContentVtx[temp + 8], questLabelText, questLabelAlpha);
+                }
             }
         }
 

@@ -8,6 +8,8 @@
 #include "objects/object_ydan_objects/object_ydan_objects.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS (ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED)
 
 void BgYdanHasi_Init(Actor* thisx, PlayState* play);
@@ -102,7 +104,7 @@ void BgYdanHasi_UpdateFloatingBlock(BgYdanHasi* this, PlayState* play) {
 
 void BgYdanHasi_InitWater(BgYdanHasi* this, PlayState* play) {
     if (Flags_GetSwitch(play, this->type)) {
-        this->timer = 600;
+        this->timer = NMQDeku_IsActive() ? 288 : 600;
         this->actionFunc = BgYdanHasi_MoveWater;
     }
 }
@@ -142,13 +144,20 @@ void BgYdanHasi_SetupThreeBlocks(BgYdanHasi* this, PlayState* play) {
         this->timer = 260;
         this->dyna.actor.draw = BgYdanHasi_Draw;
         this->actionFunc = BgYdanHasi_UpdateThreeBlocks;
-        OnePointCutscene_Init(play, 3040, 30, &this->dyna.actor, CAM_ID_MAIN);
+        if (!NMQDeku_IsActive()) {
+            OnePointCutscene_Init(play, 3040, 30, &this->dyna.actor, CAM_ID_MAIN);
+        }
     }
 }
 
 void BgYdanHasi_UpdateThreeBlocks(BgYdanHasi* this, PlayState* play) {
-    if (GameInteractor_Should(VB_SWITCH_TIMER_TICK, this->timer != 0, this, &this->timer)) {
+    if (GameInteractor_Should(VB_SWITCH_TIMER_TICK, this->timer != 0 &&
+                             (!NMQDeku_IsActive() || this->type >= 0x38), this, &this->timer)) {
         this->timer--;
+    }
+
+    if (NMQDeku_IsActive() && this->type >= 0x38 && this->timer != 0) {
+        Actor_PlaySfx_FlaggedTimer(&this->dyna.actor, this->timer);
     }
 
     if (this->timer == 0) {
@@ -162,7 +171,7 @@ void BgYdanHasi_UpdateThreeBlocks(BgYdanHasi* this, PlayState* play) {
     } else if (!Math_StepToF(&this->dyna.actor.world.pos.y, this->dyna.actor.home.pos.y + 120.0f, 3.0f)) {
         Actor_PlaySfx_FlaggedCentered2(&this->dyna.actor, NA_SE_EV_ELEVATOR_MOVE - SFX_FLAG);
 
-    } else {
+    } else if (!NMQDeku_IsActive()) {
         Actor_PlaySfx_FlaggedTimer(&this->dyna.actor, this->timer);
     }
 }

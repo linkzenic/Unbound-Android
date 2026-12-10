@@ -4,11 +4,14 @@
 #include <map>
 #include <set>
 #include <vector>
+#include <spdlog/spdlog.h>
 
 #include <ship/utils/StringHelper.h>
 #include <ship/Context.h>
 
 #include "mod_menu.h"
+#include "SharedGraphicsFolder.h"
+#include "BundledMlGraphics.h"
 #include "soh/Enhancements/audio/OotrsArchive.h"
 #include "soh/ModApi/ModApi.h"
 #include "soh/ModApi/ModStore/ModStore.h"
@@ -23,6 +26,9 @@ std::vector<std::string> enabledModFiles;
 std::vector<std::string> disabledModFiles;
 std::vector<std::string> unsupportedFiles;
 std::map<std::string, std::filesystem::path> filePaths;
+static std::set<std::filesystem::path> sharedGraphicsArchives;
+static std::vector<BundledMlGraphics::Pack> bundledSupportPacks;
+static std::vector<std::string> completeModOrder;
 static int dragSourceIndex = -1;
 static std::set<std::string> selectedEnabledModFiles;
 static int lastSelectedModIndex = -1;
@@ -53,6 +59,8 @@ extern std::shared_ptr<SohMenu> mSohMenu;
 static WidgetInfo enableModsWidget;
 static WidgetInfo tabHotkeyWidget;
 
+#define CVAR_SHARED_GRAPHICS_FOLDER CVAR_SETTING("SharedGraphicsFolder")
+
 #define CVAR_ENABLED_MODS_NAME CVAR_SETTING("EnabledMods")
 #define CVAR_ENABLED_MODS_DEFAULT ""
 #define CVAR_ENABLED_MODS_VALUE CVarGetString(CVAR_ENABLED_MODS_NAME, CVAR_ENABLED_MODS_DEFAULT)
@@ -72,7 +80,8 @@ static WidgetInfo tabHotkeyWidget;
 void SetEnabledModsCVarValue() {
     std::string s = "";
 
-    for (auto& modPath : enabledModFiles) {
+    const auto order = BundledMlGraphics::MergeUserOrder(completeModOrder, enabledModFiles, bundledSupportPacks);
+    for (const auto& modPath : order) {
         s += modPath + SEPARATOR;
     }
 
@@ -249,10 +258,41 @@ static bool PruneMissingMods() {
     return std::erase_if(enabledModFiles, [](const std::string& mod) { return !filePaths.contains(mod); }) > 0;
 }
 
+static bool ScanSharedGraphicsFolder(const std::string& ownFolder) {
+    bool changed = false;
+    const std::string folder = CVarGetString(CVAR_SHARED_GRAPHICS_FOLDER, "");
+    for (const auto& path : SharedGraphicsFolder::ListFiles(folder, ownFolder)) {
+        const std::string name = path.stem().string();
+        // Local packages keep their identity and path if both folders have the same name.
+        if (!filePaths.emplace(name, path).second) {
+            continue;
+        }
+        sharedGraphicsArchives.insert(path);
+        if (!SohUtils::Contains(name, enabledModFiles)) {
+            enabledModFiles.push_back(name);
+            changed = true;
+        }
+    }
+    if (!folder.empty()) {
+        SPDLOG_INFO("[Graphics] Referencing {} pack(s) in '{}'", sharedGraphicsArchives.size(), folder);
+    }
+    return changed;
+}
+
 static void LoadEnabledModArchives(std::vector<std::filesystem::path>& ootrsFiles) {
     for (const std::string& mod : enabledModFiles) {
         if (filePaths.contains(mod)) {
-            GetArchiveManager()->AddArchive(filePaths.at(mod).generic_string());
+            const auto& path = filePaths.at(mod);
+            auto archive = GetArchiveManager()->AddArchive(path.generic_string());
+            if (archive != nullptr && sharedGraphicsArchives.contains(path)) {
+                const auto resources = archive->ListFiles();
+                const bool hasCode = resources != nullptr && std::any_of(resources->begin(), resources->end(),
+                    [](const auto& file) { return SharedGraphicsFolder::IsCodeResource(file.second); });
+                if (hasCode) {
+                    SPDLOG_WARN("[Graphics] '{}' is a code package; install it in Unbound's own mods folder", mod);
+                    GetArchiveManager()->RemoveArchive(archive);
+                }
+            }
         }
     }
     std::sort(ootrsFiles.begin(), ootrsFiles.end());
@@ -267,6 +307,8 @@ void UpdateModFiles(bool init = false, bool reset = false) {
     disabledModFiles.clear();
     unsupportedFiles.clear();
     filePaths.clear();
+    sharedGraphicsArchives.clear();
+    bundledSupportPacks.clear();
     bool changed = false;
     std::vector<std::filesystem::path> ootrsFiles;
     std::string modsPath = ModsFolder();
@@ -276,15 +318,36 @@ void UpdateModFiles(bool init = false, bool reset = false) {
             UserFiles_ApplyPending(modsPath);
         }
         changed = ScanModsFolder(modsPath, ootrsFiles);
-        // Without the folder the list is kept as it is, so restoring the folder restores the mods.
+    }
+    changed |= ScanSharedGraphicsFolder(modsPath);
+#ifdef __ANDROID__
+    const auto bundleIndex = Ship::Context::LocateFileAcrossAppDirs(".bundled-mods/installed.tsv", appShortName);
+    const auto bundled = BundledMlGraphics::Read(bundleIndex);
+    bundledSupportPacks = bundled;
+    for (const auto& pack : bundled) filePaths[pack.name] = pack.path;
+    const auto ordered = BundledMlGraphics::Order(enabledModFiles, bundled);
+    changed |= ordered != enabledModFiles;
+    enabledModFiles = ordered;
+#endif
+    // Keep unavailable folders' order so reconnecting storage restores their packs.
+    const std::string sharedFolder = CVarGetString(CVAR_SHARED_GRAPHICS_FOLDER, "");
+    std::error_code sharedError;
+    const bool sharedUnavailable = !sharedFolder.empty() &&
+        (!std::filesystem::is_directory(sharedFolder, sharedError) || sharedError);
+    if (!modsPath.empty() && !sharedUnavailable) {
         changed |= PruneMissingMods();
     }
     if (init) {
         LoadEnabledModArchives(ootrsFiles);
     }
+    completeModOrder = enabledModFiles;
     if (changed) {
         SetEnabledModsCVarValue();
     }
+    // Mounting uses the complete list above. Selection, arrows, drag/drop and
+    // Clear List operate exclusively on user rows, never on managed support.
+    enabledModFiles = BundledMlGraphics::UserEditable(enabledModFiles, bundledSupportPacks);
+    disabledModFiles = BundledMlGraphics::UserEditable(disabledModFiles, bundledSupportPacks);
     if (init) {
         SceneDB::Instance->LoadCustomScenes();
     }
@@ -518,6 +581,17 @@ void ModMenuWindow::DrawElement() {
         "Drag ordering for the enabled list is available.\nMod priority is top to bottom. They override mods listed "
         "below them.");
 
+    UIWidgets::CVarInputString("Shared graphics folder", CVAR_SHARED_GRAPHICS_FOLDER,
+        UIWidgets::InputOptions().Color(THEME_COLOR).PlaceholderText("Optional existing graphics pack folder")
+            .Tooltip("Read texture and model packs from an existing folder. Files stay in place. Restart after changing."));
+    if (sharedGraphicsArchives.size() > 0) {
+        ImGui::Text("%zu shared graphics pack(s) available", sharedGraphicsArchives.size());
+    }
+    if (std::any_of(bundledSupportPacks.begin(), bundledSupportPacks.end(), BundledMlGraphics::IsManaged)) {
+        ImGui::TextWrapped("Game compatibility support is included and managed automatically by Unbound. "
+                           "Only user mods are listed below.");
+    }
+
     DrawCustomMusicSummary();
 
     // if (UIWidgets::Button(
@@ -543,7 +617,8 @@ void ModMenuWindow::DrawElement() {
         ImGui::SameLine();
         if (UIWidgets::Button("Clear List", UIWidgets::ButtonOptions().Size(UIWidgets::Sizes::Inline))) {
             SohGui::RegisterPopup("Clear List",
-                                  "Clear the current mod list and force a rebuild on next boot.\nClick Apply & Close "
+                                  "Clear the user mod list and rebuild it on next boot. "
+                                  "Included game compatibility support stays enabled.\nClick Apply & Close "
                                   "to save this change.",
                                   "Clear", "Cancel", [&]() {
                                       enabledModFiles.clear();

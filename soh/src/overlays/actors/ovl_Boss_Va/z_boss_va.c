@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_boss_va.c
  * Overlay: ovl_Boss_Va
@@ -832,6 +833,7 @@ void BossVa_Init(Actor* thisx, PlayState* play2) {
                 this->zapHeadPos.x = 1.0f;
                 Collider_InitCylinder(play, &this->colliderBody);
                 Collider_SetCylinder(play, &this->colliderBody, &this->actor, &sCylinderInit);
+                if (NMQ_IsActive()) { this->colliderBody.info.toucher.damage = 0x20; }
 
                 for (i = BOSSVA_ZAPPER_3; i >= BOSSVA_SUPPORT_1; i--) {
                     Actor_SpawnAsChild(
@@ -866,6 +868,7 @@ void BossVa_Init(Actor* thisx, PlayState* play2) {
         case BOSSVA_ZAPPER_3:
             Collider_InitQuad(play, &this->colliderLightning);
             Collider_SetQuad(play, &this->colliderLightning, &this->actor, &sQuadInit);
+            if (NMQ_IsActive()) { this->colliderLightning.info.toucher.damage = 8; }
             if (sCsState < BOSSVA_BATTLE) {
                 BossVa_SetupZapperIntro(this, play);
             } else {
@@ -883,8 +886,10 @@ void BossVa_Init(Actor* thisx, PlayState* play2) {
         default:
             Collider_InitJntSph(play, &this->colliderSph);
             Collider_SetJntSph(play, &this->colliderSph, &this->actor, &sJntSphInitBari, this->elements);
+            if (NMQ_IsActive()) { this->elements[0].info.toucher.damage = 0x10; }
             Collider_InitQuad(play, &this->colliderLightning);
             Collider_SetQuad(play, &this->colliderLightning, &this->actor, &sQuadInit);
+            if (NMQ_IsActive()) { this->colliderLightning.info.toucher.damage = 8; }
             this->unk_1D8.x = 1.0f;
             this->unk_1D8.y = 1.0f;
             if (sCsState < BOSSVA_BATTLE) {
@@ -1288,7 +1293,7 @@ void BossVa_BodyPhase2(BossVa* this, PlayState* play) {
         }
     }
 
-    if (this->colliderBody.base.acFlags & AC_HIT) {
+    if (!NMQ_IsActive() && (this->colliderBody.base.acFlags & AC_HIT)) {
         this->colliderBody.base.acFlags &= ~AC_HIT;
 
         if (this->colliderBody.base.ac->id == ACTOR_EN_BOOM) {
@@ -1334,8 +1339,8 @@ void BossVa_BodyPhase2(BossVa* this, PlayState* play) {
 
     Math_SmoothStepToS(&this->actor.shape.rot.x, this->actor.world.rot.x, 1, 0xC8, 0);
     Math_SmoothStepToS(&this->actor.shape.rot.z, this->actor.world.rot.z, 1, 0xC8, 0);
-    Math_SmoothStepToF(&this->actor.shape.yOffset, -1000.0f, 1.0f, 20.0f, 0.0f);
-    if (!(sPhase2Timer & 0x100)) {
+    Math_SmoothStepToF(&this->actor.shape.yOffset, (NMQ_IsActive() ? -1400.0f : -1000.0f), 1.0f, 20.0f, 0.0f);
+    if (!(sPhase2Timer & (NMQ_IsActive() ? 0x80 : 0x100))) {
         this->actor.flags |= ACTOR_FLAG_ATTENTION_ENABLED;
         this->actor.speedXZ = 1.0f;
     } else {
@@ -1401,7 +1406,7 @@ void BossVa_BodyPhase3(BossVa* this, PlayState* play) {
         Actor_SetColorFilter(&this->actor, 0, 255, 0, 12);
         Audio_PlayActorSound2(&this->actor, NA_SE_EN_BALINADE_FAINT);
         sBodyState = 1;
-        this->timer = 131;
+        this->timer = NMQ_IsActive() ? 80 : 131;
         this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
     } else {
         sBodyState = 0;
@@ -1410,7 +1415,7 @@ void BossVa_BodyPhase3(BossVa* this, PlayState* play) {
                 if (this->actor.speedXZ == 0.0f) {
                     this->actor.world.rot.y = this->actor.yawTowardsPlayer;
                 }
-                Math_SmoothStepToF(&this->actor.speedXZ, 3.0f, 1.0f, 0.15f, 0.0f);
+                Math_SmoothStepToF(&this->actor.speedXZ, (NMQ_IsActive() ? 4.0f : 3.0f), 1.0f, 0.15f, 0.0f);
             }
             this->actor.flags |= ACTOR_FLAG_ATTENTION_ENABLED;
         } else {
@@ -1427,9 +1432,9 @@ void BossVa_BodyPhase3(BossVa* this, PlayState* play) {
     if (Math_Vec3f_DistXZ(&this->actor.world.pos, &this->actor.home.pos) >= 400.0f) {
         Math_SmoothStepToS(&this->actor.world.rot.y, sp62, 1, 0x3E8, 0);
     } else if (player->invincibilityTimer != 0) {
-        Math_SmoothStepToS(&this->actor.world.rot.y, this->actor.yawTowardsPlayer + 0x8000, 1, 0x12C, 0);
-    } else if ((play->gameplayFrames & 0x80) == 0) {
-        Math_SmoothStepToS(&this->actor.world.rot.y, this->actor.yawTowardsPlayer, 1, 0x12C, 0);
+        Math_SmoothStepToS(&this->actor.world.rot.y, this->actor.yawTowardsPlayer + 0x8000, 1, (NMQ_IsActive() ? 0x3E8 : 0x12C), 0);
+    } else if (NMQ_IsActive() || (play->gameplayFrames & 0x80) == 0) {
+        Math_SmoothStepToS(&this->actor.world.rot.y, this->actor.yawTowardsPlayer, 1, (NMQ_IsActive() ? 0x3E8 : 0x12C), 0);
     } else {
         Math_SmoothStepToS(&this->actor.world.rot.y, sp62, 1, 0x258, 0);
     }
@@ -1576,7 +1581,7 @@ void BossVa_BodyPhase4(BossVa* this, PlayState* play) {
                 this->actor.world.rot.y = this->actor.yawTowardsPlayer;
                 this->timer2 = (s16)(Rand_ZeroOne() * 150.0f) + 300;
             }
-            Math_SmoothStepToF(&this->actor.speedXZ, ((sFightPhase - PHASE_4 + 1) * 1.5f) + 4.0f, 1.0f, 0.25f, 0.0f);
+            Math_SmoothStepToF(&this->actor.speedXZ, ((sFightPhase - PHASE_4 + 1) * (NMQ_IsActive() ? 2.5f : 1.5f)) + 4.0f, 1.0f, 0.25f, 0.0f);
         }
         this->colliderBody.info.bumper.dmgFlags = 0x10;
     } else {
@@ -1674,7 +1679,7 @@ void BossVa_SetupBodyDeath(BossVa* this, PlayState* play) {
     sCsState = DEATH_START;
     this->actor.speedXZ = 0.0f;
     this->unk_1A8 = 0.0f;
-    Flags_SetClear(play, play->roomCtx.curRoom.num);
+    if (!NMQ_IsActive()) { Flags_SetClear(play, play->roomCtx.curRoom.num); }
     BossVa_SetupAction(this, BossVa_BodyDeath);
 }
 
@@ -2079,7 +2084,7 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
     s16 sp96;
     s16 sp94;
     s16 tmp17;
-    s16 sp90 = 0x1F4;
+    s16 sp90 = NMQ_IsActive() ? 0x258 : 0x1F4;
     s16 sp8E;
     u32 sp88;
     Vec3f sp7C;
@@ -2103,7 +2108,7 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
     if ((boomerang == NULL) || (boomerang->moveTo == NULL) || (boomerang->moveTo == &player->actor)) {
         sp7C = player->actor.world.pos;
         sp7C.y += 10.0f;
-        sp8E = 0x3E80;
+        sp8E = NMQ_IsActive() ? 0x4650 : 0x3E80;
     } else {
         sp74 = R_UPDATE_RATE * 0.5f;
         sp8E = 0x4650;
@@ -2143,7 +2148,7 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
             sp7C.y += sp68 * sp74;
             sp7C.z += sp60 * sp5C * sp74;
         }
-        sp90 = 0x3E80;
+        sp90 = NMQ_IsActive() ? 0x258 : 0x3E80;
     }
 
     SkelAnime_Update(&this->skelAnime);
@@ -2158,7 +2163,7 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
         return;
     }
 
-    if ((sFightPhase < PHASE_4) && (GET_BODY(this)->actor.speedXZ != 0.0f)) {
+    if ((sFightPhase < (NMQ_IsActive() ? PHASE_3 : PHASE_4)) && (GET_BODY(this)->actor.speedXZ != 0.0f)) {
         BossVa_SetupZapperHold(this, play);
         return;
     }
@@ -2175,7 +2180,7 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
                 sp94 = (sp94 > 0) ? 0x1770 : -0x1770;
             }
 
-            tmp17 = Math_SmoothStepToS(&this->unk_1E6, sp94, 1, 0x6D6, 0);
+            tmp17 = Math_SmoothStepToS(&this->unk_1E6, sp94, 1, (NMQ_IsActive() ? 0xDAC : 0x6D6), 0);
             sp88 = ABS(tmp17);
 
             sp94 = sp98 - sp94;
@@ -2184,26 +2189,26 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
                 sp94 = (sp94 > 0) ? 0x1770 : -0x1770;
             }
 
-            tmp17 = Math_SmoothStepToS(&this->unk_1EC, sp94, 1, 0x6D6, 0);
+            tmp17 = Math_SmoothStepToS(&this->unk_1EC, sp94, 1, (NMQ_IsActive() ? 0xDAC : 0x6D6), 0);
             sp88 += ABS(tmp17);
 
             yaw = Math_Vec3f_Yaw(&this->zapHeadPos, &sp7C);
-            tmp17 = Math_SmoothStepToS(&this->unk_1F2, yaw - 0x4000, 1, 0x9C4, 0);
+            tmp17 = Math_SmoothStepToS(&this->unk_1F2, yaw - 0x4000, 1, (NMQ_IsActive() ? 0xEA6 : 0x9C4), 0);
             sp88 += ABS(tmp17);
 
             sp96 = this->actor.shape.rot.x + this->skelAnime.jointTable[1].z + this->skelAnime.jointTable[2].z +
                    this->skelAnime.jointTable[3].z + this->skelAnime.jointTable[4].z + this->skelAnime.jointTable[5].z;
 
             yaw = Math_Vec3f_Pitch(&sp7C, &this->zapNeckPos);
-            tmp17 = Math_SmoothStepToS(&this->unk_1EA, yaw - sp96, 1, 0xFA0, 0);
+            tmp17 = Math_SmoothStepToS(&this->unk_1EA, yaw - sp96, 1, (NMQ_IsActive() ? 0x1B58 : 0xFA0), 0);
             sp88 += ABS(tmp17);
 
             yaw = Math_Vec3f_Pitch(&this->zapHeadPos, &sp7C);
-            tmp17 = Math_SmoothStepToS(&this->unk_1F0, -yaw, 1, 0xFA0, 0);
+            tmp17 = Math_SmoothStepToS(&this->unk_1F0, -yaw, 1, (NMQ_IsActive() ? 0x1B58 : 0xFA0), 0);
             sp88 += ABS(tmp17);
 
             this->skelAnime.playSpeed = 0.0f;
-            if (Math_SmoothStepToF(&this->skelAnime.curFrame, 0.0f, 1.0f, 2.0f, 0.0f) == 0.0f) {
+            if (Math_SmoothStepToF(&this->skelAnime.curFrame, 0.0f, 1.0f, (NMQ_IsActive() ? 3.0f : 2.0f), 0.0f) == 0.0f) {
                 if (sp88 < sp90) {
                     this->timer2 = 0;
                     this->burst++;
@@ -2233,18 +2238,18 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
             }
         }
 
-        Math_SmoothStepToS(&this->unk_1E6, 0, 1, 0x6D6, 0);
-        Math_SmoothStepToS(&this->unk_1EC, 0, 1, 0x6D6, 0);
-        Math_SmoothStepToS(&this->unk_1EA, 0, 1, 0x6D6, 0);
-        Math_SmoothStepToS(&this->unk_1F2, this->actor.shape.rot.y - this->actor.shape.rot.x, 1, 0x6D6, 0);
-        Math_SmoothStepToS(&this->unk_1F0, this->skelAnime.jointTable[7].z, 1, 0x6D6, 0);
+        Math_SmoothStepToS(&this->unk_1E6, 0, 1, (NMQ_IsActive() ? 0xEA6 : 0x6D6), 0);
+        Math_SmoothStepToS(&this->unk_1EC, 0, 1, (NMQ_IsActive() ? 0xEA6 : 0x6D6), 0);
+        Math_SmoothStepToS(&this->unk_1EA, 0, 1, (NMQ_IsActive() ? 0xEA6 : 0x6D6), 0);
+        Math_SmoothStepToS(&this->unk_1F2, this->actor.shape.rot.y - this->actor.shape.rot.x, 1, (NMQ_IsActive() ? 0xEA6 : 0x6D6), 0);
+        Math_SmoothStepToS(&this->unk_1F0, this->skelAnime.jointTable[7].z, 1, (NMQ_IsActive() ? 0xEA6 : 0x6D6), 0);
         Math_SmoothStepToF(&this->skelAnime.playSpeed, 1.0f, 1.0f, 0.05f, 0.0f);
         this->burst = false;
     }
 
     if (this->burst && (this->burst != 2)) { // burst can never be 2
-        if (this->timer2 >= 32) {
-            if (this->timer2 == 32) {
+        if (this->timer2 >= (NMQ_IsActive() ? 16 : 32)) {
+            if (this->timer2 == (NMQ_IsActive() ? 18 : 32)) {
                 Audio_PlayActorSound2(&this->actor, NA_SE_EN_BALINADE_THUNDER);
             }
             BossVa_Spark(play, this, 2, 110, 15.0f, 15.0f, SPARK_BLAST, 5.0f, true);
@@ -2253,11 +2258,11 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
             CollisionCheck_SetAT(play, &play->colChkCtx, &this->colliderLightning.base);
             CollisionCheck_SetAC(play, &play->colChkCtx, &this->colliderLightning.base);
         } else {
-            BossVa_Spark(play, this, 2, 50, 15.0f, 0.0f, SPARK_BODY, (this->timer2 >> 3) + 1, true);
-            if (this->timer2 == 30) {
+            BossVa_Spark(play, this, 2, 50, 15.0f, 0.0f, SPARK_BODY, (this->timer2 >> (NMQ_IsActive() ? 1 : 3)) + 1, true);
+            if (this->timer2 == (NMQ_IsActive() ? 14 : 30)) {
                 BossVa_SetSparkEnv(play);
             }
-            if (this->timer2 == 20) {
+            if (this->timer2 == (NMQ_IsActive() ? 4 : 20)) {
                 Vec3f sp44 = this->zapHeadPos;
 
                 BossVa_SpawnZapperCharge(play, sEffects, this, &sp44, &this->headRot, 100, 0);
@@ -2265,7 +2270,7 @@ void BossVa_ZapperAttack(BossVa* this, PlayState* play) {
         }
 
         this->timer2++;
-        if (this->timer2 >= 40) {
+        if (this->timer2 >= (NMQ_IsActive() ? 24 : 40)) {
             this->burst = false;
         }
     }
@@ -2294,7 +2299,7 @@ void BossVa_ZapperDamaged(BossVa* this, PlayState* play) {
     Math_SmoothStepToS(&this->unk_1F2, this->actor.shape.rot.y - this->actor.shape.rot.x, 1, 0x2EE, 0);
     Math_SmoothStepToS(&this->unk_1F0, this->skelAnime.jointTable[7].z, 1, 0x2EE, 0);
     if (SkelAnime_Update(&this->skelAnime)) {
-        if (sFightPhase >= PHASE_4) {
+        if (sFightPhase >= (NMQ_IsActive() ? PHASE_3 : PHASE_4)) {
             BossVa_SetupZapperEnraged(this, play);
         } else {
             BossVa_SetupZapperAttack(this, play);
@@ -2798,7 +2803,7 @@ void BossVa_BariPhase2Attack(BossVa* this, PlayState* play) {
         this->vaBariUnused.x = (s16)(Rand_ZeroOne() * 100.0f) + 100;
     }
 
-    sp50 = (sFightPhase * 70) - 280;
+    sp50 = (sFightPhase * 70) - (NMQ_IsActive() ? 140 : 280);
     Math_SmoothStepToS(&this->vaBariUnused.z, this->vaBariUnused.x, 1, 0x1E, 0);
     this->vaBariUnused.y += this->vaBariUnused.z;
     if (sKillBari != 0) {
@@ -2827,7 +2832,7 @@ void BossVa_BariPhase2Attack(BossVa* this, PlayState* play) {
         BossVa_Spark(play, this, 1, this->unk_1F0, 25.0f, 20.0f, 2, 2.0f, true);
     }
 
-    if (!(sPhase2Timer & 0x100) && (GET_BODY(this)->actor.colorFilterTimer == 0)) {
+    if (!(sPhase2Timer & (NMQ_IsActive() ? 0x80 : 0x100)) && (GET_BODY(this)->actor.colorFilterTimer == 0)) {
         sp4C = 200.0f;
         BossVa_Spark(play, this, 1, 125, 15.0f, 7.0f, SPARK_TETHER, 1.0f, true);
         this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
@@ -2881,7 +2886,7 @@ void BossVa_BariPhase2Attack(BossVa* this, PlayState* play) {
     }
 
     if (GET_BODY(this)->actor.colorFilterTimer == 0) {
-        if (!(this->timer2 & 0x400)) {
+        if (!(this->timer2 & (NMQ_IsActive() ? 0xC0 : 0x400))) {
             this->actor.world.rot.y += this->unk_1AC;
         } else {
             this->actor.world.rot.y -= this->unk_1AC;
@@ -3253,7 +3258,7 @@ void BossVa_ZapperPostLimbDraw(PlayState* play, s32 limbIndex, Gfx** dList, Vec3
             Matrix_Translate(this->effectPos[9].x, this->effectPos[9].y, this->effectPos[9].z, MTXMODE_NEW);
             Matrix_RotateZYX(sp3E, sp3C, 0, MTXMODE_APPLY);
             sp70.x = 0.0f;
-            if (sFightPhase >= PHASE_4) {
+            if (NMQ_IsActive() || sFightPhase >= PHASE_4) {
                 sp70.z = ((this->timer2 - 16) & 7) * 120.0f;
             } else {
                 sp70.z = ((this->timer2 - 32) & 0xF) * 80.0f;
@@ -3261,7 +3266,7 @@ void BossVa_ZapperPostLimbDraw(PlayState* play, s32 limbIndex, Gfx** dList, Vec3
             sp4C.z = sp40.z = sp70.z += 40.0f;
             sp70.z += 50.0f;
             Matrix_MultVec3f(&sp70, &this->effectPos[4]);
-            if (sFightPhase >= PHASE_4) {
+            if (NMQ_IsActive() || sFightPhase >= PHASE_4) {
                 sp70.z -= 33.0f;
                 if (sp70.z < 0.0f) {
                     sp70.z = 0.0f;

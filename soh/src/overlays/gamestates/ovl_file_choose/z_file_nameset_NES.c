@@ -1,4 +1,7 @@
 #include "file_choose.h"
+#include "soh/Enhancements/Graphics/FileSelectFont.h"
+
+extern const char* fontTbl[140];
 #include "textures/title_static/title_static.h"
 #include "assets/overlays/ovl_File_Choose/ovl_file_choose.h"
 #include "assets/soh_assets.h"
@@ -54,6 +57,8 @@ static OptionsMenuTextureInfoNES sOptionsMenuSettings[] = {
 // CODE
 
 void FileChoose_DrawCharacterNES(GraphicsContext* gfxCtx, void* texture, s16 vtx) {
+    texture = (void*)FileSelectFont_Resolve(texture, ResourceMgr_IsAltAssetsEnabled(),
+                                          ResourceMgr_FileAltExists, fontTbl);
     OPEN_DISPS(gfxCtx);
 
     gDPLoadTextureBlock_4b(POLY_OPA_DISP++, texture, G_IM_FMT_I, 16, 16, 0, G_TX_NOMIRROR | G_TX_CLAMP,
@@ -64,6 +69,9 @@ void FileChoose_DrawCharacterNES(GraphicsContext* gfxCtx, void* texture, s16 vtx
 }
 
 void FileChoose_DrawMultiTexQuadI4NES(GraphicsContext* gfxCtx, void* texture1, void* texture2, s16 vtx) {
+    const bool altAssets = ResourceMgr_IsAltAssetsEnabled();
+    texture1 = (void*)FileSelectFont_Resolve(texture1, altAssets, ResourceMgr_FileAltExists, fontTbl);
+    texture2 = (void*)FileSelectFont_Resolve(texture2, altAssets, ResourceMgr_FileAltExists, fontTbl);
     OPEN_DISPS(gfxCtx);
 
     gDPLoadTextureBlock_4b(POLY_OPA_DISP++, texture1, G_IM_FMT_I, 16, 16, 0, G_TX_NOMIRROR | G_TX_WRAP,

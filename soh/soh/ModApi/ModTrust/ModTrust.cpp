@@ -1,6 +1,7 @@
 #include "ModTrust.h"
 #include "RevokedMods.h"
 #include "TrustedModKey.h"
+#include "TrustedAndroidModKey.h"
 #include "TrustedReleaseKey.h"
 
 #include <algorithm>
@@ -8,6 +9,8 @@
 #include <cstdint>
 #include <cstring>
 #include <iterator>
+#include <array>
+#include <fstream>
 #include <optional>
 #include <set>
 #include <string_view>
@@ -152,7 +155,11 @@ bool IsKeySet(const uint8_t (&key)[32]) {
 }
 
 bool HasTrustedKey() {
+#ifdef __ANDROID__
+    return IsKeySet(kTrustedModSigningKey) || IsKeySet(kTrustedAndroidModSigningKey);
+#else
     return IsKeySet(kTrustedModSigningKey);
+#endif
 }
 
 std::string BuildSignedMessage(const ModProvenance& provenance) {
@@ -341,9 +348,20 @@ ModProvenance ModTrust_Verify(Ship::Archive& archive) {
     }
 
     const std::string message = BuildSignedMessage(provenance);
-    if (crypto_ed25519_check(signature->data(), kTrustedModSigningKey, reinterpret_cast<const uint8_t*>(message.data()),
-                             message.size()) != 0) {
-        return Reject(provenance, "the signature is not from Unbound's sign-mod workflow");
+    bool verified = IsKeySet(kTrustedModSigningKey) &&
+        crypto_ed25519_check(signature->data(), kTrustedModSigningKey,
+                             reinterpret_cast<const uint8_t*>(message.data()), message.size()) == 0;
+#ifdef __ANDROID__
+    // The Android publisher attests only its own builds. Upstream authorship lives in the catalog/source record.
+    if (!verified && provenance.repository == "linkzenic/Unbound-Android-Mods" && provenance.author == "linkzenic" &&
+        provenance.workflowRun.rfind("https://github.com/linkzenic/Unbound-Android-Mods/actions/runs/", 0) == 0 &&
+        IsKeySet(kTrustedAndroidModSigningKey)) {
+        verified = crypto_ed25519_check(signature->data(), kTrustedAndroidModSigningKey,
+                     reinterpret_cast<const uint8_t*>(message.data()), message.size()) == 0;
+    }
+#endif
+    if (!verified) {
+        return Reject(provenance, "the signature is not from a trusted mod publisher");
     }
     if (IsRevoked(provenance)) {
         return Reject(provenance, "revoked by Unbound");
@@ -353,8 +371,9 @@ ModProvenance ModTrust_Verify(Ship::Archive& archive) {
 }
 
 std::optional<std::string> ModTrust_OpenSignedDocument(const std::string& document, SignedDocumentKind kind) {
-    const bool isCatalog = kind == SignedDocumentKind::Catalog;
-    const uint8_t(&key)[32] = isCatalog ? kTrustedModSigningKey : kTrustedReleaseSigningKey;
+    const bool isCatalog = kind != SignedDocumentKind::Release;
+    const uint8_t(&key)[32] = kind == SignedDocumentKind::AndroidCatalog ? kTrustedAndroidModSigningKey :
+                             isCatalog ? kTrustedModSigningKey : kTrustedReleaseSigningKey;
     const char* domain = isCatalog ? "unbound-catalog-v1" : "unbound-release-v1";
     if (!IsKeySet(key)) {
         return std::nullopt;
@@ -381,6 +400,22 @@ std::optional<std::string> ModTrust_OpenSignedDocument(const std::string& docume
 std::string ModTrust_HashBytes(const void* data, size_t size) {
     uint8_t digest[ContentHashSize];
     crypto_blake2b(digest, ContentHashSize, static_cast<const uint8_t*>(data), size);
+    return ToHex(digest, ContentHashSize);
+}
+
+std::string ModTrust_HashFile(const std::filesystem::path& path) {
+    std::ifstream input(path, std::ios::binary);
+    if (!input) return {};
+    crypto_blake2b_ctx context;
+    crypto_blake2b_init(&context, ContentHashSize);
+    std::array<uint8_t, 64 * 1024> buffer;
+    while (input) {
+        input.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+        crypto_blake2b_update(&context, buffer.data(), static_cast<size_t>(input.gcount()));
+    }
+    if (!input.eof()) return {};
+    uint8_t digest[ContentHashSize];
+    crypto_blake2b_final(&context, digest);
     return ToHex(digest, ContentHashSize);
 }
 

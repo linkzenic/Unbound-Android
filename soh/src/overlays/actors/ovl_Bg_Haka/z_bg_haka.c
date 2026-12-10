@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_bg_haka.c
  * Overlay: ovl_Bg_Haka
@@ -75,7 +76,7 @@ void BgHaka_IdleClosed(BgHaka* this, PlayState* play) {
             !CVarGetInteger(CVAR_ENHANCEMENT("DayGravePull"), 0)) {
             this->dyna.unk_150 = 0.0f;
             player->stateFlags2 &= ~PLAYER_STATE2_MOVING_DYNAPOLY;
-            if (!Play_InCsMode(play)) {
+            if (!NMQ_IsActive() && !Play_InCsMode(play)) {
                 Message_StartTextbox(play, 0x5073, NULL);
                 this->dyna.actor.params = 100;
                 this->actionFunc = BgHaka_IdleLockedClosed;

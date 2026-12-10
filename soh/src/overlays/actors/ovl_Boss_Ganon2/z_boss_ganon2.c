@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_boss_ganon2.h"
 #include "overlays/actors/ovl_Demo_Gj/z_demo_gj.h"
 #include "overlays/actors/ovl_En_Zl3/z_en_zl3.h"
@@ -1060,7 +1061,7 @@ void func_808FFAC8(BossGanon2* this, PlayState* play, u8 arg2) {
 }
 
 void func_808FFBBC(BossGanon2* this, PlayState* play, u8 arg2) {
-    if (arg2 != 0 || this->unk_313) {
+    if (arg2 != 0 || (NMQ_IsActive() ? this->unk_334 : this->unk_313)) {
         f32 phi_f0;
         f32 phi_f2;
 
@@ -1070,8 +1071,8 @@ void func_808FFBBC(BossGanon2* this, PlayState* play, u8 arg2) {
             phi_f0 = 5000.0f;
             phi_f2 = 200.0f;
         } else {
-            phi_f0 = 3000.0f;
-            phi_f2 = 30.0f;
+            phi_f0 = (NMQ_IsActive() ? 5000.0f : 3000.0f);
+            phi_f2 = (NMQ_IsActive() ? 200.0f : 30.0f);
         }
 
         Math_ApproachF(&this->unk_320, phi_f0, 1.0f, phi_f2);
@@ -1112,8 +1113,8 @@ void func_808FFDB0(BossGanon2* this, PlayState* play) {
         Animation_MorphToLoop(&this->skelAnime, &gGanonGuardIdleAnim, -10.0f);
         this->actionFunc = func_808FFEBC;
 
-        if (this->unk_334 != 0) {
-            this->unk_1A2[0] = Rand_ZeroFloat(30.0f);
+        if (NMQ_IsActive() || this->unk_334 != 0) {
+            this->unk_1A2[0] = Rand_ZeroFloat((NMQ_IsActive() ? 15.0f : 30.0f));
         } else {
             this->unk_1A2[0] = 40;
         }
@@ -1252,7 +1253,7 @@ void func_80900344(BossGanon2* this, PlayState* play) {
             if (this->skelAnime.playSpeed > 2.0f) {
                 this->skelAnime.playSpeed = 2.0f;
             }
-            if (this->unk_334 != 0) {
+            if (NMQ_IsActive() || this->unk_334 != 0) {
                 this->skelAnime.playSpeed *= 1.5f;
             }
         }
@@ -1324,7 +1325,7 @@ void func_80900650(BossGanon2* this, PlayState* play) {
 
     func_808FFAC8(this, play, 0);
 
-    if ((this->unk_334 == 0) && (this->unk_311 == 0)) {
+    if (!NMQ_IsActive() && (this->unk_334 == 0) && (this->unk_311 == 0)) {
         this->unk_320 = 0.0f;
     } else {
         func_808FFBBC(this, play, 0);
@@ -2035,7 +2036,7 @@ void BossGanon2_CollisionCheck(BossGanon2* this, PlayState* play) {
                             func_80900210(this, play);
                         }
                     }
-                } else if (this->actionFunc != func_80900890) {
+                } else if (!NMQ_IsActive() && this->actionFunc != func_80900890) {
                     func_808FFF90(this, play);
                     Audio_PlayActorSound2(&this->actor, NA_SE_IT_HOOKSHOT_REFLECT);
                 }

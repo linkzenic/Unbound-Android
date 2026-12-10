@@ -6,8 +6,26 @@
 #include <soh/GameVersions.h>
 #include "soh/ResourceManagerHelpers.h"
 #include "UIWidgets.hpp"
+#include "soh/Enhancements/controls/SohInputEditorWindow.h"
 #include <ship/controller/controldeck/ControlDeck.h>
 #include <ship/Context.h>
+#include <algorithm>
+#include "soh/Enhancements/controls/TouchHudBindings.h"
+#ifdef __ANDROID__
+#include <jni.h>
+#include <SDL2/SDL.h>
+#endif
+#if defined(__IOS__)
+#include "ios/SOHiCloudSync.h"
+#include "ios/SOHNearbySync.h"
+#endif
+#if defined(__IOS__) && !defined(__TVOS__)
+#include "ios/SOHiOSTouchControls.h"
+#include "ios/SOHUserFolderSync.h"
+#endif
+#ifdef __TVOS__
+#include "ios/SOHTVOSFileServer.h"
+#endif
 
 extern "C" {
 #include "include/z64audio.h"
@@ -59,6 +77,192 @@ static const std::map<int32_t, const char*> bootSequenceLabels = {
     { BOOTSEQUENCE_FILESELECT, "File Select" }, { BOOTSEQUENCE_DEBUGWARPSCREEN, "Debug Warp Screen" },
     { BOOTSEQUENCE_WARPPOINT, "Warp Point" },
 };
+
+#if defined(__ANDROID__) || (defined(__IOS__) && !defined(__TVOS__))
+static const std::map<int32_t, const char*> touchFaceButtonLayoutMap = {
+    { 0, "ABXY (Nintendo)" },
+    { 1, "BAYX (Xbox)" },
+    { 2, "GC Layout" },
+};
+#endif
+
+#if defined(__ANDROID__) || (defined(__IOS__) && !defined(__TVOS__))
+static const std::map<int32_t, const char*> touchStyleMap = {
+    { 0, "Classic" }, { 1, "N64" }, { 2, "GameCube" }, { 3, "Modern" },
+};
+
+static const std::map<int32_t, const char*> touchActionMap = {
+    {TouchHud::Disabled, "Disabled"}, {TouchHud::ActionA, "Action / A"},
+    {TouchHud::SwordB, "Sword / B"}, {TouchHud::Target, "Target / N64 Z"},
+    {TouchHud::Shield, "Shield / R"}, {TouchHud::Navi, "Navi"},
+    {TouchHud::ItemLeft, "Left item / C-left"}, {TouchHud::ItemDown, "Down item / C-down"},
+    {TouchHud::ItemRight, "Right item / C-right"}, {TouchHud::ExtraL, "Extra / N64 L"},
+    {TouchHud::FirstPerson, "First-person / C-up"}, {TouchHud::Pause, "Pause / Start"},
+    {TouchHud::DpadUp, "Extra Item 1 / D-pad Up"}, {TouchHud::DpadDown, "Extra Item 2 / D-pad Down"},
+    {TouchHud::DpadLeft, "Extra Item 3 / D-pad Left"}, {TouchHud::DpadRight, "Extra Item 4 / D-pad Right"},
+    {TouchHud::ToggleMap, "Toggle minimap"},
+    {TouchHud::Modifier1, "Modifier 1 / M1"},
+    {TouchHud::Modifier2, "Modifier 2 / M2 (reset by default)"},
+};
+static const std::map<int32_t, const char*> touchNaviLocationMap = {
+    {0, "Fairy button (default)"}, {1, "D-pad Up"}, {2, "Z"}, {3, "Custom assignment"}
+};
+static std::array<std::array<int, TouchHud::BindingCount>, 4> touchBindingSnapshot;
+
+static void SetMobileIntegratedTouch() {
+    if (CVarGetInteger(CVAR_ENHANCEMENT("ManualJump"), 0) && !CVarGetInteger(CVAR_SETTING("DisableChanges"), 0)) {
+        for (int style=1; style<=3; ++style) {
+            int jumpIndex = TouchHud::JumpIndex(style, CVarGetInteger(TouchHud::JumpCvar(style), 0));
+            if (jumpIndex >= 0 && CVarGetInteger(TouchHud::BindingCvar(style, jumpIndex), TouchHud::DefaultAction(style,jumpIndex)) == TouchHud::Navi) {
+                int fairyIndex = style == 2 ? 14 : 5;
+                int displaced = CVarGetInteger(TouchHud::BindingCvar(style,fairyIndex), TouchHud::DefaultAction(style,fairyIndex));
+                CVarSetInteger(TouchHud::BindingCvar(style,jumpIndex), displaced);
+                CVarSetInteger(TouchHud::BindingCvar(style,fairyIndex), TouchHud::Navi);
+            }
+        }
+    }
+    for (int style=1; style<=3; ++style) for (int i=0; i<TouchHud::BindingCount; ++i)
+        touchBindingSnapshot[style][i] = CVarGetInteger(TouchHud::BindingCvar(style, i), TouchHud::DefaultAction(style, i));
+    int naviLocation = 3;
+    if (touchBindingSnapshot[2][14] == TouchHud::Navi) naviLocation = 0;
+    else if (touchBindingSnapshot[2][9] == TouchHud::Navi) naviLocation = 1;
+    else if (touchBindingSnapshot[2][3] == TouchHud::Navi) naviLocation = 2;
+    CVarSetInteger(CVAR_SETTING("TouchControls.GameCubeNaviLocation"), naviLocation);
+#ifdef __ANDROID__
+    auto* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject activity = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !activity) return;
+    jclass type = env->GetObjectClass(activity);
+    jmethodID method = env->GetMethodID(type, "setIntegratedTouchFromNative", "(IFFZZ)V");
+    if (method) env->CallVoidMethod(activity, method,
+        std::clamp(CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0), 0, 3),
+        CVarGetFloat(CVAR_SETTING("TouchControls.Scale"), 1),
+        CVarGetFloat(CVAR_SETTING("TouchControls.Opacity"), .55f),
+        static_cast<jboolean>(CVarGetInteger(CVAR_SETTING("TouchControls.TransparentSticks"), 0) != 0),
+        static_cast<jboolean>(CVarGetInteger(CVAR_SETTING("TouchControls.FloatingRightStick"), 1) != 0));
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(type); env->DeleteLocalRef(activity);
+#else
+    SOHiOS_ConfigureIntegratedTouch(CVarGetInteger(CVAR_SETTING("TouchControls.Style"),0),
+        CVarGetFloat(CVAR_SETTING("TouchControls.Scale"),1),CVarGetFloat(CVAR_SETTING("TouchControls.Opacity"),.55f),
+        CVarGetInteger(CVAR_SETTING("TouchControls.FloatingLeftStick"),1),
+        CVarGetInteger(CVAR_SETTING("TouchControls.FloatingRightStick"),1),
+        CVarGetInteger(CVAR_SETTING("TouchControls.TransparentSticks"),0));
+    SOHiOS_SetTouchStickOptions(CVarGetInteger(CVAR_SETTING("TouchControls.FloatingLeftStick"),1),
+        CVarGetInteger(CVAR_SETTING("TouchControls.FloatingRightStick"),1),
+        CVarGetInteger(CVAR_SETTING("TouchControls.TransparentSticks"),0));
+#endif
+}
+
+static void EditMobileIntegratedTouch() {
+#ifdef __ANDROID__
+    auto* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject activity = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !activity) return;
+    jclass type = env->GetObjectClass(activity);
+    jmethodID method = env->GetMethodID(type, "editIntegratedTouchFromNative", "()V");
+    if (method) env->CallVoidMethod(activity, method);
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(type); env->DeleteLocalRef(activity);
+#else
+    SOHiOS_EditIntegratedTouch();
+#endif
+}
+static void SetMobileTouchControlsDisabled(bool disabled) {
+#ifdef __ANDROID__
+    JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
+    jobject activity = (jobject)SDL_AndroidGetActivity();
+    if (env == nullptr || activity == nullptr) {
+        return;
+    }
+
+    jclass activityClass = env->GetObjectClass(activity);
+    if (activityClass == nullptr) {
+        env->DeleteLocalRef(activity);
+        return;
+    }
+
+    jmethodID method = env->GetMethodID(activityClass, "setTouchControlsDisabledFromNative", "(Z)V");
+    if (method != nullptr) {
+        env->CallVoidMethod(activity, method, disabled ? JNI_TRUE : JNI_FALSE);
+    }
+
+    env->DeleteLocalRef(activityClass);
+    env->DeleteLocalRef(activity);
+#else
+    SOHiOS_SetTouchControlsEnabled(!disabled);
+#endif
+}
+
+static void SetMobileTouchFaceButtonLayout(int32_t layout) {
+#ifdef __ANDROID__
+    JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
+    jobject activity = (jobject)SDL_AndroidGetActivity();
+    if (env == nullptr || activity == nullptr) {
+        return;
+    }
+
+    jclass activityClass = env->GetObjectClass(activity);
+    if (activityClass != nullptr) {
+        jmethodID method =
+            env->GetMethodID(activityClass, "setTouchFaceButtonLayoutFromNative", "(I)V");
+        if (method != nullptr) {
+            env->CallVoidMethod(activity, method, static_cast<jint>(layout));
+        }
+        env->DeleteLocalRef(activityClass);
+    }
+    env->DeleteLocalRef(activity);
+#else
+    SOHiOS_SetFaceButtonLayout(layout);
+#endif
+}
+
+static void SetMobileTouchLeftStickFloating(bool floating) {
+#ifdef __ANDROID__
+    JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
+    jobject activity = (jobject)SDL_AndroidGetActivity();
+    if (env == nullptr || activity == nullptr) {
+        return;
+    }
+
+    jclass activityClass = env->GetObjectClass(activity);
+    if (activityClass != nullptr) {
+        jmethodID method = env->GetMethodID(activityClass, "setTouchLeftStickFloatingFromNative", "(Z)V");
+        if (method != nullptr) {
+            env->CallVoidMethod(activity, method, floating ? JNI_TRUE : JNI_FALSE);
+        }
+        env->DeleteLocalRef(activityClass);
+    }
+    env->DeleteLocalRef(activity);
+#else
+    SetMobileIntegratedTouch();
+#endif
+}
+#endif
+
+#ifdef __ANDROID__
+static void OpenAndroidDataFolderChooser() {
+    JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
+    jobject activity = (jobject)SDL_AndroidGetActivity();
+    if (env == nullptr || activity == nullptr) {
+        return;
+    }
+
+    jclass activityClass = env->GetObjectClass(activity);
+    if (activityClass == nullptr) {
+        env->DeleteLocalRef(activity);
+        return;
+    }
+
+    jmethodID method = env->GetMethodID(activityClass, "changeDataFolderFromNative", "()V");
+    if (method != nullptr) {
+        env->CallVoidMethod(activity, method);
+    }
+
+    env->DeleteLocalRef(activityClass);
+    env->DeleteLocalRef(activity);
+}
+#endif
 
 const char* GetGameVersionString(uint32_t index) {
     uint32_t gameVersion = ResourceMgr_GetGameVersion(index);
@@ -193,6 +397,19 @@ void SohMenu::AddMenuSettings() {
     AddWidget(path, "Reset Button Combination:", WIDGET_CVAR_BTN_SELECTOR)
         .CVar("gSettings.ResetBtn")
         .Options(BtnSelectorOptions().DefaultValue(BTN_CUSTOM_MODIFIER2));
+#if defined(__ANDROID__)
+    AddWidget(path, "Current Data Folder", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        std::string dataFolderPath = Ship::Context::GetAppDirectoryPath();
+        ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 0.7f), "Current Data Folder");
+        ImGui::PushTextWrapPos(ImGui::GetContentRegionAvail().x);
+        ImGui::TextUnformatted(dataFolderPath.c_str());
+        ImGui::PopTextWrapPos();
+    });
+    AddWidget(path, "Change Data Folder", WIDGET_BUTTON)
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) { OpenAndroidDataFolderChooser(); })
+        .Options(ButtonOptions().Tooltip("Choose where Android stores saves, mods, settings, and support files."));
+#elif !defined(__IOS__)
     AddWidget(path, "Open App Files Folder", WIDGET_BUTTON)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -200,6 +417,89 @@ void SohMenu::AddMenuSettings() {
             SDL_OpenURL(std::string("file:///" + std::filesystem::absolute(filesPath).string()).c_str());
         })
         .Options(ButtonOptions().Tooltip("Opens the folder that contains the save and mods folders, etc."));
+#endif
+#if defined(__IOS__)
+    AddWidget(path, "Save Conflicts", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Incoming Save Review", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        ImGui::TextWrapped("Choose separately for each slot. Choices return to file select without saving current gameplay. Save your game first.");
+        bool any = false;
+        for (int slot = 0; slot < 4; ++slot) {
+            char summary[1024] = {};
+            int versions = SOHNearbySync_GetSlot(slot, summary, sizeof(summary));
+            if (!versions) continue;
+            any = true;
+            ImGui::PushID(slot);
+            ImGui::TextWrapped("%s", summary);
+            if (versions == 1 && ImGui::Button("Use Incoming for This Slot")) SOHNearbySync_ChooseSlot(slot, 1);
+            if (versions > 1) ImGui::TextWrapped("Multiple incoming versions: keep local, then receive again from your preferred source.");
+            if (ImGui::Button("Keep Local for This Slot")) SOHNearbySync_ChooseSlot(slot, 0);
+            ImGui::PopID();
+        }
+        if (!any) ImGui::TextUnformatted("No incoming saves need review.");
+    });
+#if !defined(__TVOS__)
+    AddWidget(path, "SOH in iCloud Drive", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        char status[512] = {};
+        SOHUserFolderSync_GetStatus(status, sizeof(status));
+        ImGui::TextWrapped("%s", status);
+        ImGui::TextWrapped("User files sync automatically. External JSON and resource changes apply next launch. Local copies remain available offline.");
+        if (!SOHUserFolderSync_HasNativeFolder() && ImGui::Button("Choose Fallback Folder")) SOHUserFolderSync_ChooseFallback();
+    });
+#endif
+
+    AddWidget(path, "iCloud Save Sync", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Sync Saves with iCloud", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_SETTING("iCloudSync.Saves"))
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) {
+            if (CVarGetInteger(CVAR_SETTING("iCloudSync.Saves"), 0)) {
+                SOHiCloudSync_SyncNow();
+            }
+        })
+        .Options(CheckboxOptions()
+                     .DefaultValue(0)
+                     .Tooltip("Synchronizes the three save slots and global save through the private iCloud account. "
+                              "On iOS, user files also mirror to the visible SOH folder in iCloud Drive. Apple TV uses its IP-address page for mods and other files."));
+    AddWidget(path, "Sync Saves Now", WIDGET_BUTTON)
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) {
+            if (CVarGetInteger(CVAR_SETTING("iCloudSync.Saves"), 0)) {
+                SOHiCloudSync_SyncNow();
+            }
+        })
+        .Options(ButtonOptions().Tooltip(
+            "Checks for cloud changes and uploads newer local saves. A newer cloud save is loaded safely on restart."));
+    AddWidget(path, "iCloud Save Status", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        char status[384] = {};
+        SOHiCloudSync_GetStatus(status, sizeof(status));
+        ImGui::PushTextWrapPos(ImGui::GetContentRegionAvail().x);
+        if (CVarGetInteger(CVAR_SETTING("iCloudSync.Saves"), 0)) {
+            ImGui::TextUnformatted(status);
+        } else {
+            ImGui::TextUnformatted("iCloud save sync is off.");
+        }
+        ImGui::PopTextWrapPos();
+    });
+#endif
+#if defined(__TVOS__)
+    AddWidget(path, "Apple TV File Transfer", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "File Transfer Status", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        char status[512] = {};
+        SOHTVOSFileServer_GetStatus(status, sizeof(status));
+        ImGui::PushTextWrapPos(ImGui::GetContentRegionAvail().x);
+        ImGui::TextUnformatted(status);
+        ImGui::PopTextWrapPos();
+    });
+    AddWidget(path, "Start File Transfer", WIDGET_BUTTON)
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) { SOHTVOSFileServer_Start(); })
+        .Options(ButtonOptions().Tooltip(
+            "Starts a private web page for uploading game archives, legal ROMs, and mods from your home network."));
+    AddWidget(path, "Stop File Transfer", WIDGET_BUTTON)
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) { SOHTVOSFileServer_Stop(); })
+        .Options(ButtonOptions().Tooltip("Stops the local-network upload page."));
+#endif
 
     AddWidget(path, "Boot", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Boot Sequence", WIDGET_CVAR_COMBOBOX)
@@ -257,22 +557,48 @@ void SohMenu::AddMenuSettings() {
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Disable the heat haze distortion effect in Death Mountain / Fire Temple."));
     AddWidget(path, "EXPERIMENTAL", WIDGET_SEPARATOR_TEXT).Options(TextOptions().Color(Colors::Orange));
-    AddWidget(path, "ImGui Menu Scaling", WIDGET_CVAR_COMBOBOX)
-        .CVar(CVAR_SETTING("ImGuiScale"))
-        .RaceDisable(false)
-        .Options(ComboboxOptions()
-                     .ComboMap(imguiScaleOptions)
-                     .Tooltip("Changes the scaling of the ImGui menu elements.")
-                     .DefaultIndex(1)
-                     .ComponentAlignment(ComponentAlignments::Right)
-                     .LabelPosition(LabelPositions::Far))
-        .Callback([](WidgetInfo& info) { OTRGlobals::Instance->ScaleImGui(); });
+    AddWidget(path, "Menu Scale", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        const auto theme = static_cast<Colors>(CVarGetInteger(CVAR_SETTING("Menu.Theme"), Colors::LightBlue));
+        const float resetButtonWidth =
+            ImGui::CalcTextSize(ICON_FA_UNDO).x + ImGui::GetStyle().FramePadding.x * 2.0f;
+        const float sliderWidth =
+            std::max(120.0f, ImGui::GetContentRegionAvail().x - resetButtonWidth - ImGui::GetStyle().ItemSpacing.x);
+
+        CVarSliderFloat("Menu Scale: %.2fx", CVAR_SETTING("ImGuiScale.Value"),
+                        FloatSliderOptions()
+                            .Min(minImGuiScale)
+                            .Max(maxImGuiScale)
+                            .Step(0.05f)
+                            .DefaultValue(1.0f)
+                            .Format("%.2fx")
+                            .Tooltip("Changes the scaling of the menu elements.")
+                            .ShowButtons(true)
+                            .Size(ImVec2(sliderWidth, 0.0f))
+                            .ComponentAlignment(ComponentAlignments::Left)
+                            .LabelPosition(LabelPositions::Above)
+                            .Color(theme));
+
+        ImGui::SameLine();
+        if (Button(ICON_FA_UNDO "##ResetMenuScale",
+                   ButtonOptions()
+                       .Tooltip("Reset menu scale to 100%.")
+                       .Size(Sizes::Inline)
+                       .Color(theme))) {
+            CVarSetFloat(CVAR_SETTING("ImGuiScale.Value"), 1.0f);
+            Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+        }
+        OTRGlobals::Instance->ScaleImGui();
+    });
 
     // General - About
     path.column = SECTION_COLUMN_2;
 
     AddWidget(path, "About", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, gBuildForkName, WIDGET_TEXT);
+#if defined(__ANDROID__) && defined(ANDROID_APP_VERSION_NAME)
+    AddWidget(path, "Android App Version", WIDGET_TEXT);
+    AddWidget(path, ANDROID_APP_VERSION_NAME, WIDGET_TEXT);
+#endif
     if (gGitCommitTag[0] != 0) {
         AddWidget(path, gBuildForkVersion, WIDGET_TEXT);
     } else {
@@ -440,6 +766,19 @@ void SohMenu::AddMenuSettings() {
     path.sidebarName = "Controls";
     path.column = SECTION_COLUMN_1;
     AddSidebarEntry("Settings", "Controls", 2);
+    AddWidget(path, "Manual Jump (Experimental)", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_ENHANCEMENT("ManualJump"))
+        .Options(CheckboxOptions().Tooltip("Experimental: enable grounded jumps with your Jump binding. Disabled by "
+                                          "default and during race lockout. Configure the button in Manual Jump Bindings."));
+    AddWidget(path, "Manual Jump Bindings", WIDGET_BUTTON)
+        .Callback([](WidgetInfo& info) {
+            auto window = std::dynamic_pointer_cast<SohInputEditorWindow>(
+                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->GetGuiWindow("Configure Controller"));
+            if (window != nullptr) {
+                window->OpenManualJumpMenu();
+            }
+        })
+        .Options(ButtonOptions().Size(Sizes::Inline));
     AddWidget(path, "Clear Devices", WIDGET_BUTTON)
         .Callback([](WidgetInfo& info) {
             SohGui::mModalWindow->RegisterPopup(
@@ -463,8 +802,212 @@ void SohMenu::AddMenuSettings() {
         .HideInSearch(true)
         .Options(WindowButtonOptions().Tooltip("Enables the separate Bindings Window."));
 
+#if defined(__ANDROID__) || (defined(__IOS__) && !defined(__TVOS__))
+    // Touch Controls
+    path.sidebarName = "Touch Controls";
+    path.column = SECTION_COLUMN_1;
+    AddSidebarEntry("Settings", path.sidebarName, 2);
+    AddWidget(path, "Touch Controller Style", WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_SETTING("TouchControls.Style"))
+        .RaceDisable(false)
+        .Callback([](WidgetInfo&) { SetMobileIntegratedTouch(); })
+        .Options(ComboboxOptions().DefaultIndex(0).ComboMap(touchStyleMap).Tooltip(
+            "Classic preserves the existing controls and HUD. Integrated presets place live item icons on the touch buttons."));
+    AddWidget(path, "Edit Integrated Touch Layout", WIDGET_BUTTON)
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) == 0; })
+        .RaceDisable(false).Callback([](WidgetInfo&) { EditMobileIntegratedTouch(); });
+    AddWidget(path, "Size", WIDGET_CVAR_SLIDER_FLOAT)
+        .CVar(CVAR_SETTING("TouchControls.Scale"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) == 0; })
+        .RaceDisable(false).Callback([](WidgetInfo&) { SetMobileIntegratedTouch(); })
+        .Options(FloatSliderOptions().Min(.75f).Max(1.5f).DefaultValue(1).IsPercentage());
+    AddWidget(path, "Opacity", WIDGET_CVAR_SLIDER_FLOAT)
+        .CVar(CVAR_SETTING("TouchControls.Opacity"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) == 0; })
+        .RaceDisable(false).Callback([](WidgetInfo&) { SetMobileIntegratedTouch(); })
+        .Options(FloatSliderOptions().Min(.15f).Max(1).DefaultValue(.55f).IsPercentage());
+    AddWidget(path, "Touch Face Buttons", WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_SETTING("TouchControls.FaceButtonLayout"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) != 0; })
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) {
+            SetMobileTouchFaceButtonLayout(
+                CVarGetInteger(CVAR_SETTING("TouchControls.FaceButtonLayout"), 0));
+        })
+        .Options(ComboboxOptions()
+                     .ComboMap(touchFaceButtonLayoutMap)
+                     .DefaultIndex(0)
+                     .Tooltip("Choose ABXY (Nintendo), BAYX (Xbox), or GC Layout touch-button placement."));
+    AddWidget(path, "Floating Left Stick", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_SETTING("TouchControls.FloatingLeftStick"))
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) {
+            SetMobileTouchLeftStickFloating(
+                CVarGetInteger(CVAR_SETTING("TouchControls.FloatingLeftStick"), 1) != 0);
+        })
+        .Options(CheckboxOptions().DefaultValue(true).Tooltip(
+            "When disabled, the left touch stick stays fixed in the lower-left corner."));
+    AddWidget(path, "Transparent Sticks", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_SETTING("TouchControls.TransparentSticks"))
+        .RaceDisable(false)
+        .Callback([](WidgetInfo&) { SetMobileIntegratedTouch(); })
+        .Options(CheckboxOptions().Tooltip(
+            "Hides fixed stick backgrounds and outlines while keeping the small position indicators visible. "
+            "Floating sticks are always transparent. The layout editor still shows their bounds."));
+    AddWidget(path, "Floating Right Stick", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_SETTING("TouchControls.FloatingRightStick"))
+        .RaceDisable(false)
+        .Callback([](WidgetInfo&) { SetMobileIntegratedTouch(); })
+        .Options(CheckboxOptions().DefaultValue(true).Tooltip(
+            "Sets the right camera stick's origin where you touch inside its area. "
+            "When disabled, its origin is fixed. Independent of Floating Left Stick."));
+    AddWidget(path, "Disable Touch Controls", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_SETTING("TouchControls.Disabled"))
+        .RaceDisable(false)
+        .Callback([](WidgetInfo& info) {
+            SetMobileTouchControlsDisabled(CVarGetInteger(CVAR_SETTING("TouchControls.Disabled"), 0) != 0);
+        })
+        .Options(CheckboxOptions().Tooltip("Hides the touch controls and eye button."));
+    AddWidget(path, "Extra Item Slots", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_ENHANCEMENT("DpadEquips"))
+        .Options(CheckboxOptions().Tooltip(
+            "Enables up to four extra items on the D-pad, for every layout and physical controllers. "
+            "In the pause inventory, highlight an item and press a D-pad direction to equip it. "
+            "If D-pad pause navigation is enabled, hold C-up (the touch Fairy control) while pressing the direction. "
+            "Integrated layouts can assign Extra Item 1-4 to other touch buttons in the right column. Unused slots may remain empty."));
+    AddWidget(path, "Allow Unequipping Items", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_ENHANCEMENT("ItemUnequip"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = !CVarGetInteger(CVAR_ENHANCEMENT("DpadEquips"),0); })
+        .Options(CheckboxOptions().Tooltip(
+            "Highlight an equipped item and press its assigned C-button or D-pad direction again to clear that slot. "
+            "This is the existing shared item-unequip enhancement."));
+
+    path.column = SECTION_COLUMN_2;
+    AddWidget(path, "Touch Button Assignments", WIDGET_SEPARATOR_TEXT)
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) == 0; });
+    static const std::map<int32_t,const char*> touchCStickModes = {{0,"C-buttons"},{1,"Camera"}};
+    AddWidget(path,"C-stick Mode",WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_SETTING("TouchControls.GameCubeStickCamera"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"),0) != 2; })
+        .Callback([](WidgetInfo&) { SetMobileIntegratedTouch(); })
+        .Options(ComboboxOptions().DefaultIndex(0).ComboMap(touchCStickModes).Tooltip(
+            "C-buttons or camera, never both. Camera requires Free Camera in Controls. "
+            "During ocarina play, follows Right Stick Ocarina Playback."));
+    AddWidget(path, "Enable Manual Jump (Experimental)", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_ENHANCEMENT("ManualJump"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) == 0; })
+        .Callback([](WidgetInfo&) { SetMobileIntegratedTouch(); })
+        .Options(CheckboxOptions().Tooltip(
+            "The existing Manual Jump enhancement. Enables grounded jumps and disables automatic ledge jumps. "
+            "Touch button choices below are separate from physical controller bindings."));
+    static const std::map<int32_t,const char*> touchJumpButtons[3] = {
+        {{0,"Off"},{1,"C-left"},{2,"C-down"},{3,"C-right"}},
+        {{0,"Off"},{1,"X"},{2,"Y"},{3,"Z"}},
+        {{0,"Off"},{1,"X"},{2,"Y"},{3,"ZR"}}
+    };
+    for (int style=1; style<=3; ++style) {
+        AddWidget(path,"Jump Button##TouchJump"+std::to_string(style),WIDGET_CVAR_COMBOBOX)
+            .CVar(TouchHud::JumpCvar(style))
+            .PreFunc([style](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"),0) != style; })
+            .RaceDisable(false)
+            .Callback([](WidgetInfo&) {
+                SetMobileIntegratedTouch();
+                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+            })
+            .Options(ComboboxOptions().DefaultIndex(0).ComboMap(touchJumpButtons[style-1]).Tooltip(
+                "Manual Jump takes priority over this touch button's item assignment while enabled. "
+                "Off restores its saved assignment. If this button was Navi, Navi returns to the Fairy/C-up control. "
+                "Physical controller bindings are unchanged."));
+    }
+    static const std::map<int32_t,const char*> touchVaultModes = {{0,"Automatic"},{1,"Manual"}};
+    AddWidget(path,"Vaulting Mode",WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_ENHANCEMENT("ManualJumpVaultMode"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"),0) == 0; })
+        .Options(ComboboxOptions().DefaultIndex(1).ComboMap(touchVaultModes).Tooltip(
+            "The shared Manual Jump gameplay option: Automatic keeps native vaults and short step-ups. "
+            "Manual requires Jump while moving into these obstacles, with a 180 ms buffer. "
+            "Tall climbs and A-button climbing remain unchanged. Manual Jump must be enabled."));
+    AddWidget(path, "Navi Button", WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_SETTING("TouchControls.GameCubeNaviLocation"))
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) != 2; })
+        .RaceDisable(false)
+        .Callback([](WidgetInfo&) {
+            int location = CVarGetInteger(CVAR_SETTING("TouchControls.GameCubeNaviLocation"), 0);
+            if (location >= 0 && location <= 2) {
+                const int destinations[] = {14, 9, 3};
+                int destination = destinations[location];
+                int displaced = touchBindingSnapshot[2][destination];
+                bool moved = displaced == TouchHud::Navi;
+                for (int i=0; i<TouchHud::BindingCount; ++i) if (i != destination && touchBindingSnapshot[2][i] == TouchHud::Navi) {
+                    CVarSetInteger(TouchHud::BindingCvar(2, i), moved ? TouchHud::Disabled : displaced);
+                    moved = true;
+                }
+                CVarSetInteger(TouchHud::BindingCvar(2, destination), TouchHud::Navi);
+            }
+            SetMobileIntegratedTouch();
+            Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+        })
+        .Options(ComboboxOptions().DefaultIndex(0).ComboMap(touchNaviLocationMap).Tooltip(
+            "Defaults to the small Fairy button. D-pad Up and Z swap their current function with Navi, "
+            "so no item input is lost. Physical controllers are unchanged."));
+    static const char* labels[3][TouchHud::BindingCount] = {
+        {"A", "B", "C-left", "C-down", "C-right", "C-up", "Z", "L", "R", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Start", "Fairy / utility", "Map"},
+        {"A", "B", "Y", "Z", "X", "C-up", "L", "Extra", "R", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Start", "Fairy / utility", "Map"},
+        {"A", "B", "X", "Y", "ZR", "Fairy", "ZL", "L", "R", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Start", "Fairy / utility", "Map"}
+    };
+    for (int style=1; style<=3; ++style) for (int i=0; i<TouchHud::BindingCount; ++i) {
+        AddWidget(path, std::string(labels[style-1][i]) + "##TouchBinding" + std::to_string(style) + "_" + TouchHud::Keys[i], WIDGET_CVAR_COMBOBOX)
+            .CVar(TouchHud::BindingCvar(style, i))
+            .PreFunc([style, i](WidgetInfo& info) {
+                info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) != style ||
+                    (i == 14 && style != 2) ||
+                    (i == 15 && style == 1 && !CVarGetInteger(CVAR_CHEAT("MoonJumpOnL"),0));
+                bool jumpOverride = CVarGetInteger(CVAR_ENHANCEMENT("ManualJump"),0) &&
+                    !CVarGetInteger(CVAR_SETTING("DisableChanges"),0) &&
+                    TouchHud::JumpIndex(style,CVarGetInteger(TouchHud::JumpCvar(style),0)) == i;
+                info.options->disabled = jumpOverride;
+                if (jumpOverride) info.options->disabledTooltip = "Manual Jump currently overrides this touch button. Choose Off in Jump Button to restore this assignment.";
+            })
+            .RaceDisable(false)
+            .Callback([style, i](WidgetInfo&) {
+                int chosen = CVarGetInteger(TouchHud::BindingCvar(style, i), TouchHud::DefaultAction(style, i));
+                // Swap functions instead of silently duplicating an item/prompt anchor.
+                if (chosen != TouchHud::Disabled) for (int j=0; j<TouchHud::BindingCount; ++j) {
+                    if (j != i && touchBindingSnapshot[style][j] == chosen)
+                        CVarSetInteger(TouchHud::BindingCvar(style, j), touchBindingSnapshot[style][i]);
+                }
+                SetMobileIntegratedTouch();
+                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+            })
+            .Options(ComboboxOptions().DefaultIndex(TouchHud::DefaultAction(style, i)).ComboMap(touchActionMap).Tooltip(
+                "Touch-only assignment for this preset. Selecting an assigned action swaps the two touch buttons. "
+                "Item icons and prompts follow these assignments. Physical controller bindings are unchanged. "
+                "M1/M2 use the existing shared modifier effects. Warning: M2 resets the game by default; "
+                "check Settings > General > Reset Button Combination before assigning it."));
+    }
+    AddWidget(path, "Restore Default Assignments", WIDGET_BUTTON)
+        .PreFunc([](WidgetInfo& info) { info.isHidden = CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0) == 0; })
+        .RaceDisable(false)
+        .Callback([](WidgetInfo&) {
+            int style = std::clamp(CVarGetInteger(CVAR_SETTING("TouchControls.Style"), 0), 1, 3);
+            for (int i=0; i<TouchHud::BindingCount; ++i)
+                CVarSetInteger(TouchHud::BindingCvar(style, i), TouchHud::DefaultAction(style, i));
+            CVarSetInteger(TouchHud::JumpCvar(style), 0);
+            SetMobileIntegratedTouch();
+            Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+        }).Options(ButtonOptions().Tooltip("Restores only this preset's touch assignments. Positions, sizes and physical controllers are unchanged."));
+
+    // Keep the platform's persisted overlay state aligned with the native CVars after relaunches.
+    SetMobileTouchFaceButtonLayout(CVarGetInteger(CVAR_SETTING("TouchControls.FaceButtonLayout"), 0));
+    SetMobileIntegratedTouch();
+    SetMobileTouchLeftStickFloating(
+        CVarGetInteger(CVAR_SETTING("TouchControls.FloatingLeftStick"), 1) != 0);
+    SetMobileTouchControlsDisabled(CVarGetInteger(CVAR_SETTING("TouchControls.Disabled"), 0) != 0);
+#endif
+
     // Input Viewer
     path.sidebarName = "Input Viewer";
+    path.column = SECTION_COLUMN_1;
     AddSidebarEntry("Settings", path.sidebarName, 3);
     AddWidget(path, "Input Viewer", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Toggle Input Viewer", WIDGET_WINDOW_BUTTON)

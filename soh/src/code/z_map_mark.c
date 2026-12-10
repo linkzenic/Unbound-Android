@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "global.h"
 #include "vt.h"
 #include "textures/parameter_static/parameter_static.h"
@@ -61,6 +62,8 @@ static MapMarkData** sLoadedMarkDataTable;
 #define MAP_MARK_SHIP_SAVESTATE_FIELDS(F) F(sLoadedMarkDataTable)
 SHIP_SAVESTATE_DEFINE(MapMark, MAP_MARK_SHIP_SAVESTATE_FIELDS)
 
+extern MapMarkData* gMapMarkDataTableNMQ[];
+
 void MapMark_Init(PlayState* play) {
     // MapMarkDataOverlay* overlay = &sMapMarkDataOvl;
     // u32 overlaySize = (uintptr_t)overlay->vramEnd - (uintptr_t)overlay->vramStart;
@@ -73,7 +76,7 @@ void MapMark_Init(PlayState* play) {
     if (ResourceMgr_IsGameMasterQuest()) {
         sLoadedMarkDataTable = gMapMarkDataTableMq;
     } else {
-        sLoadedMarkDataTable = gMapMarkDataTableVanilla;
+        sLoadedMarkDataTable = NMQ_IsActive() ? gMapMarkDataTableNMQ : gMapMarkDataTableVanilla;
     }
     // sLoadedMarkDataTable = gMapMarkDataTableVanilla;
     // sLoadedMarkDataTable = (void*)(uintptr_t)(

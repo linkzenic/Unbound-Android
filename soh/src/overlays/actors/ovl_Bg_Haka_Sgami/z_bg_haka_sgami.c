@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_bg_haka_sgami.c
  * Overlay: ovl_Bg_Haka_Sgami
@@ -133,6 +134,7 @@ void BgHakaSgami_Init(Actor* thisx, PlayState* play) {
     static u8 sP1EndColor[] = { 200, 200, 200, 60 };
     static u8 sP2EndColor[] = { 150, 150, 150, 20 };
     BgHakaSgami* this = (BgHakaSgami*)thisx;
+    if (NMQ_IsActive()) { thisx->flags &= ~ACTOR_FLAG_ATTENTION_ENABLED; }
     EffectBlureInit1 blureInit;
     s32 i;
     ColliderTris* colliderScythe = &this->colliderScythe;

@@ -9,6 +9,8 @@
 #include "objects/object_dekunuts/object_dekunuts.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS (ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE)
 
 #define DEKUNUTS_FLOWER 10
@@ -151,7 +153,7 @@ void EnDekunuts_SetupWait(EnDekunuts* this) {
 
 void EnDekunuts_SetupLookAround(EnDekunuts* this) {
     Animation_PlayLoop(&this->skelAnime, &gDekuNutsLookAroundAnim);
-    this->animFlagAndTimer = 2;
+    this->animFlagAndTimer = NMQDeku_IsActive() ? 0 : 2;
     this->actionFunc = EnDekunuts_LookAround;
 }
 

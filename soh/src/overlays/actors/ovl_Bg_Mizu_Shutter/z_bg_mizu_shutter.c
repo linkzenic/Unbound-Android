@@ -2,6 +2,8 @@
 #include "objects/object_mizu_objects/object_mizu_objects.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS ACTOR_FLAG_UPDATE_CULLING_DISABLED
 
 #define SIZE_PARAM (((u16)this->dyna.actor.params >> 0xC) & 0xF)
@@ -94,9 +96,10 @@ void BgMizuShutter_Destroy(BgMizuShutter* thisx, PlayState* play) {
 
 void BgMizuShutter_WaitForSwitch(BgMizuShutter* this, PlayState* play) {
     if (Flags_GetSwitch(play, (u16)this->dyna.actor.params & 0x3F)) {
-        if (ABS(this->dyna.actor.world.rot.x) > 0x2C60) {
+        if (NMQDeku_IsActive() ? this->dyna.actor.world.rot.z == 1
+                               : ABS(this->dyna.actor.world.rot.x) > 0x2C60) {
             OnePointCutscene_Init(play, 4510, -99, &this->dyna.actor, CAM_ID_MAIN);
-        } else {
+        } else if (!NMQDeku_IsActive() || this->dyna.actor.world.rot.z == 0) {
             OnePointCutscene_Attention(play, &this->dyna.actor);
         }
         this->actionFunc = BgMizuShutter_WaitForCutscene;

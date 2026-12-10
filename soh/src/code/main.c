@@ -44,6 +44,18 @@ void Main_LogSystemHeap(void) {
     osSyncPrintf(VT_RST);
 }
 
+int Soh_RunMain(int argc, char* argv[]);
+
+#ifdef __ANDROID__
+extern int Android_WaitForSetup(void);
+int SDL_main(int argc, char* argv[]) {
+    if (!Android_WaitForSetup()) {
+        return 1;
+    }
+    return Soh_RunMain(argc, argv);
+}
+#endif
+
 int Soh_RunMain(int argc, char* argv[]) {
 #ifdef _WIN32
     if (!FleetGame_IsHosted()) {

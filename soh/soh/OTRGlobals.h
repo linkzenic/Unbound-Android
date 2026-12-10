@@ -12,6 +12,7 @@
 #define BTN_CUSTOM_OCARINA_DISABLE_SONGS ((CONTROLLERBUTTONS_T)0x00200000)
 #define BTN_CUSTOM_OCARINA_PITCH_UP ((CONTROLLERBUTTONS_T)0x00400000)
 #define BTN_CUSTOM_OCARINA_PITCH_DOWN ((CONTROLLERBUTTONS_T)0x00800000)
+#define BTN_CUSTOM_JUMP ((CONTROLLERBUTTONS_T)0x01000000)
 
 #define M_PIf 3.14159265358979323846f
 #define M_PI_2f 1.57079632679489661923f // pi/2
@@ -43,6 +44,14 @@ class Context;
 }
 
 struct ImFont;
+
+#if defined(__IOS__)
+const float minImGuiScale = 0.35f;
+const float maxImGuiScale = 1.0f;
+#else
+const float minImGuiScale = 0.65f;
+const float maxImGuiScale = 2.5f;
+#endif
 
 class OTRGlobals {
   public:

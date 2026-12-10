@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_bg_jya_zurerukabe.c
  * Overlay: ovl_Bg_Jya_Zurerukabe
@@ -128,7 +129,7 @@ void BgJyaZurerukabe_Init(Actor* thisx, PlayState* play) {
         osSyncPrintf(VT_RST);
     }
 
-    this->unk_16E = D_8089B9F8[this->unk_168];
+    this->unk_16E = D_8089B9F8[this->unk_168] * (NMQ_IsActive() ? 4 : 1);
     func_8089B7B4(this);
     osSyncPrintf("(jya ずれる壁)(arg_data 0x%04x)\n", this->dyna.actor.params);
 }
@@ -167,14 +168,14 @@ void func_8089B870(BgJyaZurerukabe* this, PlayState* play) {
     }
 
     D_8089B9C0[this->unk_168] = D_8089BA08[this->unk_168] * this->unk_16E;
-    Actor_PlaySfx_Flagged(&this->dyna.actor, NA_SE_EV_ELEVATOR_MOVE - SFX_FLAG);
+    if (!NMQ_IsActive()) { Actor_PlaySfx_Flagged(&this->dyna.actor, NA_SE_EV_ELEVATOR_MOVE - SFX_FLAG); }
 }
 
 void BgJyaZurerukabe_Update(Actor* thisx, PlayState* play) {
     BgJyaZurerukabe* this = (BgJyaZurerukabe*)thisx;
 
     if (this->unk_16A > 0) {
-        this->unk_16A--;
+        if (!NMQ_IsActive()) { this->unk_16A--; }
     }
 
     this->actionFunc(this, play);

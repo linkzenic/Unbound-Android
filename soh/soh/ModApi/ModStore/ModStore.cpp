@@ -1,6 +1,8 @@
 #include "ModStore.h"
 #include "StoreHttp.h"
 #include "StoreInternal.h"
+#include "StorePackage.h"
+#include "soh/Enhancements/BundledMlGraphics.h"
 
 #include <algorithm>
 #include <condition_variable>
@@ -13,6 +15,7 @@
 #include <regex>
 #include <set>
 #include <thread>
+#include <atomic>
 
 #include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
@@ -59,6 +62,17 @@ StoreView sView;
 bool sAnnounceNextRefresh = false;
 bool sReleaseStaged = false;
 std::vector<std::string> sAnnouncements;
+std::atomic<bool> sCancelDownload{false};
+
+std::set<std::string> ManagedSupportIds() {
+    std::set<std::string> ids;
+#ifdef __ANDROID__
+    for (const auto& pack : BundledMlGraphics::Read(ModStore_ModsDirectory().parent_path() / ".bundled-mods/installed.tsv")) {
+        if (BundledMlGraphics::IsManaged(pack)) ids.insert(pack.name);
+    }
+#endif
+    return ids;
+}
 
 class StoreWorker {
   public:
@@ -119,6 +133,7 @@ class StoreWorker {
         }
         std::lock_guard<std::mutex> lock(sViewMutex);
         sView.busy = false;
+        sView.canCancel = false;
     }
 
     std::mutex mMutex;
@@ -228,9 +243,7 @@ template <typename Value> class FileCache {
 std::string HashFile(const fs::path& path) {
     static FileCache<std::string> cache;
     return cache.Get(path, [](const fs::path& file) {
-        std::ifstream input(file, std::ios::binary);
-        std::vector<char> bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
-        return ModTrust_HashBytes(bytes.data(), bytes.size());
+        return ModTrust_HashFile(file);
     });
 }
 
@@ -397,8 +410,9 @@ StoreModState ReadState(const StoreMod& mod, const Json& operations, const std::
 std::map<std::string, StoreModState> ReadStates(const StoreCatalog& catalog, const UserCopies& copies) {
     const Json operations = LoadJsonFile(ModStore_ModsDirectory() / OperationsFileName);
     std::map<std::string, StoreModState> states;
+    const auto managed = ManagedSupportIds();
     for (const auto& [id, mod] : catalog.mods) {
-        states[id] = ReadState(mod, operations, CopiesOf(copies, id));
+        states[id] = managed.contains(id) ? StoreModState::Bundled : ReadState(mod, operations, CopiesOf(copies, id));
     }
     return states;
 }
@@ -430,7 +444,9 @@ void ScheduleAdoption(const std::string& id, const fs::path& copy) {
 // A store copy wins over the user's own: two archives of one mod make the loader drop one of them.
 void ScheduleDuplicateRemoval(const UserCopies& copies) {
     const fs::path store = StoreDirectory(ModStore_ModsDirectory());
+    const auto managed = ManagedSupportIds();
     for (const auto& [id, paths] : copies) {
+        if (managed.contains(id)) continue;
         std::error_code error;
         const bool storeOwned =
             fs::exists(PackagePath(store, id), error) || fs::exists(PackagePath(store, id, PendingSuffix), error);
@@ -479,7 +495,12 @@ std::optional<std::string> DownloadSignedDocument(const char* url, SignedDocumen
     return payload;
 }
 
-std::optional<StoreRelease> FetchNewerRelease(const std::string& skippedVersion) {
+std::optional<StoreRelease> FetchNewerRelease([[maybe_unused]] const std::string& skippedVersion) {
+#ifdef __ANDROID__
+    // The signed upstream release manifest describes desktop executables.
+    // Android application updates are distributed separately as APKs.
+    return std::nullopt;
+#else
     std::string error;
     auto payload = DownloadSignedDocument(ReleaseUrl, SignedDocumentKind::Release, error);
     if (!payload) {
@@ -490,6 +511,7 @@ std::optional<StoreRelease> FetchNewerRelease(const std::string& skippedVersion)
     const bool wanted = release && ModStore_CompareVersions(release->version, gBuildForkVersion) > 0 &&
                         release->version != skippedVersion;
     return wanted ? release : std::nullopt;
+#endif
 }
 
 void QueueAnnouncements(const StoreView& view) {
@@ -575,6 +597,7 @@ bool NeedsDownload(StoreModState state, bool requested) {
             return true;
         case StoreModState::Installed:
         case StoreModState::InstallsOnRestart:
+        case StoreModState::Bundled:
             return false;
         case StoreModState::Disabled:
         case StoreModState::DisabledOnRestart:
@@ -586,23 +609,45 @@ bool NeedsDownload(StoreModState state, bool requested) {
 }
 
 bool DownloadPackage(const StoreMod& mod, const std::vector<fs::path>& copies, std::string& error) {
-    const StoreHttpResult download = ModStore_HttpsGet(mod.build.url, MaxPackageBytes);
-    if (!download.error.empty()) {
-        error = download.error;
-        return false;
-    }
-    if (download.body.size() != mod.build.size ||
-        ModTrust_HashBytes(download.body.data(), download.body.size()) != mod.build.hash) {
-        error = mod.name + " did not match the catalog; nothing was installed";
-        return false;
-    }
-
+    if (mod.build.size > MaxPackageBytes) { error = mod.name + " is larger than the store package limit"; return false; }
     const fs::path root = ModStore_ModsDirectory();
     const fs::path store = StoreDirectory(root);
     std::error_code ignored;
     fs::create_directories(store, ignored);
-    if (!WriteFileReplacing(PackagePath(store, mod.id, PendingSuffix), download.body)) {
-        error = "could not write " + PackagePath(store, mod.id, PendingSuffix).string();
+    const auto space = fs::space(store, ignored);
+    if (!ignored && space.available < mod.build.size + 1024 * 1024) {
+        error = "Not enough free storage for " + mod.name;
+        return false;
+    }
+    const auto staging = PackagePath(store, mod.id, ".download");
+    struct Cleanup { fs::path path; ~Cleanup() { std::error_code e; fs::remove(path,e); } } cleanup{staging};
+    {
+        std::lock_guard<std::mutex> lock(sViewMutex);
+        sView.canCancel = true;
+    }
+    error = ModStore_HttpsDownload(mod.build.url, static_cast<size_t>(mod.build.size), staging,
+        [&](uint64_t received, uint64_t) {
+            if (sCancelDownload) return false;
+            SetStatus("Downloading " + mod.name + " (" + std::to_string(received * 100 / mod.build.size) + "%)...");
+            return true;
+        });
+    {
+        std::lock_guard<std::mutex> lock(sViewMutex);
+        sView.canCancel = false;
+    }
+    if (!error.empty()) return false;
+    if (fs::file_size(staging, ignored) != mod.build.size || ignored || ModTrust_HashFile(staging) != mod.build.hash) {
+        error = mod.name + " did not match the catalog; nothing was installed";
+        return false;
+    }
+#ifdef __ANDROID__
+    error = ModStore_AndroidPackageError(staging);
+    if (!error.empty()) { error += "; nothing was installed"; return false; }
+#endif
+    if (sCancelDownload) { error = "Download cancelled"; return false; }
+    fs::rename(staging, PackagePath(store, mod.id, PendingSuffix), ignored);
+    if (ignored) {
+        error = "Could not stage " + mod.name;
         return false;
     }
     fs::remove(PackagePath(store, mod.id, DisabledSuffix), ignored);
@@ -614,6 +659,7 @@ bool DownloadPackage(const StoreMod& mod, const std::vector<fs::path>& copies, s
 }
 
 void InstallNow(const std::vector<std::string>& ids) {
+    sCancelDownload = false;
     const StoreCatalog catalog = CopyCatalog();
     std::map<std::string, StoreModState> states;
     {
@@ -671,7 +717,7 @@ fs::path ModStore_ModsDirectory() {
 
 bool ModStore_IsInstalled(StoreModState state) {
     return state == StoreModState::Installed || state == StoreModState::Outdated ||
-           state == StoreModState::InstallsOnRestart;
+           state == StoreModState::InstallsOnRestart || state == StoreModState::Bundled;
 }
 
 std::vector<std::string> ModStore_FindDependents(const StoreView& view, const std::string& id) {
@@ -696,8 +742,14 @@ void ModStore_Install(const std::vector<std::string>& ids) {
     Worker().Post([ids] { InstallNow(ids); });
 }
 
+void ModStore_CancelDownload() {
+    sCancelDownload = true;
+    ModStore_HttpsCancel();
+}
+
 void ModStore_Disable(const std::string& id) {
     Worker().Post([id] {
+        if (ManagedSupportIds().contains(id)) { SetStatus("Included game support is managed by Unbound"); return; }
         const fs::path mods = PackageDirectory(ModStore_ModsDirectory(), id);
         std::error_code ignored;
         fs::remove(PackagePath(mods, id, PendingSuffix), ignored);
@@ -718,6 +770,7 @@ void ModStore_Disable(const std::string& id) {
 
 void ModStore_Enable(const std::string& id) {
     Worker().Post([id] {
+        if (ManagedSupportIds().contains(id)) { SetStatus("Included game support is managed by Unbound"); return; }
         const fs::path mods = PackageDirectory(ModStore_ModsDirectory(), id);
         SetOperation(id, nullptr);
         std::error_code error;
@@ -730,6 +783,7 @@ void ModStore_Enable(const std::string& id) {
 
 void ModStore_Remove(const std::string& id) {
     Worker().Post([id] {
+        if (ManagedSupportIds().contains(id)) { SetStatus("Included game support is managed by Unbound"); return; }
         const fs::path mods = PackageDirectory(ModStore_ModsDirectory(), id);
         std::error_code ignored;
         fs::remove(PackagePath(mods, id, PendingSuffix), ignored);
@@ -805,8 +859,10 @@ static bool IsStillThere(const fs::path& path) {
 // Returns the entries whose file could not be removed, to retry at the next start.
 static std::vector<std::string> RemoveCopies(const fs::path& modsDirectory, const std::set<std::string>& entries) {
     std::vector<std::string> failed;
+    const auto managed = ManagedSupportIds();
     for (const std::string& entry : entries) {
         const std::optional<fs::path> copy = ResolveCopy(modsDirectory, entry);
+        if (copy && managed.contains(copy->stem().string())) continue;
         std::error_code error;
         if (copy && !fs::remove(*copy, error) && IsStillThere(*copy)) {
             failed.push_back(entry);
@@ -819,9 +875,11 @@ static std::vector<std::string> RemoveCopies(const fs::path& modsDirectory, cons
 static Json AdoptCopies(const fs::path& modsDirectory, const Json& adoptions) {
     const fs::path store = StoreDirectory(modsDirectory);
     Json failed = Json::object();
+    const auto managed = ManagedSupportIds();
     for (const auto& [entry, id] : adoptions.items()) {
         const std::optional<fs::path> copy = FromOperationPath(modsDirectory, entry);
         const bool valid = id.is_string() && std::regex_match(id.get<std::string>(), ModId);
+        if (valid && managed.contains(id.get<std::string>())) continue;
         if (!valid || !copy || !IsStillThere(*copy)) {
             continue;
         }
@@ -843,7 +901,19 @@ void ModStore_ApplyPending(const fs::path& modsDirectory) {
     const fs::path path = modsDirectory / OperationsFileName;
     const Json operations = LoadJsonFile(path);
     std::error_code error;
+    // A process killed during a download cannot run the worker's cleanup guard.
+    for (fs::directory_iterator it(StoreDirectory(modsDirectory), error), end; !error && it != end; it.increment(error)) {
+        const auto file = it->path();
+        if (file.extension() == ".download" && file.stem().extension() == ".o2r" &&
+            std::regex_match(file.stem().stem().string(), ModId)) {
+            std::error_code ignored;
+            fs::remove(file, ignored);
+        }
+    }
+    error.clear();
+    const auto managed = ManagedSupportIds();
     for (const fs::path& pending : ListPendingPackages(StoreDirectory(modsDirectory))) {
+        if (managed.contains(pending.stem().stem().string())) continue;
         fs::remove(pending.parent_path() / pending.stem(), error);
         fs::rename(pending, pending.parent_path() / pending.stem(), error);
     }
@@ -851,11 +921,13 @@ void ModStore_ApplyPending(const fs::path& modsDirectory) {
         RemoveCopies(modsDirectory, ReadStrings(operations, MigrateOperation));
     const Json failedAdoptions = AdoptCopies(modsDirectory, operations.value(AdoptOperation, Json::object()));
     for (const std::string& id : ReadOperation(operations, DisableOperation)) {
+        if (managed.contains(id)) continue;
         const fs::path directory = PackageDirectory(modsDirectory, id);
         fs::remove(PackagePath(directory, id, DisabledSuffix), error);
         fs::rename(PackagePath(directory, id), PackagePath(directory, id, DisabledSuffix), error);
     }
     for (const std::string& id : ReadOperation(operations, RemoveOperation)) {
+        if (managed.contains(id)) continue;
         fs::remove(PackagePath(PackageDirectory(modsDirectory, id), id), error);
     }
     if (failedRemovals.empty() && failedAdoptions.empty()) {

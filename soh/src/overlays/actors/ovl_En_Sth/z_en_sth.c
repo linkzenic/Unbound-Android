@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_sth.c
  * Overlay: ovl_En_Sth
@@ -251,6 +252,10 @@ void EnSth_ParentRewardObtainedWait(EnSth* this, PlayState* play) {
 
 void EnSth_GivePlayerItem(EnSth* this, PlayState* play) {
     u16 getItemId = sGetItemIds[this->actor.params];
+    if (NMQ_IsActive()) {
+        if (this->actor.params == 4) { getItemId = GI_HEART_PIECE; }
+        if (this->actor.params == 5) { getItemId = GI_BOTTLE; }
+    }
 
     switch (this->actor.params) {
         case 1:

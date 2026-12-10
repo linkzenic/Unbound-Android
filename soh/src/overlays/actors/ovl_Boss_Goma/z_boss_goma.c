@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_boss_goma.h"
 #include "textures/boss_title_cards/object_goma.h"
 #include "objects/object_goma/object_goma.h"
@@ -486,7 +487,7 @@ void BossGoma_SetupCeilingPrepareSpawnGohmas(BossGoma* this) {
     Animation_Change(&this->skelanime, &gGohmaPrepareEggsAnim, 1.0f, 0.0f,
                      Animation_GetLastFrame(&gGohmaPrepareEggsAnim), ANIMMODE_LOOP, -10.0f);
     this->actionFunc = BossGoma_CeilingPrepareSpawnGohmas;
-    this->framesUntilNextAction = 70;
+    this->framesUntilNextAction = NMQDeku_IsActive() ? 32 : 70;
 }
 
 void BossGoma_SetupWallClimb(BossGoma* this) {
@@ -689,7 +690,7 @@ void BossGoma_Encounter(BossGoma* this, PlayState* play) {
             // entrance of the boss room
             if (fabsf(player->actor.world.pos.x - 150.0f) < 60.0f &&
                 fabsf(player->actor.world.pos.z - 350.0f) < 60.0f) {
-                if (Flags_GetEventChkInf(EVENTCHKINF_BEGAN_GOHMA_BATTLE)) {
+                if (NMQDeku_IsActive() || Flags_GetEventChkInf(EVENTCHKINF_BEGAN_GOHMA_BATTLE)) {
                     BossGoma_SetupEncounterState4(this, play);
                     Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_DOOR_SHUTTER, 164.72f, -480.0f,
                                        397.68002f, 0, -0x705C, 0, 0x180);
@@ -1163,7 +1164,9 @@ void BossGoma_Defeated(BossGoma* this, PlayState* play) {
                     Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_DOOR_WARP1, childPos.x,
                                        this->actor.world.pos.y, childPos.z, 0, 0, 0, WARP_DUNGEON_CHILD);
                 }
-                Flags_SetClear(play, play->roomCtx.curRoom.num);
+                if (!NMQDeku_IsActive()) {
+                    Flags_SetClear(play, play->roomCtx.curRoom.num);
+                }
             }
 
             for (i = 0; i < 4; i++) {
@@ -1275,15 +1278,17 @@ void BossGoma_FloorAttackPosture(BossGoma* this, PlayState* play) {
     }
 
     if (Animation_OnFrame(&this->skelanime, Animation_GetLastFrame(&gGohmaPrepareAttackAnim))) {
-        if (this->actor.xzDistToPlayer < 250.0f) {
+        if (this->actor.xzDistToPlayer < (NMQDeku_IsActive() ? 125.0f : 250.0f)) {
             BossGoma_SetupFloorPrepareAttack(this);
         } else {
             BossGoma_SetupFloorMain(this);
         }
     }
 
-    this->eyeState = EYESTATE_IRIS_FOLLOW_NO_IFRAMES;
-    this->visualState = VISUALSTATE_RED;
+    if (!NMQDeku_IsActive()) {
+        this->eyeState = EYESTATE_IRIS_FOLLOW_NO_IFRAMES;
+        this->visualState = VISUALSTATE_RED;
+    }
 }
 
 /**
@@ -1349,7 +1354,11 @@ void BossGoma_FloorAttack(BossGoma* this, PlayState* play) {
 
         case 2:
             if (Animation_OnFrame(&this->skelanime, Animation_GetLastFrame(&gGohmaRecoverAfterAttackAnim))) {
-                BossGoma_SetupFloorIdle(this);
+                if (NMQDeku_IsActive()) {
+                    BossGoma_SetupFloorMain(this);
+                } else {
+                    BossGoma_SetupFloorIdle(this);
+                }
             }
             break;
     }
@@ -1386,7 +1395,7 @@ void BossGoma_FloorLandStruckDown(BossGoma* this, PlayState* play) {
         BossGoma_SetupFloorStunned(this);
         this->sfxFaintTimer = 92;
         this->patienceTimer = 0;
-        this->framesUntilNextAction = 150;
+        this->framesUntilNextAction = NMQDeku_IsActive() ? 64 : 150;
     }
 
     Actor_SpawnFloorDustRing(play, &this->actor, &this->actor.world.pos, 55.0f, 4, 8.0f, 500, 10, true);
@@ -1401,7 +1410,7 @@ void BossGoma_FloorLand(BossGoma* this, PlayState* play) {
 
     if (Animation_OnFrame(&this->skelanime, this->currentAnimFrameCount)) {
         BossGoma_SetupFloorIdle(this);
-        this->patienceTimer = 200;
+        this->patienceTimer = NMQDeku_IsActive() ? 300 : 200;
     }
 }
 
@@ -1506,7 +1515,9 @@ void BossGoma_CeilingSpawnGohmas(BossGoma* this, PlayState* play) {
         for (i = 0; i < ARRAY_COUNT(this->childrenGohmaState); i++) {
             if (this->childrenGohmaState[i] == 0) {
                 BossGoma_SpawnChildGohma(this, play, i);
-                break;
+                if (!NMQDeku_IsActive()) {
+                    break;
+                }
             }
         }
 
@@ -1586,7 +1597,11 @@ void BossGoma_CeilingIdle(BossGoma* this, PlayState* play) {
                 }
             }
             // if all children gohmas have been spawned
-            BossGoma_SetupCeilingMoveToCenter(this);
+            if (NMQDeku_IsActive()) {
+                BossGoma_SetupCeilingPrepareSpawnGohmas(this);
+            } else {
+                BossGoma_SetupCeilingMoveToCenter(this);
+            }
         }
     }
 }
@@ -1627,7 +1642,7 @@ void BossGoma_FloorMain(BossGoma* this, PlayState* play) {
         if (this->patienceTimer != 0) {
             this->patienceTimer--;
 
-            if (this->actor.xzDistToPlayer < 150.0f) {
+            if (this->actor.xzDistToPlayer < (NMQDeku_IsActive() ? 100.0f : 150.0f)) {
                 BossGoma_SetupFloorAttackPosture(this);
             }
 
@@ -1636,19 +1651,19 @@ void BossGoma_FloorMain(BossGoma* this, PlayState* play) {
         } else {
             if (this->timer != 0) {
                 // move away from the player, walking backwards
-                Math_ApproachF(&this->actor.speedXZ, -10.0f, 0.5f, 2.0f);
+                Math_ApproachF(&this->actor.speedXZ, NMQDeku_IsActive() ? -5.0f : -10.0f, 0.5f, NMQDeku_IsActive() ? 1.5f : 2.0f);
                 this->skelanime.playSpeed = -3.0f;
                 if (this->timer == 1) {
                     this->actor.speedXZ = 0.0f;
                 }
             } else {
                 // move away from the player, walking forwards
-                Math_ApproachF(&this->actor.speedXZ, 20.0f / 3.0f, 0.5f, 2.0f);
+                Math_ApproachF(&this->actor.speedXZ, (NMQDeku_IsActive() ? 8.0f : 20.0f / 3.0f), 0.5f, 2.0f);
                 this->skelanime.playSpeed = 2.0f;
                 rot += 0x8000;
             }
 
-            Math_ApproachS(&this->actor.world.rot.y, rot, 3, 0x9C4);
+            Math_ApproachS(&this->actor.world.rot.y, rot, 3, NMQDeku_IsActive() ? 0 : 0x9C4);
         }
     }
 
@@ -1661,7 +1676,11 @@ void BossGoma_FloorMain(BossGoma* this, PlayState* play) {
     }
 
     if (this->framesUntilNextAction == 0 && this->patienceTimer != 0) {
-        BossGoma_SetupFloorIdle(this);
+        if (NMQDeku_IsActive()) {
+            BossGoma_SetupFloorMain(this);
+        } else {
+            BossGoma_SetupFloorIdle(this);
+        }
     }
 }
 
@@ -1742,11 +1761,15 @@ void BossGoma_UpdateEye(BossGoma* this, PlayState* play) {
             // player + 0xA73 seems to be related to "throwing something"
             if (player->unk_A73 != 0) {
                 player->unk_A73 = 0;
-                this->eyeClosedTimer = 12;
+                if (!NMQDeku_IsActive()) {
+                    this->eyeClosedTimer = 12;
+                }
             }
 
             if (this->frameCount % 16 == 0 && Rand_ZeroOne() < 0.3f) {
-                this->eyeClosedTimer = 7;
+                if (!NMQDeku_IsActive()) {
+                    this->eyeClosedTimer = 7;
+                }
             }
         }
 
@@ -1900,9 +1923,9 @@ void BossGoma_UpdateHit(BossGoma* this, PlayState* play) {
                 this->sfxFaintTimer = 100;
 
                 if (acHitInfo->toucher.dmgFlags & 1) {
-                    this->framesUntilNextAction = 40;
+                    this->framesUntilNextAction = NMQDeku_IsActive() ? 15 : 40;
                 } else {
-                    this->framesUntilNextAction = 90;
+                    this->framesUntilNextAction = NMQDeku_IsActive() ? 36 : 90;
                 }
 
                 this->timer = 4;

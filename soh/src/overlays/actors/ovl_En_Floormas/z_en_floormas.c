@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_floormas
  * Overlay: En_Floormas
@@ -271,9 +272,9 @@ void EnFloormas_SetupCharge(EnFloormas* this) {
 void EnFloormas_SetupLand(EnFloormas* this) {
     Animation_Change(&this->skelAnime, &gWallmasterJumpAnim, 1.0f, 41.0f, 42.0f, ANIMMODE_ONCE, 5.0f);
     if ((this->actor.speedXZ < 0.0f) || (this->actionFunc != EnFloormas_Charge)) {
-        this->actionTimer = 30;
+        this->actionTimer = NMQ_IsActive() ? 0 : 30;
     } else {
-        this->actionTimer = 45;
+        this->actionTimer = NMQ_IsActive() ? 0 : 45;
     }
     this->actor.gravity = -1.0f;
     this->actionFunc = EnFloormas_Land;
@@ -618,7 +619,7 @@ void EnFloormas_Land(EnFloormas* this, PlayState* play) {
     s32 isOnGround;
 
     isOnGround = this->actor.bgCheckFlags & 1;
-    if (this->actor.bgCheckFlags & BGCHECKFLAG_GROUND_TOUCH) {
+    if (this->actor.bgCheckFlags & (NMQ_IsActive() ? BGCHECKFLAG_GROUND : BGCHECKFLAG_GROUND_TOUCH)) {
         if (this->actor.params != MERGE_MASTER) {
             EnFloormas_MakeVulnerable(this);
         }

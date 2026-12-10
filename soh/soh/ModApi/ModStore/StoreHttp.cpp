@@ -1,11 +1,16 @@
 #include "StoreHttp.h"
 
 #include <string_view>
+#include <fstream>
+#include <atomic>
 
 #if defined(_WIN32)
 #include <windows.h>
 #include <winhttp.h>
 #pragma comment(lib, "winhttp.lib")
+#elif defined(__ANDROID__)
+#include <SDL2/SDL.h>
+#include <jni.h>
 #elif defined(UNBOUND_STORE_CURL)
 #include <curl/curl.h>
 #include <mutex>
@@ -25,6 +30,44 @@ StoreHttpResult Fail(std::string error) {
     result.error = std::move(error);
     return result;
 }
+
+#ifdef __ANDROID__
+thread_local const StoreHttpProgress* sAndroidProgress = nullptr;
+
+std::string AndroidDownload(const std::string& url, size_t maxBytes, const std::filesystem::path& path,
+                            const StoreHttpProgress& progress) {
+    auto* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    if (!env || env->PushLocalFrame(8) != JNI_OK) return "Android HTTPS is unavailable";
+    auto activity = static_cast<jobject>(SDL_AndroidGetActivity());
+    std::string error;
+    if (!activity) {
+        error = "Android activity is unavailable";
+    } else {
+        auto cls = env->GetObjectClass(activity);
+        auto method = env->GetMethodID(cls, "downloadModStoreFile", "(Ljava/lang/String;Ljava/lang/String;J)Ljava/lang/String;");
+        auto address = env->NewStringUTF(url.c_str());
+        auto destination = env->NewStringUTF(path.string().c_str());
+        if (!env->ExceptionCheck() && method && address && destination) {
+            sAndroidProgress = &progress;
+            auto result = static_cast<jstring>(env->CallObjectMethod(activity, method, address, destination,
+                                                                   static_cast<jlong>(maxBytes)));
+            sAndroidProgress = nullptr;
+            if (!env->ExceptionCheck() && result) {
+                const char* utf = env->GetStringUTFChars(result, nullptr);
+                if (utf) { error = utf; env->ReleaseStringUTFChars(result, utf); }
+            }
+        } else {
+            error = "Android HTTPS bridge is unavailable";
+        }
+    }
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+        error = "Android HTTPS request failed";
+    }
+    env->PopLocalFrame(nullptr);
+    return error;
+}
+#endif
 
 #if defined(_WIN32)
 
@@ -113,6 +156,25 @@ StoreHttpResult Download(const std::string& url, size_t maxBytes) {
     return result;
 }
 
+#elif defined(__ANDROID__)
+
+StoreHttpResult Download(const std::string& url, size_t maxBytes) {
+    static std::atomic<uint64_t> next{0};
+    const char* storage = SDL_AndroidGetInternalStoragePath();
+    if (!storage) return Fail("Android download storage is unavailable");
+    const auto file = std::filesystem::path(storage) / ("neistore-document-" + std::to_string(next++) + ".tmp");
+    StoreHttpResult result;
+    result.error = AndroidDownload(url, maxBytes, file, {});
+    if (result.error.empty()) {
+        std::ifstream input(file, std::ios::binary);
+        if (!input) result.error = "Could not read the downloaded document";
+        else result.body.assign(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+    }
+    std::error_code ignored;
+    std::filesystem::remove(file, ignored);
+    return result;
+}
+
 #elif defined(UNBOUND_STORE_CURL)
 
 struct CurlBuffer {
@@ -179,7 +241,7 @@ StoreHttpResult Download(const std::string&, size_t) {
 } // namespace
 
 bool ModStore_HasHttps() {
-#if defined(_WIN32) || defined(UNBOUND_STORE_CURL)
+#if defined(_WIN32) || defined(__ANDROID__) || defined(UNBOUND_STORE_CURL)
     return true;
 #else
     return false;
@@ -192,3 +254,45 @@ StoreHttpResult ModStore_HttpsGet(const std::string& url, size_t maxBytes) {
     }
     return Download(url, maxBytes);
 }
+
+std::string ModStore_HttpsDownload(const std::string& url, size_t maxBytes,
+                                  const std::filesystem::path& destination, const StoreHttpProgress& progress) {
+    if (!IsHttps(url)) return "not an https address";
+#ifdef __ANDROID__
+    return AndroidDownload(url, maxBytes, destination, progress);
+#else
+    auto result = ModStore_HttpsGet(url, maxBytes);
+    if (!result.error.empty()) return result.error;
+    if (progress && !progress(result.body.size(), result.body.size())) return "Download cancelled";
+    std::ofstream output(destination, std::ios::binary | std::ios::trunc);
+    output.write(result.body.data(), result.body.size());
+    output.close();
+    return output ? "" : "Could not write the downloaded package";
+#endif
+}
+
+void ModStore_HttpsCancel() {
+#ifdef __ANDROID__
+    auto* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    if (!env || env->PushLocalFrame(4) != JNI_OK) return;
+    auto activity = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (activity) {
+        auto cls = env->GetObjectClass(activity);
+        auto method = env->GetMethodID(cls, "cancelModStoreDownload", "()V");
+        if (method && !env->ExceptionCheck()) env->CallVoidMethod(activity, method);
+    }
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->PopLocalFrame(nullptr);
+#endif
+}
+
+#ifdef __ANDROID__
+extern "C" JNIEXPORT jboolean JNICALL Java_com_dishii_soh_MainActivity_nativeModStoreDownloadProgress(
+    JNIEnv*, jclass, jlong received, jlong total) {
+    try {
+        return !sAndroidProgress || !*sAndroidProgress || (*sAndroidProgress)(received, total > 0 ? total : 0);
+    } catch (...) {
+        return JNI_FALSE; // Never propagate a native exception across the Java callback.
+    }
+}
+#endif

@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_en_dh.h"
 #include "objects/object_dh/object_dh.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
@@ -150,7 +151,7 @@ void EnDh_Init(Actor* thisx, PlayState* play) {
     ActorShape_Init(&this->actor.shape, 0.0f, ActorShadow_DrawCircle, 64.0f);
     this->actor.params = ENDH_WAIT_UNDERGROUND;
     this->actor.colChkInfo.mass = MASS_HEAVY;
-    this->actor.colChkInfo.health = LINK_IS_ADULT ? 14 : 20;
+    this->actor.colChkInfo.health = (NMQ_IsActive() || !LINK_IS_ADULT) ? 20 : 14;
     this->alpha = this->unk_258 = 255;
     this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
     Collider_InitCylinder(play, &this->collider1);
@@ -190,8 +191,8 @@ void EnDh_SpawnDebris(PlayState* play, EnDh* this, Vec3f* spawnPos, f32 spread, 
 void EnDh_SetupWait(EnDh* this) {
     Animation_PlayLoop(&this->skelAnime, &object_dh_Anim_003A8C);
     this->curAction = DH_WAIT;
-    this->actor.world.pos.x = Rand_CenteredFloat(600.0f) + this->actor.home.pos.x;
-    this->actor.world.pos.z = Rand_CenteredFloat(600.0f) + this->actor.home.pos.z;
+    this->actor.world.pos.x = Rand_CenteredFloat((NMQ_IsActive() ? 500.0f : 600.0f)) + this->actor.home.pos.x;
+    this->actor.world.pos.z = Rand_CenteredFloat((NMQ_IsActive() ? 500.0f : 600.0f)) + this->actor.home.pos.z;
     this->actor.shape.yOffset = -15000.0f;
     this->dirtWaveSpread = this->actor.speedXZ = 0.0f;
     this->actor.world.rot.y = this->actor.shape.rot.y;
@@ -245,8 +246,8 @@ void EnDh_SetupWalk(EnDh* this) {
     Animation_Change(&this->skelAnime, &object_dh_Anim_003A8C, 1.0f, 0.0f,
                      Animation_GetLastFrame(&object_dh_Anim_003A8C) - 3.0f, ANIMMODE_LOOP, -6.0f);
     this->curAction = DH_WALK;
-    this->timer = 300;
-    this->actor.speedXZ = 1.0f;
+    this->timer = NMQ_IsActive() ? 37 : 300;
+    this->actor.speedXZ = NMQ_IsActive() ? 4.0f : 1.0f;
     EnDh_SetupAction(this, EnDh_Walk);
 }
 
@@ -273,8 +274,8 @@ void EnDh_Walk(EnDh* this, PlayState* play) {
 void EnDh_SetupRetreat(EnDh* this, PlayState* play) {
     Animation_MorphToLoop(&this->skelAnime, &object_dh_Anim_005880, -4.0f);
     this->curAction = DH_RETREAT;
-    this->timer = 70;
-    this->actor.speedXZ = 1.0f;
+    this->timer = NMQ_IsActive() ? 8 : 70;
+    this->actor.speedXZ = NMQ_IsActive() ? 4.0f : 1.0f;
     EnDh_SetupAction(this, EnDh_Retreat);
 }
 
@@ -323,7 +324,7 @@ void EnDh_Attack(EnDh* this, PlayState* play) {
                 this->collider2.base.atFlags = this->collider2.elements[0].info.toucherFlags =
                     AT_ON | AT_TYPE_ENEMY; // also TOUCH_ON | TOUCH_SFX_WOOD
                 this->collider2.elements[0].info.toucher.dmgFlags = 0xFFCFFFFF;
-                this->collider2.elements[0].info.toucher.damage = 8;
+                this->collider2.elements[0].info.toucher.damage = NMQ_IsActive() ? 16 : 8;
             }
             if (this->collider2.base.atFlags & AT_BOUNCED) {
                 this->collider2.base.atFlags &= ~(AT_HIT | AT_BOUNCED);
@@ -379,7 +380,7 @@ void EnDh_Burrow(EnDh* this, PlayState* play) {
             this->collider1.base.atFlags = this->collider1.info.toucherFlags =
                 AT_ON | AT_TYPE_ENEMY; // also TOUCH_ON | TOUCH_SFX_WOOD
             this->collider1.info.toucher.dmgFlags = 0xFFCFFFFF;
-            this->collider1.info.toucher.damage = 4;
+            this->collider1.info.toucher.damage = NMQ_IsActive() ? 8 : 4;
         case 1:
             this->dirtWavePhase += 0x47E;
             Math_SmoothStepToF(&this->dirtWaveSpread, 300.0f, 1.0f, 8.0f, 0.0f);
@@ -490,7 +491,7 @@ void EnDh_CollisionCheck(EnDh* this, PlayState* play) {
                 EnDh_SetupDeath(this);
                 Item_DropCollectibleRandom(play, &this->actor, &this->actor.world.pos, 0x90);
             } else {
-                if (((lastHealth >= 15) && (this->actor.colChkInfo.health < 15)) ||
+                if (((lastHealth >= (NMQ_IsActive() ? 0 : 15)) && (this->actor.colChkInfo.health < (NMQ_IsActive() ? 255 : 15))) ||
                     ((lastHealth >= 9) && (this->actor.colChkInfo.health < 9)) ||
                     ((lastHealth >= 3) && (this->actor.colChkInfo.health < 3))) {
 

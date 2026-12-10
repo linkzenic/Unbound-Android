@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_po_sisters.c
  * Overlay: ovl_En_Po_Sisters
@@ -283,7 +284,7 @@ void func_80AD944C(EnPoSisters* this) {
 }
 
 void func_80AD94E0(EnPoSisters* this) {
-    this->actor.speedXZ = 5.0f;
+    this->actor.speedXZ = NMQ_IsActive() ? 8.0f : 5.0f;
     if (this->unk_194 == 0) {
         this->collider.base.colType = COLTYPE_METAL;
         this->collider.base.acFlags |= AC_HARD;
@@ -364,7 +365,7 @@ void func_80AD98F4(EnPoSisters* this, PlayState* play) {
     Animation_Change(&this->skelAnime, &gPoeSistersAppearDisappearAnim, 1.5f, 0.0f,
                      Animation_GetLastFrame(&gPoeSistersAppearDisappearAnim), ANIMMODE_ONCE, -3.0f);
     if (this->unk_194 == 0) {
-        this->unk_294 = 110.0f;
+        this->unk_294 = NMQ_IsActive() ? 440.0f : 110.0f;
         func_80AD97C8(this, play);
         this->unk_22E.a = 0;
         this->actor.draw = EnPoSisters_Draw;
@@ -434,7 +435,7 @@ void func_80AD9C24(EnPoSisters* this, PlayState* play) {
 
     this->actor.draw = NULL;
     this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
-    this->unk_19C = 100;
+    this->unk_19C = NMQ_IsActive() ? 4 : 100;
     this->unk_199 = 32;
     this->collider.base.colType = COLTYPE_HIT3;
     this->collider.base.acFlags &= ~AC_HARD;
@@ -489,8 +490,8 @@ void func_80AD9E60(EnPoSisters* this) {
 void func_80AD9F1C(EnPoSisters* this) {
     Animation_MorphToLoop(&this->skelAnime, &gPoeSistersFloatAnim, -3.0f);
     this->unk_22E.a = 255;
-    this->unk_19A = 300;
-    this->unk_19C = 3;
+    this->unk_19A = NMQ_IsActive() ? 150 : 300;
+    this->unk_19C = NMQ_IsActive() ? 4 : 3;
     this->unk_199 |= 9;
     this->actor.flags |= ACTOR_FLAG_ATTENTION_ENABLED;
     this->actionFunc = func_80ADB770;
@@ -947,12 +948,12 @@ void func_80ADB770(EnPoSisters* this, PlayState* play) {
         this->unk_19A--;
     }
     if (this->unk_19C > 0) {
-        if (this->unk_19A >= 16) {
+        if (this->unk_19A >= (NMQ_IsActive() ? 0 : 16)) {
             SkelAnime_Update(&this->skelAnime);
             if (this->unk_195 == 0) {
                 if (ABS((s16)(16 - this->unk_196)) < 14) {
                     this->actor.shape.rot.y +=
-                        (0x580 - (this->unk_19C * 0x180)) * fabsf(Math_SinS(this->unk_196 * 0x800));
+                        ((NMQ_IsActive() ? 0x800 : 0x580) - (this->unk_19C * 0x180)) * fabsf(Math_SinS(this->unk_196 * 0x800));
                 }
                 if (this->unk_19A >= 284 || this->unk_19A < 31) {
                     this->unk_199 |= 0x40;
@@ -965,7 +966,7 @@ void func_80ADB770(EnPoSisters* this, PlayState* play) {
         }
     }
     if (this->unk_195 == 0) {
-        if (this->unk_19A >= 284 || (this->unk_19A < 31 && this->unk_19A >= 16)) {
+        if (this->unk_19A >= 284 || (this->unk_19A < (NMQ_IsActive() ? 0 : 31) && this->unk_19A >= 16)) {
             this->unk_199 |= 0x40;
         } else {
             this->unk_199 &= ~0x40;

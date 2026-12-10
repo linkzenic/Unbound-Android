@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_zf.c
  * Overlay: ovl_En_Zf
@@ -326,6 +327,7 @@ void EnZf_Init(Actor* thisx, PlayState* play) {
     Collider_SetCylinder(play, &this->bodyCollider, thisx, &sBodyCylinderInit);
     Collider_InitQuad(play, &this->swordCollider);
     Collider_SetQuad(play, &this->swordCollider, thisx, &sSwordQuadInit);
+    if (NMQ_IsActive()) { this->swordCollider.info.toucher.damage = 16; }
 
     if (thisx->params == ENZF_TYPE_DINOLFOS) {
         thisx->colChkInfo.health = 12;
@@ -544,7 +546,7 @@ s32 EnZf_CanAttack(PlayState* play, EnZf* this) {
             return true;
         }
     } else {
-        if (!Actor_OtherIsTargeted(play, &this->actor)) {
+        if ((NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor))) {
             return true;
         }
         if (this->actor.params == ENZF_TYPE_DINOLFOS) {
@@ -831,7 +833,7 @@ void EnZf_ApproachPlayer(EnZf* this, PlayState* play) {
             }
         }
 
-        if (Actor_OtherIsTargeted(play, &this->actor)) {
+        if ((!NMQ_IsActive() && Actor_OtherIsTargeted(play, &this->actor))) {
             sp40 = 100.0f;
         }
 
@@ -892,7 +894,7 @@ void EnZf_ApproachPlayer(EnZf* this, PlayState* play) {
 
             if ((this->actor.xzDistToPlayer < 180.0f) && (this->actor.xzDistToPlayer > 160.0f) &&
                 Actor_IsFacingPlayer(&this->actor, 0x71C)) {
-                if (Actor_IsTargeted(play, &this->actor)) {
+                if ((NMQ_IsActive() || Actor_IsTargeted(play, &this->actor))) {
                     if (Rand_ZeroOne() < 0.1f) {
                         this->actor.world.rot.y = this->actor.shape.rot.y = this->actor.yawTowardsPlayer;
                         EnZf_SetupJumpForward(this);
@@ -1107,7 +1109,7 @@ void func_80B463E4(EnZf* this, PlayState* play) {
             }
         }
 
-        if (Actor_OtherIsTargeted(play, &this->actor)) {
+        if ((!NMQ_IsActive() && Actor_OtherIsTargeted(play, &this->actor))) {
             baseRange = 100.0f;
         }
 
@@ -1168,7 +1170,7 @@ void EnZf_SetupSlash(EnZf* this) {
     Animation_Change(&this->skelAnime, &gZfSlashAnim, 1.25f, 0.0f, Animation_GetLastFrame(&gZfSlashAnim), ANIMMODE_ONCE,
                      -4.0f);
 
-    if (this->actor.params == ENZF_TYPE_DINOLFOS) {
+    if ((NMQ_IsActive() || this->actor.params == ENZF_TYPE_DINOLFOS)) {
         this->skelAnime.playSpeed = 1.75f;
     }
 
@@ -1193,7 +1195,7 @@ void EnZf_Slash(EnZf* this, PlayState* play) {
     if (SkelAnime_Update(&this->skelAnime)) {
         EffectBlure_AddSpace(Effect_GetByIndex(this->blureIndex));
 
-        if ((this->actor.params == ENZF_TYPE_DINOLFOS) && !Actor_IsFacingPlayer(&this->actor, 5460)) {
+        if ((!NMQ_IsActive() && this->actor.params == ENZF_TYPE_DINOLFOS) && !Actor_IsFacingPlayer(&this->actor, 5460)) {
             func_80B45384(this);
             this->unk_3F0 = Rand_ZeroOne() * 5.0f + 5.0f;
             this->unk_3F4 = Rand_ZeroOne() * 20.0f + 100.0f;
@@ -1218,7 +1220,7 @@ void EnZf_Slash(EnZf* this, PlayState* play) {
                         func_80B483E4(this, play);
                     } else if (player->stateFlags1 & (PLAYER_STATE1_HOSTILE_LOCK_ON | PLAYER_STATE1_HANGING_OFF_LEDGE |
                                                       PLAYER_STATE1_CLIMBING_LEDGE)) {
-                        if (this->actor.isTargeted) {
+                        if (NMQ_IsActive() || this->actor.isTargeted) {
                             EnZf_SetupSlash(this);
                         } else {
                             func_80B483E4(this, play);
@@ -1334,12 +1336,12 @@ void EnZf_Stunned(EnZf* this, PlayState* play) {
                 angleToWall = this->actor.wallYaw - this->actor.shape.rot.y;
                 angleToWall = ABS(angleToWall);
 
-                if ((this->actor.params == ENZF_TYPE_DINOLFOS) && (this->actor.bgCheckFlags & BGCHECKFLAG_WALL) &&
+                if ((NMQ_IsActive() || this->actor.params == ENZF_TYPE_DINOLFOS) && (this->actor.bgCheckFlags & BGCHECKFLAG_WALL) &&
                     (ABS(angleToWall) < 0x2EE0) && (this->actor.xzDistToPlayer < 90.0f)) {
                     this->actor.world.rot.y = this->actor.shape.rot.y;
                     EnZf_SetupJumpUp(this);
                 } else if (!EnZf_DodgeRangedEngaging(play, this)) {
-                    if (this->actor.params != ENZF_TYPE_DINOLFOS) {
+                    if (!NMQ_IsActive() && this->actor.params != ENZF_TYPE_DINOLFOS) {
                         func_80B44DC4(this, play);
                     } else if ((this->actor.xzDistToPlayer <= 100.0f) && ((play->gameplayFrames % 4) != 0) &&
                                EnZf_CanAttack(play, this)) {
@@ -1627,7 +1629,7 @@ void EnZf_SetupDamaged(EnZf* this) {
         this->hopAnimIndex = 1;
     }
 
-    if (this->actor.params == ENZF_TYPE_DINOLFOS) {
+    if ((NMQ_IsActive() || this->actor.params == ENZF_TYPE_DINOLFOS)) {
         this->skelAnime.playSpeed = 4.5f;
     }
 
@@ -1678,7 +1680,7 @@ void EnZf_Damaged(EnZf* this, PlayState* play) {
             wallYawDiff = this->actor.wallYaw - this->actor.shape.rot.y;
             wallYawDiff = ABS(wallYawDiff);
 
-            if ((this->actor.params == ENZF_TYPE_DINOLFOS) && (this->actor.bgCheckFlags & BGCHECKFLAG_WALL) &&
+            if ((NMQ_IsActive() || this->actor.params == ENZF_TYPE_DINOLFOS) && (this->actor.bgCheckFlags & BGCHECKFLAG_WALL) &&
                 (ABS(wallYawDiff) < 12000) && (this->actor.xzDistToPlayer < 90.0f)) {
                 EnZf_SetupJumpUp(this);
             } else if (!EnZf_DodgeRangedEngaging(play, this)) {
@@ -1817,7 +1819,7 @@ void EnZf_CircleAroundPlayer(EnZf* this, PlayState* play) {
 
     this->actor.world.rot.y = this->actor.shape.rot.y + 0x4000;
 
-    if (Actor_OtherIsTargeted(play, &this->actor)) {
+    if ((!NMQ_IsActive() && Actor_OtherIsTargeted(play, &this->actor))) {
         baseRange = 100.0f;
     }
 
@@ -1979,7 +1981,7 @@ void EnZf_Die(EnZf* this, PlayState* play) {
 void EnZf_UpdateHeadRotation(EnZf* this, PlayState* play) {
     s16 angleTemp;
 
-    if ((this->actor.params == ENZF_TYPE_DINOLFOS) && (this->action == ENZF_ACTION_3) && (this->unk_3F4 != 0)) {
+    if (((NMQ_IsActive() || this->actor.params == ENZF_TYPE_DINOLFOS)) && (this->action == ENZF_ACTION_3) && (this->unk_3F4 != 0)) {
         this->headRot = Math_SinS(this->unk_3F4 * 1400) * 0x2AA8;
     } else {
         angleTemp = this->actor.yawTowardsPlayer;
@@ -2291,7 +2293,7 @@ void EnZf_SetupCircleAroundPlayer(EnZf* this, f32 speed) {
     Animation_MorphToLoop(&this->skelAnime, &gZfSidesteppingAnim, -1.0f);
     this->unk_3F0 = Rand_ZeroOne() * 10.0f + 8.0f;
 
-    if (this->actor.params == ENZF_TYPE_DINOLFOS) {
+    if ((NMQ_IsActive() || this->actor.params == ENZF_TYPE_DINOLFOS)) {
         this->actor.speedXZ = 2.0f * speed;
         this->unk_3F0 /= 2;
     } else {

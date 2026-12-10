@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_en_geldb.c
  * Overlay: ovl_En_GeldB
@@ -243,6 +244,7 @@ void EnGeldB_Init(Actor* thisx, PlayState* play) {
     Collider_SetTris(play, &this->blockCollider, thisx, &sBlockTrisInit, this->blockElements);
     Collider_InitQuad(play, &this->swordCollider);
     Collider_SetQuad(play, &this->swordCollider, thisx, &sSwordQuadInit);
+    if (NMQ_IsActive()) { this->swordCollider.info.toucher.damage = 16; }
     blureInit.p1StartColor[0] = blureInit.p1StartColor[1] = blureInit.p1StartColor[2] = blureInit.p1StartColor[3] =
         blureInit.p2StartColor[0] = blureInit.p2StartColor[1] = blureInit.p2StartColor[2] = blureInit.p1EndColor[0] =
             blureInit.p1EndColor[1] = blureInit.p1EndColor[2] = blureInit.p2EndColor[0] = blureInit.p2EndColor[1] =
@@ -305,7 +307,7 @@ s32 EnGeldB_ReactToPlayer(PlayState* play, EnGeldB* this, s16 arg2) {
             EnGeldB_SetupBlock(this);
             return true;
         } else {
-            EnGeldB_SetupRollBack(this);
+            (NMQ_IsActive() ? EnGeldB_SetupSpinAttack : EnGeldB_SetupRollBack)(this);
             return true;
         }
     } else if ((bomb = Actor_FindNearby(play, thisx, -1, ACTORCAT_EXPLOSIVE, 80.0f)) != NULL) {
@@ -320,7 +322,7 @@ s32 EnGeldB_ReactToPlayer(PlayState* play, EnGeldB* this, s16 arg2) {
                 return true;
             }
         } else {
-            EnGeldB_SetupRollBack(this);
+            (NMQ_IsActive() ? EnGeldB_SetupSpinAttack : EnGeldB_SetupRollBack)(this);
             return true;
         }
     } else if (arg2) {
@@ -330,7 +332,7 @@ s32 EnGeldB_ReactToPlayer(PlayState* play, EnGeldB* this, s16 arg2) {
         } else {
             s16 angleToFacingLink = player->actor.shape.rot.y - thisx->shape.rot.y;
 
-            if ((thisx->xzDistToPlayer <= 45.0f) && !Actor_OtherIsTargeted(play, thisx) &&
+            if ((thisx->xzDistToPlayer <= 45.0f) && (NMQ_IsActive() || !Actor_OtherIsTargeted(play, thisx)) &&
                 ((play->gameplayFrames & 7) || (ABS(angleToFacingLink) < 0x38E0))) {
                 EnGeldB_SetupSlash(this);
                 return true;
@@ -358,20 +360,20 @@ void EnGeldB_SetupWait(EnGeldB* this) {
 void EnGeldB_Wait(EnGeldB* this, PlayState* play) {
     if (GameInteractor_Should(VB_GERUDO_FIGHTER_CONTINUE_WAITING,
                               (this->invisible && !Flags_GetSwitch(play, this->actor.home.rot.z)) ||
-                                  this->actor.xzDistToPlayer > 300.0f,
+                                  this->actor.xzDistToPlayer > (NMQ_IsActive() ? 480.0f : 300.0f),
                               this)) {
         this->actor.shape.rot.y = this->actor.world.rot.y = this->actor.yawTowardsPlayer;
         this->actor.world.pos.y = this->actor.floorHeight + 120.0f;
     } else {
         this->invisible = false;
         this->actor.shape.shadowScale = 90.0f;
-        if (GameInteractor_Should(VB_GERUDO_FIGHTER_PLAY_MINIBOSS_MUSIC, true, this)) {
+        if (!NMQ_IsActive() && GameInteractor_Should(VB_GERUDO_FIGHTER_PLAY_MINIBOSS_MUSIC, true, this)) {
             func_800F5ACC(NA_BGM_MINI_BOSS);
         }
     }
     if (this->actor.bgCheckFlags & BGCHECKFLAG_GROUND_TOUCH) {
         Audio_PlayActorSound2(&this->actor, NA_SE_EN_RIZA_DOWN);
-        this->skelAnime.playSpeed = 1.0f;
+        this->skelAnime.playSpeed = NMQ_IsActive() ? 1.5f : 1.0f;
         this->actor.world.pos.y = this->actor.floorHeight;
         this->actor.flags |= ACTOR_FLAG_ATTENTION_ENABLED;
         this->actor.focus.pos = this->actor.world.pos;
@@ -417,7 +419,7 @@ void EnGeldB_Flee(EnGeldB* this, PlayState* play) {
 void EnGeldB_SetupReady(EnGeldB* this) {
     Animation_MorphToLoop(&this->skelAnime, &gGerudoRedNeutralAnim, -4.0f);
     this->action = GELDB_READY;
-    this->timer = Rand_ZeroOne() * 10.0f + 5.0f;
+    this->timer = Rand_ZeroOne() * (NMQ_IsActive() ? 0.0f : 10.0f) + 5.0f;
     this->actor.speedXZ = 0.0f;
     this->actor.world.rot.y = this->actor.shape.rot.y;
     EnGeldB_SetupAction(this, EnGeldB_Ready);
@@ -457,7 +459,7 @@ void EnGeldB_Ready(EnGeldB* this, PlayState* play) {
             if (Actor_IsFacingPlayer(&this->actor, 30 * 0x10000 / 360)) {
                 if ((210.0f > this->actor.xzDistToPlayer) && (this->actor.xzDistToPlayer > 150.0f) &&
                     (Rand_ZeroOne() < 0.3f)) {
-                    if (Actor_OtherIsTargeted(play, &this->actor) || (Rand_ZeroOne() > 0.5f) ||
+                    if ((NMQ_IsActive() || Actor_OtherIsTargeted(play, &this->actor)) || (Rand_ZeroOne() > 0.5f) ||
                         (ABS(angleToLink) < 0x38E0)) {
                         EnGeldB_SetupRollForward(this);
                     } else {
@@ -524,10 +526,10 @@ void EnGeldB_Advance(EnGeldB* this, PlayState* play) {
                 EnGeldB_SetupReady(this);
             }
         } else if (this->actor.xzDistToPlayer < 90.0f) {
-            if (!Actor_OtherIsTargeted(play, &this->actor) &&
+            if ((NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) &&
                 (Rand_ZeroOne() > 0.03f || (this->actor.xzDistToPlayer <= 45.0f && facingAngletoLink < 0x38E0))) {
                 EnGeldB_SetupSlash(this);
-            } else if (Actor_OtherIsTargeted(play, &this->actor) && (Rand_ZeroOne() > 0.5f)) {
+            } else if ((NMQ_IsActive() || Actor_OtherIsTargeted(play, &this->actor)) && (Rand_ZeroOne() > 0.5f)) {
                 EnGeldB_SetupRollBack(this);
             } else {
                 EnGeldB_SetupCircle(this);
@@ -536,7 +538,7 @@ void EnGeldB_Advance(EnGeldB* this, PlayState* play) {
         if (!EnGeldB_ReactToPlayer(play, this, 0)) {
             if ((210.0f > this->actor.xzDistToPlayer) && (this->actor.xzDistToPlayer > 150.0f) &&
                 Actor_IsFacingPlayer(&this->actor, 0x71C)) {
-                if (Actor_IsTargeted(play, &this->actor)) {
+                if ((NMQ_IsActive() || Actor_IsTargeted(play, &this->actor))) {
                     if (Rand_ZeroOne() > 0.5f) {
                         EnGeldB_SetupRollForward(this);
                     } else {
@@ -583,11 +585,11 @@ void EnGeldB_RollForward(EnGeldB* this, PlayState* play) {
         this->actor.speedXZ = 0.0f;
         if (!Actor_IsFacingPlayer(&this->actor, 0x1554)) {
             EnGeldB_SetupReady(this);
-            this->timer = (Rand_ZeroOne() * 5.0f) + 5.0f;
+            this->timer = (Rand_ZeroOne() * (NMQ_IsActive() ? 1.0f : 5.0f)) + 5.0f;
             if (ABS(facingAngleToLink) < 0x38E0) {
                 this->lookTimer = 20;
             }
-        } else if (!Actor_OtherIsTargeted(play, &this->actor) &&
+        } else if ((NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) &&
                    (Rand_ZeroOne() > 0.5f || (ABS(facingAngleToLink) < 0x3FFC))) {
             EnGeldB_SetupSlash(this);
         } else {
@@ -726,10 +728,10 @@ void EnGeldB_Circle(EnGeldB* this, PlayState* play) {
             Audio_PlayActorSound2(&this->actor, NA_SE_EN_GERUDOFT_BREATH);
         }
         if ((Math_CosS(angleBehindLink - this->actor.shape.rot.y) < -0.85f) &&
-            !Actor_OtherIsTargeted(play, &this->actor) && (this->actor.xzDistToPlayer <= 45.0f)) {
+            (NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) && (this->actor.xzDistToPlayer <= 45.0f)) {
             EnGeldB_SetupSlash(this);
         } else if (--this->timer == 0) {
-            if (Actor_OtherIsTargeted(play, &this->actor) && (Rand_ZeroOne() > 0.5f)) {
+            if ((NMQ_IsActive() || Actor_OtherIsTargeted(play, &this->actor)) && (Rand_ZeroOne() > 0.5f)) {
                 EnGeldB_SetupRollBack(this);
             } else {
                 EnGeldB_SetupReady(this);
@@ -822,7 +824,7 @@ void EnGeldB_SpinDodge(EnGeldB* this, PlayState* play) {
     if (this->timer == 0) {
         this->actor.shape.rot.y = this->actor.yawTowardsPlayer;
         if (!EnGeldB_DodgeRanged(play, this)) {
-            if (!Actor_OtherIsTargeted(play, &this->actor) && (this->actor.xzDistToPlayer <= 70.0f)) {
+            if ((NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) && (this->actor.xzDistToPlayer <= 70.0f)) {
                 EnGeldB_SetupSlash(this);
             } else {
                 EnGeldB_SetupRollBack(this);
@@ -869,13 +871,13 @@ void EnGeldB_Slash(EnGeldB* this, PlayState* play) {
     } else if (SkelAnime_Update(&this->skelAnime)) {
         if (!Actor_IsFacingPlayer(&this->actor, 0x1554)) {
             EnGeldB_SetupReady(this);
-            this->timer = (Rand_ZeroOne() * 5.0f) + 5.0f;
+            this->timer = (Rand_ZeroOne() * (NMQ_IsActive() ? 1.0f : 5.0f)) + 5.0f;
             if (angleToLink > 0x4000) {
                 this->lookTimer = 20;
             }
         } else if (Rand_ZeroOne() > 0.7f || (this->actor.xzDistToPlayer >= 120.0f)) {
             EnGeldB_SetupReady(this);
-            this->timer = (Rand_ZeroOne() * 5.0f) + 5.0f;
+            this->timer = (Rand_ZeroOne() * (NMQ_IsActive() ? 1.0f : 5.0f)) + 5.0f;
         } else {
             this->actor.world.rot.y = this->actor.yawTowardsPlayer;
             if (Rand_ZeroOne() > 0.7f) {
@@ -910,7 +912,7 @@ void EnGeldB_SpinAttack(EnGeldB* this, PlayState* play) {
     s16 angleFacingLink;
     s16 angleToLink;
 
-    if (this->spinAttackState < 2) {
+    if (this->spinAttackState < (NMQ_IsActive() ? 0 : 2)) {
         if (this->swordCollider.base.atFlags & AT_BOUNCED) {
             this->swordCollider.base.atFlags &= ~(AT_HIT | AT_BOUNCED);
             this->spinAttackState = 1;
@@ -935,23 +937,23 @@ void EnGeldB_SpinAttack(EnGeldB* this, PlayState* play) {
         Actor_SpawnFloorDustRing(play, &this->actor, &this->leftFootPos, 3.0f, 2, 2.0f, 0, 0, false);
         Actor_SpawnFloorDustRing(play, &this->actor, &this->rightFootPos, 3.0f, 2, 2.0f, 0, 0, false);
         this->meleeWeaponState = 1;
-        this->actor.speedXZ = 10.0f;
+        this->actor.speedXZ = NMQ_IsActive() ? 15.0f : 10.0f;
         Audio_PlayActorSound2(&this->actor, NA_SE_EN_GERUDOFT_ATTACK);
     } else if ((s32)this->skelAnime.curFrame == 21) {
         this->actor.speedXZ = 0.0f;
     } else if ((s32)this->skelAnime.curFrame == 24) {
-        this->meleeWeaponState = -1;
+        this->meleeWeaponState = NMQ_IsActive() ? 1 : -1;
     }
     if (SkelAnime_Update(&this->skelAnime) && (this->spinAttackState < 2)) {
         if (!Actor_IsFacingPlayer(&this->actor, 0x1554)) {
             EnGeldB_SetupReady(this);
-            this->timer = (Rand_ZeroOne() * 5.0f) + 5.0f;
+            this->timer = (Rand_ZeroOne() * (NMQ_IsActive() ? 1.0f : 5.0f)) + 5.0f;
             this->lookTimer = 46;
         } else if (this->spinAttackState != 0) {
             EnGeldB_SetupRollBack(this);
         } else if (Rand_ZeroOne() > 0.7f || (this->actor.xzDistToPlayer >= 120.0f)) {
             EnGeldB_SetupReady(this);
-            this->timer = (Rand_ZeroOne() * 5.0f) + 5.0f;
+            this->timer = (Rand_ZeroOne() * (NMQ_IsActive() ? 1.0f : 5.0f)) + 5.0f;
         } else {
             this->actor.world.rot.y = this->actor.yawTowardsPlayer;
             if (Rand_ZeroOne() > 0.7f) {
@@ -989,7 +991,7 @@ void EnGeldB_SetupRollBack(EnGeldB* this) {
 
 void EnGeldB_RollBack(EnGeldB* this, PlayState* play) {
     if (SkelAnime_Update(&this->skelAnime)) {
-        if (!Actor_OtherIsTargeted(play, &this->actor) && (this->actor.xzDistToPlayer < 170.0f) &&
+        if ((NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) && (this->actor.xzDistToPlayer < 170.0f) &&
             (this->actor.xzDistToPlayer > 140.0f) && (Rand_ZeroOne() < 0.2f)) {
             EnGeldB_SetupSpinAttack(this);
         } else if (play->gameplayFrames & 1) {
@@ -1072,7 +1074,7 @@ void EnGeldB_Damaged(EnGeldB* this, PlayState* play) {
             (this->actor.xzDistToPlayer < 90.0f)) {
             EnGeldB_SetupJump(this);
         } else if (!EnGeldB_DodgeRanged(play, this)) {
-            if ((this->actor.xzDistToPlayer <= 45.0f) && !Actor_OtherIsTargeted(play, &this->actor) &&
+            if ((this->actor.xzDistToPlayer <= 45.0f) && (NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) &&
                 (play->gameplayFrames & 7)) {
                 EnGeldB_SetupSlash(this);
             } else {
@@ -1089,7 +1091,7 @@ void EnGeldB_SetupJump(EnGeldB* this) {
     this->timer = 0;
     this->invisible = false;
     this->action = GELDB_JUMP;
-    this->actor.speedXZ = 6.5f;
+    this->actor.speedXZ = NMQ_IsActive() ? 5.0f : 6.5f;
     this->actor.velocity.y = 15.0f;
     Audio_PlayActorSound2(&this->actor, NA_SE_EN_STAL_JUMP);
     this->actor.world.rot.y = this->actor.shape.rot.y;
@@ -1108,7 +1110,7 @@ void EnGeldB_Jump(EnGeldB* this, PlayState* play) {
         this->actor.speedXZ = 0.0f;
         this->actor.velocity.y = 0.0f;
         this->actor.world.pos.y = this->actor.floorHeight;
-        if (!Actor_OtherIsTargeted(play, &this->actor)) {
+        if ((NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor))) {
             EnGeldB_SetupSlash(this);
         } else {
             EnGeldB_SetupReady(this);
@@ -1124,7 +1126,7 @@ void EnGeldB_SetupBlock(EnGeldB* this) {
     }
     this->actor.speedXZ = 0.0f;
     this->action = GELDB_BLOCK;
-    this->timer = (s32)Rand_CenteredFloat(10.0f) + 10;
+    this->timer = (s32)Rand_CenteredFloat(NMQ_IsActive() ? 0.0f : 10.0f) + (NMQ_IsActive() ? 4 : 10);
     Animation_Change(&this->skelAnime, &gGerudoRedBlockAnim, 0.0f, 0.0f, lastFrame, ANIMMODE_ONCE, 0.0f);
     EnGeldB_SetupAction(this, EnGeldB_Block);
 }
@@ -1150,11 +1152,11 @@ void EnGeldB_Block(EnGeldB* this, PlayState* play) {
                 } else if (play->gameplayFrames & 1) {
                     EnGeldB_SetupBlock(this);
                 } else {
-                    EnGeldB_SetupRollBack(this);
+                    (NMQ_IsActive() ? EnGeldB_SetupSpinAttack : EnGeldB_SetupRollBack)(this);
                 }
             } else {
                 angleFacingLink = player->actor.shape.rot.y - this->actor.shape.rot.y;
-                if (!Actor_OtherIsTargeted(play, &this->actor) &&
+                if ((NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) &&
                     ((play->gameplayFrames & 1) || (ABS(angleFacingLink) < 0x38E0))) {
                     EnGeldB_SetupSlash(this);
                 } else {
@@ -1173,7 +1175,7 @@ void EnGeldB_Block(EnGeldB* this, PlayState* play) {
                 if ((this->actor.xzDistToPlayer < 100.0f) && (Rand_ZeroOne() > 0.7f)) {
                     EnGeldB_SetupJump(this);
                 } else {
-                    EnGeldB_SetupRollBack(this);
+                    (NMQ_IsActive() ? EnGeldB_SetupSpinAttack : EnGeldB_SetupRollBack)(this);
                 }
             } else {
                 EnGeldB_SetupBlock(this);
@@ -1285,12 +1287,12 @@ void EnGeldB_Sidestep(EnGeldB* this, PlayState* play) {
                 s16 angleFacingPlayer2 = player2->actor.shape.rot.y - this->actor.shape.rot.y;
 
                 this->actor.world.rot.y = this->actor.shape.rot.y;
-                if ((this->actor.xzDistToPlayer <= 45.0f) && !Actor_OtherIsTargeted(play, &this->actor) &&
+                if ((this->actor.xzDistToPlayer <= 45.0f) && (NMQ_IsActive() || !Actor_OtherIsTargeted(play, &this->actor)) &&
                     (!(play->gameplayFrames & 3) || (ABS(angleFacingPlayer2) < 0x38E0))) {
                     EnGeldB_SetupSlash(this);
                 } else if ((210.0f > this->actor.xzDistToPlayer) && (this->actor.xzDistToPlayer > 150.0f) &&
                            !(play->gameplayFrames & 1)) {
-                    if (Actor_OtherIsTargeted(play, &this->actor) || (Rand_ZeroOne() > 0.5f) ||
+                    if ((NMQ_IsActive() || Actor_OtherIsTargeted(play, &this->actor)) || (Rand_ZeroOne() > 0.5f) ||
                         (ABS(angleFacingPlayer2) < 0x38E0)) {
                         EnGeldB_SetupRollForward(this);
                     } else {

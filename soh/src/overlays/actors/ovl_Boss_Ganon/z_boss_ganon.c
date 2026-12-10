@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_boss_ganon.h"
 #include "overlays/ovl_Boss_Ganon/ovl_Boss_Ganon.h"
 #include "overlays/actors/ovl_En_Ganon_Mant/z_en_ganon_mant.h"
@@ -454,7 +455,7 @@ void BossGanon_Init(Actor* thisx, PlayState* play2) {
             // light ball (anything from 0x64 - 0xC7)
             thisx->update = BossGanon_LightBall_Update;
             thisx->draw = BossGanon_LightBall_Draw;
-            thisx->speedXZ = 12.0f;
+            thisx->speedXZ = NMQ_IsActive() ? 20.0f : 12.0f;
 
             xDistFromPlayer = player->actor.world.pos.x - thisx->world.pos.x;
             yDistFromPlayer = (player->actor.world.pos.y + 30.0f) - thisx->world.pos.y;
@@ -2041,7 +2042,7 @@ void BossGanon_PoundFloor(BossGanon* this, PlayState* play) {
 
 void BossGanon_SetupChargeBigMagic(BossGanon* this, PlayState* play) {
     this->unk_1C2 = 0;
-    this->timers[0] = 30;
+    this->timers[0] = NMQ_IsActive() ? 0 : 30;
     this->actor.velocity.x = 0.0f;
     this->actor.velocity.y = 0.0f;
     this->fwork[GDF_CENTER_POS] = 100.0f;
@@ -2088,7 +2089,7 @@ void BossGanon_ChargeBigMagic(BossGanon* this, PlayState* play) {
                 this->fwork[GDF_FWORK_1] = Animation_GetLastFrame(&gGanondorfBigMagicChargeHoldAnim);
                 Animation_MorphToLoop(&this->skelAnime, &gGanondorfBigMagicChargeHoldAnim, 0.0f);
                 this->unk_1C2 = 2;
-                this->timers[0] = 100;
+                this->timers[0] = NMQ_IsActive() ? 60 : 100;
             }
             break;
 
@@ -2279,8 +2280,8 @@ void BossGanon_Wait(BossGanon* this, PlayState* play) {
     SkelAnime_Update(&this->skelAnime);
 
     if ((this->unk_1C2 == 0) && !(player->actor.world.pos.y < 0.0f)) {
-        if (!(player->stateFlags1 & PLAYER_STATE1_HANGING_OFF_LEDGE) && (fabsf(player->actor.world.pos.x) < 110.0f) &&
-            (fabsf(player->actor.world.pos.z) < 110.0f)) {
+        if (!(player->stateFlags1 & PLAYER_STATE1_HANGING_OFF_LEDGE) && (fabsf(player->actor.world.pos.x) < (NMQ_IsActive() ? 120.0f : 110.0f)) &&
+            (fabsf(player->actor.world.pos.z) < (NMQ_IsActive() ? 120.0f : 110.0f))) {
             BossGanon_SetupPoundFloor(this, play);
         } else if ((this->timers[0] == 0) && !(player->stateFlags1 & PLAYER_STATE1_HANGING_OFF_LEDGE)) {
             this->timers[0] = (s16)Rand_ZeroFloat(30.0f) + 30;
@@ -2824,7 +2825,7 @@ void BossGanon_UpdateDamage(BossGanon* this, PlayState* play) {
         this->collider.base.acFlags &= ~2;
         acHitInfo = this->collider.info.acHitInfo;
 
-        if ((this->actionFunc == BossGanon_HitByLightBall) || (this->actionFunc == BossGanon_ChargeBigMagic)) {
+        if ((this->actionFunc == BossGanon_HitByLightBall) || (!NMQ_IsActive() && this->actionFunc == BossGanon_ChargeBigMagic)) {
             if (acHitInfo->toucher.dmgFlags & 0x2000) {
                 BossGanon_SetupVulnerable(this, play);
                 this->timers[2] = 0;
@@ -3073,11 +3074,11 @@ void BossGanon_Update(Actor* thisx, PlayState* play2) {
     if ((this->unk_19C != 0) && (this->unk_19E < 4)) {
         if ((this->unk_19A == 0) && (this->unk_19C == 20)) {
             this->unk_19A = 1;
-            platformCheckPos.x = -180.0f;
+            platformCheckPos.x = (NMQ_IsActive() ? -420.0f : -180.0f);
             platformCheckPos.y = 0.0f;
 
-            for (i2 = 0; i2 < 4; i2++) {
-                for (j = 0, platformCheckPos.z = -180.0f; j < 4; j++) {
+            for (i2 = 0; i2 < (NMQ_IsActive() ? 9 : 4); i2++) {
+                for (j = 0, platformCheckPos.z = (NMQ_IsActive() ? -420.0f : -180.0f); j < (NMQ_IsActive() ? 9 : 4); j++) {
                     BossGanon_CheckFallingPlatforms(this, play, &platformCheckPos);
                     platformCheckPos.z += 120.0f;
                 }
@@ -4105,7 +4106,7 @@ void BossGanon_LightBall_Update(Actor* thisx, PlayState* play2) {
 
                             // if a spin attack is used
                             if (player->meleeWeaponAnimation >= 0x18) {
-                                this->actor.speedXZ = 20.0f;
+                                this->actor.speedXZ = NMQ_IsActive() ? 21.0f : 20.0f;
                             }
                             break;
                         } else {
@@ -4119,7 +4120,7 @@ void BossGanon_LightBall_Update(Actor* thisx, PlayState* play2) {
                 } else {
                     if (sqrtf(SQ(xDistFromLink) + SQ(yDistFromLink) + SQ(zDistFromLink)) <= 25.0f) {
                         spBA = 5;
-                        Actor_SetPlayerKnockbackLarge(play, &this->actor, 3.0f, this->actor.world.rot.y, 0.0f, 0x30);
+                        Actor_SetPlayerKnockbackLarge(play, &this->actor, 3.0f, this->actor.world.rot.y, 0.0f, (NMQ_IsActive() ? 0x40 : 0x30));
                         SoundSource_PlaySfxAtFixedWorldPos(play, &this->actor.world.pos, 40,
                                                            NA_SE_EN_GANON_HIT_THUNDER);
                         ganondorf->timers[2] = 20;
@@ -4137,7 +4138,7 @@ void BossGanon_LightBall_Update(Actor* thisx, PlayState* play2) {
 
             case 1:
                 if ((ganondorf->actionFunc == BossGanon_PlayTennis) && (ganondorf->unk_1C2 == 1)) {
-                    minReflectDist = (this->actor.speedXZ >= 19.0f) ? 250.0f : 170.0f;
+                    minReflectDist = (this->actor.speedXZ >= (NMQ_IsActive() ? 21.0f : 19.0f)) ? (NMQ_IsActive() ? 260.0f : 250.0f) : (NMQ_IsActive() ? 250.0f : 170.0f);
 
                     if (sqrtf(SQ(xDistFromGanondorf) + SQ(yDistFromGanondorf) + SQ(zDistFromGanondorf)) <
                         minReflectDist) {

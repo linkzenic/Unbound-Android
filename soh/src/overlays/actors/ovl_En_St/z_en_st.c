@@ -8,6 +8,8 @@
 #include "objects/object_st/object_st.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
+
 #define FLAGS                                                                                 \
     (ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_UPDATE_CULLING_DISABLED | \
      ACTOR_FLAG_DRAW_CULLING_DISABLED)
@@ -605,7 +607,9 @@ void EnSt_UpdateYaw(EnSt* this, PlayState* play) {
 
         if (this->rotAwayTimer != 0) {
             // turn away from the player
-            this->rotAwayTimer--;
+            if (!NMQDeku_IsActive()) {
+                this->rotAwayTimer--;
+            }
             if (this->rotAwayTimer == 0) {
                 Audio_PlayActorSound2(&this->actor, NA_SE_EN_STALTU_ROLL);
                 this->rotTowardsTimer = 30;

@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_kaleido_scope.h"
 #include <stdlib.h>
 #include <string.h>
@@ -2579,10 +2580,10 @@ void func_808237B4(PlayState* play, Input* input) {
 
     if (!cond) {
         mode = pauseCtx->mode;
-        pauseCtx->eye.x += D_8082ABAC[mode];
-        pauseCtx->eye.z += D_8082ABCC[mode];
+        pauseCtx->eye.x += D_8082ABAC[mode] * (NMQ_IsActive() ? 2.0f : 1.0f);
+        pauseCtx->eye.z += D_8082ABCC[mode] * (NMQ_IsActive() ? 2.0f : 1.0f);
 
-        if (pauseCtx->unk_1EA < 32) {
+        if (pauseCtx->unk_1EA < (NMQ_IsActive() ? 16 : 32)) {
             WREG(16) -= WREG(25) / WREG(6);
             WREG(17) -= WREG(26) / WREG(6);
         } else {
@@ -2592,7 +2593,7 @@ void func_808237B4(PlayState* play, Input* input) {
 
         pauseCtx->unk_1EA += 4;
 
-        if (pauseCtx->unk_1EA == 64) {
+        if (pauseCtx->unk_1EA == (NMQ_IsActive() ? 32 : 64)) {
             pauseCtx->unk_1EA = 0;
             pauseCtx->pageIndex = D_8082ABEC[pauseCtx->mode];
             pauseCtx->unk_1E4 = 0;
@@ -3599,11 +3600,11 @@ uint32_t _bswap32(uint32_t a) {
 void func_808265BC(PlayState* play) {
     PauseContext* pauseCtx = &play->pauseCtx;
 
-    pauseCtx->eye.x += D_8082ABAC[pauseCtx->mode] * ZREG(46);
-    pauseCtx->eye.z += D_8082ABCC[pauseCtx->mode] * ZREG(46);
+    pauseCtx->eye.x += D_8082ABAC[pauseCtx->mode] * ZREG(46) * (NMQ_IsActive() ? 2.0f : 1.0f);
+    pauseCtx->eye.z += D_8082ABCC[pauseCtx->mode] * ZREG(46) * (NMQ_IsActive() ? 2.0f : 1.0f);
     pauseCtx->unk_1EA += 4 * ZREG(46);
 
-    if (pauseCtx->unk_1EA == (64 * ZREG(47))) {
+    if (pauseCtx->unk_1EA == ((NMQ_IsActive() ? 32 : 64) * ZREG(47))) {
         func_80084BF4(play, 1);
 
         for (int buttonIndex = 0; buttonIndex < ARRAY_COUNT(gSaveContext.buttonStatus); buttonIndex++) {
@@ -3628,7 +3629,7 @@ void func_808265BC(PlayState* play) {
         pauseCtx->state++;
         pauseCtx->alpha = 255;
         Interface_LoadActionLabelB(play, DO_ACTION_SAVE);
-    } else if (pauseCtx->unk_1EA == 64) {
+    } else if (pauseCtx->unk_1EA == (NMQ_IsActive() ? 32 : 64)) {
         pauseCtx->pageIndex = D_8082ABEC[pauseCtx->mode];
         pauseCtx->mode = (u16)(pauseCtx->pageIndex * 2) + 1;
     }

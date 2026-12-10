@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_boss_fd2.c
  * Overlay: ovl_Boss_Fd2
@@ -222,14 +223,14 @@ void BossFd2_SetupEmerge(BossFd2* this, PlayState* play) {
     this->timers[0] = 10;
     if (bossFd != NULL) {
         health = bossFd->actor.colChkInfo.health;
-        if (health >= 18) {
+        if (health >= (NMQ_IsActive() ? 23 : 18)) {
             this->work[FD2_FAKEOUT_COUNT] = 0;
         } else if (health >= 12) {
-            this->work[FD2_FAKEOUT_COUNT] = 1;
-        } else if (health >= 6) {
-            this->work[FD2_FAKEOUT_COUNT] = 2;
+            this->work[FD2_FAKEOUT_COUNT] = NMQ_IsActive() ? 2 : 1;
+        } else if (health >= (NMQ_IsActive() ? 9 : 6)) {
+            this->work[FD2_FAKEOUT_COUNT] = NMQ_IsActive() ? 3 : 2;
         } else {
-            this->work[FD2_FAKEOUT_COUNT] = 3;
+            this->work[FD2_FAKEOUT_COUNT] = NMQ_IsActive() ? 0 : 3;
         }
     }
 }
@@ -260,13 +261,13 @@ void BossFd2_Emerge(BossFd2* this, PlayState* play) {
                 this->actor.world.pos.y = -200.0f;
                 health = bossFd->actor.colChkInfo.health;
                 if (health == 24) {
-                    holeTime = 30;
+                    holeTime = NMQ_IsActive() ? 5 : 30;
                 } else if (health >= 18) {
-                    holeTime = 25;
-                } else if (health >= 12) {
-                    holeTime = 20;
-                } else if (health >= 6) {
-                    holeTime = 10;
+                    holeTime = NMQ_IsActive() ? 20 : 25;
+                } else if (health >= (NMQ_IsActive() ? 14 : 12)) {
+                    holeTime = NMQ_IsActive() ? 10 : 20;
+                } else if (health >= (NMQ_IsActive() ? 9 : 6)) {
+                    holeTime = NMQ_IsActive() ? 5 : 10;
                 } else {
                     holeTime = 5;
                 }
@@ -326,15 +327,15 @@ void BossFd2_SetupIdle(BossFd2* this, PlayState* play) {
     this->actionFunc = BossFd2_Idle;
     health = bossFd->actor.colChkInfo.health;
     if (health == 24) {
-        idleTime = 50;
+        idleTime = NMQ_IsActive() ? 0 : 50;
     } else if (health >= 18) {
-        idleTime = 40;
-    } else if (health >= 12) {
-        idleTime = 40;
-    } else if (health >= 6) {
-        idleTime = 30;
+        idleTime = NMQ_IsActive() ? 0 : 40;
+    } else if (health >= (NMQ_IsActive() ? 14 : 12)) {
+        idleTime = NMQ_IsActive() ? 0 : 40;
+    } else if (health >= (NMQ_IsActive() ? 9 : 6)) {
+        idleTime = NMQ_IsActive() ? 0 : 30;
     } else {
-        idleTime = 20;
+        idleTime = NMQ_IsActive() ? 0 : 20;
     }
     this->timers[0] = idleTime;
 }
@@ -385,7 +386,7 @@ void BossFd2_Burrow(BossFd2* this, PlayState* play) {
     } else {
         Math_ApproachF(&this->actor.world.pos.y, -100.0f, 1.0f, 10.0f);
         if (this->timers[0] == 0) {
-            if ((this->work[FD2_HOLE_COUNTER] >= 3) && ((s8)bossFd->actor.colChkInfo.health < 24)) {
+            if ((this->work[FD2_HOLE_COUNTER] >= 3) && ((s8)bossFd->actor.colChkInfo.health < (NMQ_IsActive() ? 18 : 24))) {
                 this->work[FD2_HOLE_COUNTER] = 0;
                 this->actionFunc = BossFd2_Wait;
                 bossFd->handoffSignal = FD2_SIGNAL_FLY;
@@ -565,7 +566,7 @@ void BossFd2_Vulnerable(BossFd2* this, PlayState* play) {
             if (Animation_OnFrame(&this->skelAnime, this->fwork[FD2_END_FRAME])) {
                 Animation_MorphToLoop(&this->skelAnime, &gHoleVolvagiaVulnerableAnim, -5.0f);
                 this->work[FD2_ACTION_STATE] = 1;
-                this->timers[0] = 60;
+                this->timers[0] = NMQ_IsActive() ? 16 : 60;
             }
             break;
         case 1:
@@ -796,7 +797,7 @@ void BossFd2_Death(BossFd2* this, PlayState* play) {
                     Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_DOOR_WARP1, 0.0f, 100.0f, 0.0f, 0, 0,
                                        0, WARP_DUNGEON_ADULT);
                 }
-                Flags_SetClear(play, play->roomCtx.curRoom.num);
+                if (!NMQ_IsActive()) { Flags_SetClear(play, play->roomCtx.curRoom.num); }
             }
             break;
         case DEATH_FINISH:

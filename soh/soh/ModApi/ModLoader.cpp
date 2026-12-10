@@ -1,5 +1,6 @@
 #include "ModApi.h"
 #include "ModArchiveOrder.h"
+#include "AndroidModLibrary.h"
 
 #include <algorithm>
 #include <exception>
@@ -57,7 +58,13 @@ class CurrentModScope {
 };
 
 const char* GetPlatformKey() {
-#if defined(_WIN64)
+#if defined(__ANDROID__)
+#if defined(__aarch64__)
+    return "android_arm64";
+#else
+    return nullptr;
+#endif
+#elif defined(_WIN64)
     return "windows_x64";
 #elif defined(_WIN32)
     return "windows_x86";
@@ -121,7 +128,10 @@ class ModLibrary {
     }
 
     bool Load(const std::vector<char>& libraryImage, [[maybe_unused]] const std::string& hash) {
-#if defined(_WIN32)
+#if defined(__ANDROID__)
+        mHandle = ModLoader_LoadAndroidLibrary(libraryImage);
+        return mHandle != nullptr;
+#elif defined(_WIN32)
         const std::string path = WriteCachedImage(libraryImage, hash);
         if (path.empty()) {
             return false;
@@ -451,6 +461,8 @@ std::optional<ModQuestDeclaration> ReadQuestDeclaration(const Json& manifest, co
     declaration.worldArchives = ReadStringArray(*quest, "world");
     declaration.logo = quest->value("logo", "");
     declaration.adoptsOriginalFiles = quest->value("adopt_original_files", false);
+    declaration.ocarinaSongAutosaveGuard =
+        !declaration.isRomhack || quest->value("ocarina_song_autosave_guard", true);
     return declaration;
 }
 
@@ -611,6 +623,18 @@ void ModLoader_LoadMods() {
     std::vector<NativeModPackage> packages;
     for (const auto& archive : *archives) {
         try {
+            // A data-only game overlay can declare its world without a dummy native library.
+            // Its scene overrides still participate in the same per-save world isolation as native quests.
+            Json manifest;
+            if (ReadManifest(archive, manifest) && !manifest.contains("binaries")) {
+                const std::string name = manifest.value("name", std::filesystem::path(archive->GetPath()).stem().string());
+                auto quest = ReadQuestDeclaration(manifest, name);
+                const auto required = ReadStringArray(manifest, "requires");
+                const bool ready = std::all_of(required.begin(), required.end(), [](const auto& path) {
+                    return ResourceMgr_FileExists(path.c_str());
+                });
+                if (quest && ready) ModQuests_Declare(*quest, name, archive->GetPath());
+            }
             auto package = ReadNativeModPackage(archive, platform);
             if (package) {
                 packages.push_back(std::move(*package));

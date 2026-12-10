@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 /*
  * File: z_boss_ganondrof.c
  * Overlay: ovl_Boss_Ganondrof
@@ -461,7 +462,7 @@ void BossGanondrof_Neutral(BossGanondrof* this, PlayState* play) {
             if (this->timers[0] == 0) {
                 this->timers[0] = (s16)(Rand_ZeroOne() * 64.0f) + 30;
                 rand01 = Rand_ZeroOne();
-                if (thisx->colChkInfo.health < 5) {
+                if (thisx->colChkInfo.health < (NMQ_IsActive() ? 255 : 5)) {
                     if (rand01 < 0.25f) {
                         BossGanondrof_SetupThrow(this, play);
                     } else if (rand01 >= 0.8f) {
@@ -587,7 +588,7 @@ void BossGanondrof_SetupThrow(BossGanondrof* this, PlayState* play) {
     this->fwork[GND_END_FRAME] = Animation_GetLastFrame(&gPhantomGanonThrowAnim);
     Animation_MorphToPlayOnce(&this->skelAnime, &gPhantomGanonThrowAnim, -5.0f);
     this->actionFunc = BossGanondrof_Throw;
-    if ((Rand_ZeroOne() <= 0.1f) && (this->work[GND_THROW_COUNT] >= 10) && (this->flyMode == GND_FLY_NEUTRAL)) {
+    if ((Rand_ZeroOne() <= (NMQ_IsActive() ? 0.5f : 0.1f)) && (this->work[GND_THROW_COUNT] >= (NMQ_IsActive() ? 0 : 10)) && (NMQ_IsActive() || this->flyMode == GND_FLY_NEUTRAL)) {
         this->work[GND_ACTION_STATE] = THROW_SLOW;
         this->work[GND_THROW_FRAME] = 1000;
         lightTime = 32;
@@ -780,8 +781,8 @@ void BossGanondrof_Charge(BossGanondrof* this, PlayState* play) {
 
             thisx->world.pos.x += thisx->velocity.x;
             thisx->world.pos.z += thisx->velocity.z;
-            Math_ApproachZeroF(&thisx->velocity.x, 1.0f, 0.5f);
-            Math_ApproachZeroF(&thisx->velocity.z, 1.0f, 0.5f);
+            Math_ApproachZeroF(&thisx->velocity.x, 1.0f, (NMQ_IsActive() ? 1.5f : 0.5f));
+            Math_ApproachZeroF(&thisx->velocity.z, 1.0f, (NMQ_IsActive() ? 1.5f : 0.5f));
             if (this->timers[0] == 0) {
                 this->work[GND_ACTION_STATE] = CHARGE_START;
                 this->timers[0] = 10;
@@ -813,7 +814,7 @@ void BossGanondrof_Charge(BossGanondrof* this, PlayState* play) {
 
             Actor_UpdateVelocityXYZ(thisx);
             Actor_UpdatePos(thisx);
-            Math_ApproachF(&thisx->speedXZ, 10.0f, 1.0f, 0.5f);
+            Math_ApproachF(&thisx->speedXZ, NMQ_IsActive() ? 18.0f : 10.0f, 1.0f, (NMQ_IsActive() ? 1.5f : 0.5f));
             if ((sqrtf(SQ(dxCenter) + SQ(dzCenter)) > 280.0f) || (thisx->xyzDistToPlayerSq < SQ(100.0f))) {
                 this->work[GND_ACTION_STATE] = CHARGE_FINISH;
                 this->timers[0] = 20;
@@ -837,7 +838,7 @@ void BossGanondrof_Charge(BossGanondrof* this, PlayState* play) {
                 Math_ApproachZeroF(&thisx->speedXZ, 1.0f, 2.0f);
                 Math_ApproachZeroF(&thisx->velocity.y, 1.0f, 2.0f);
                 Math_ApproachS(&thisx->shape.rot.y, thisx->yawTowardsPlayer, 5, 0x7D0);
-                if ((thisx->speedXZ <= 0.5f) && (fabsf(thisx->velocity.y) <= 0.1f)) {
+                if ((thisx->speedXZ <= (NMQ_IsActive() ? 1.5f : 0.5f)) && (fabsf(thisx->velocity.y) <= 0.1f)) {
                     BossGanondrof_SetupNeutral(this, -10.0f);
                     this->timers[0] = 30;
                     this->flyMode = GND_FLY_NEUTRAL;
@@ -1094,7 +1095,7 @@ void BossGanondrof_Death(BossGanondrof* this, PlayState* play) {
                 this->actor.child = &horse->actor;
                 this->killActor = true;
                 horse->killActor = true;
-                Flags_SetClear(play, play->roomCtx.curRoom.num);
+                if (!NMQ_IsActive()) { Flags_SetClear(play, play->roomCtx.curRoom.num); }
                 Flags_SetSwitch(play, 0x22);
             }
             break;

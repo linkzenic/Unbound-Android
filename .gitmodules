@@ -1,7 +1,7 @@
 [submodule "libultraship"]
 	path = libultraship
-	url = https://github.com/skijer/libultraship.git
-	branch = unbound-fleet
+	url = https://github.com/linkzenic/libultraship.git
+	branch = unbound-android-beta
 [submodule "torch"]
 	path = torch
 	url = https://github.com/HarbourMasters/Torch.git

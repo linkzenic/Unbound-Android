@@ -235,12 +235,14 @@ set(ALL_FILES
 ################################################################################
 # Target
 ################################################################################
-if(NOT SOH_LAUNCHER_TARGET)
-    set(SOH_LAUNCHER_TARGET ${PROJECT_NAME})
-endif()
-
+if(ANDROID)
+    add_library(${PROJECT_NAME} SHARED ${ALL_FILES})
+    target_link_options(${PROJECT_NAME} PRIVATE "LINKER:-z,global")
+    if(DEFINED ANDROID_APP_VERSION_NAME)
+        target_compile_definitions(${PROJECT_NAME} PRIVATE ANDROID_APP_VERSION_NAME="${ANDROID_APP_VERSION_NAME}")
+    endif()
 # SOH [Fleet] The game is a shared module next to a thin launcher (see the root CMakeLists).
-if(SOH_SHARED_GAME_MODULE)
+elseif(SOH_SHARED_GAME_MODULE)
     add_library(${PROJECT_NAME} SHARED ${ALL_FILES})
     add_executable(${SOH_LAUNCHER_TARGET} ${launcher__})
     target_link_libraries(${SOH_LAUNCHER_TARGET} PRIVATE ${PROJECT_NAME})
@@ -380,6 +382,9 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(dr_libs)
 
+if(ANDROID)
+    include(${CMAKE_SOURCE_DIR}/CMake/AndroidAudio.cmake)
+else()
 find_package(SDL2)
 set(SDL2-INCLUDE ${SDL2_INCLUDE_DIRS})
 
@@ -389,6 +394,7 @@ if(NOT SDL2_net_FOUND)
     message(STATUS "SDL2_net not found (it's possible the version installed is too old).")
 else()
     set(SDL2-NET-INCLUDE ${SDL_NET_INCLUDE_DIRS})
+endif()
 endif()
 
 if (ESPEAK)
@@ -818,6 +824,11 @@ elseif(EMSCRIPTEN)
     set(ADDITIONAL_LIBRARY_DEPENDENCIES
         "libultraship;"
     )
+elseif(ANDROID)
+    find_package(Threads REQUIRED)
+    set(ADDITIONAL_LIBRARY_DEPENDENCIES
+        libultraship torch SDL2::SDL2 ogg opus vorbis vorbisenc vorbisfile opusfile
+        SDL2_net Threads::Threads ${CMAKE_DL_LIBS} m)
 else()
     find_package(SDL2)
     set(THREADS_PREFER_PTHREAD_FLAG ON)

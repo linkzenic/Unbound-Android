@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "repository": "linkzenic/Shipwright-Ports",
+  "release": "v9.3.2-ports.1",
+  "commit": "fdf5a3c83ca759f5a84df8eee5b97c90e92ed536",
+  "release_url": "https://github.com/linkzenic/Shipwright-Ports/releases/tag/v9.3.2-ports.1",
+  "checked_on": "2026-12-09",
+  "scope": "Shared Android platform code: touch controls, menus, motion/gyro, setup and input. Unbound game engine and ABI tracked separately.",
+  "unbound_engine_commit": "608ebc7b89d985484d43fb2b344f9f072aaaeb16",
+  "engine_core_version": "9.3.0",
+  "android_platform_release_files": [
+    {
+      "path": "Android/app/src/main/java/com/dishii/soh/ControllerMotion.java",
+      "status": "added"
+    },
+    {
+      "path": "Android/app/src/main/java/com/dishii/soh/IntegratedTouchView.java",
+      "status": "merged"
+    },
+    {
+      "path": "Android/app/src/main/java/com/dishii/soh/MainActivity.java",
+      "status": "conflict"
+    },
+    {
+      "path": "soh/soh/Enhancements/ManualJump/ManualJump.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "soh/soh/Enhancements/controls/TouchHud.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "soh/soh/Enhancements/controls/TouchHud.h",
+      "status": "merged"
+    },
+    {
+      "path": "soh/soh/Enhancements/controls/TouchHudBindings.h",
+      "status": "merged"
+    },
+    {
+      "path": "soh/soh/Enhancements/controls/TouchHudLayout.h",
+      "status": "added"
+    },
+    {
+      "path": "soh/soh/Enhancements/controls/TouchOcarina.h",
+      "status": "added"
+    },
+    {
+      "path": "soh/soh/Enhancements/controls/TouchRightStick.h",
+      "status": "added"
+    },
+    {
+      "path": "soh/soh/SohGui/SohMenuSettings.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "soh/src/code/padmgr.c",
+      "status": "merged"
+    },
+    {
+      "path": "soh/src/overlays/actors/ovl_player_actor/z_player.c",
+      "status": "merged"
+    },
+    {
+      "path": "tests/android_touch_hud/apple_layout.cpp",
+      "status": "added"
+    },
+    {
+      "path": "tests/android_touch_hud/ocarina.cpp",
+      "status": "added"
+    },
+    {
+      "path": "tests/android_touch_hud/right_stick.cpp",
+      "status": "added"
+    },
+    {
+      "path": "tests/android_touch_hud/tvos_network.cpp",
+      "status": "added"
+    },
+    {
+      "path": "tests/manual_jump/harness.cpp.in",
+      "status": "merged"
+    }
+  ],
+  "android_libultraship_release_files": [
+    {
+      "path": "include/ship/Context.h",
+      "status": "merged"
+    },
+    {
+      "path": "include/ship/controller/controldevice/controller/mapping/sdl/SDLGyroMapping.h",
+      "status": "merged"
+    },
+    {
+      "path": "include/ship/port/mobile/MobileImpl.h",
+      "status": "merged"
+    },
+    {
+      "path": "src/fast/Fast3dGui.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/fast/interpreter.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/CMakeLists.txt",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/Context.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/controller/controldevice/controller/mapping/ControllerDefaultMappings.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/controller/controldevice/controller/mapping/factories/GyroMappingFactory.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/controller/controldevice/controller/mapping/factories/RumbleMappingFactory.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/controller/controldevice/controller/mapping/sdl/SDLGyroMapping.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/controller/controldevice/controller/mapping/sdl/SDLRumbleMapping.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/resource/archive/O2rArchive.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/window/gui/Gui.cpp",
+      "status": "merged"
+    },
+    {
+      "path": "src/ship/port/mobile/AndroidInput.cpp",
+      "status": "merged"
+    }
+  ],
+  "unbound_additions": [
+    "Native Android code-mod loading",
+    "Android mod document picker",
+    "Creation-time mod quest selection",
+    "Shared graphics-folder references",
+    "Safe title/file-select entrance transition",
+    "Versioned bundled ML graphics and code mod with automatic enablement and upgrade-safe priority"
+  ],
+  "verification": {
+    "touch_geometry_bindings_ocarina_right_stick_layout_labels": "passed",
+    "java_layout_and_extractor_setup": "passed",
+    "manual_jump_policy_and_carrying": "passed; fixture adapted to Unbound hook services",
+    "shared_graphics_asan_ubsan": "passed",
+    "android_build": "passed; versionCode 26 installed on Odin ANDROID_TEST_DEVICE",
+    "odin_runtime": "passed: 37 shared graphics packs mounted, title renders alternate assets, menu hides overlay, tab and checkbox taps work, closing restores overlay",
+    "source_graphics_integrity": "all 37 SHA-256 hashes unchanged; no packs copied",
+    "remaining": "Full-game progression and hardware gyro behavior remain outside the accepted RC1 checklist; production-signing/package identity and clean-device acceptance remain for a production build.",
+    "load_tile_regression": "192 cases under ASan/UBSan: all 8 tile descriptors, 4 formats, both texture slots, HD scales and masked replacements",
+    "android_ml_bundle": "APK26 installed on Odin: five bundles automatically enabled/reused with correct priority; actual fresh installer and 1114 resource/fallback checks passed; save/settings and extractor/support preserved",
+    "android_floating_editors": "APK27 installed; actual Classic and Modern editor touch capture, nested layout cell popup and control restoration passed. User touch preferences restored; all saved bytes preserved. Host sanitizer/Odin arm64 capture tests and six touch regressions passed.",
+    "android_managed_mod_menu": "APK29 installed; isolated host sanitizer/Odin policy tests and 1114 native resource checks passed. Live user-row reorder/Cancel and managed support hiding verified. Full mod order, all saves, bundle registry and touch preferences unchanged.",
+    "android_neistore": "APK31 installed: real signed 119-mod catalog, verified download/rejection, live Cancel/retry and cleanup, responsive card/error layout, managed ML protection passed. Isolated Android portable/ARM64 staging, signature/tamper/hash checks and production failure pipeline passed. Saves, mod order, bundle registry and touch preferences preserved.",
+    "android_linkzenic_store": "APK32 installed; independent signed feed and publisher-key scoping, 119-entry merge, public Turbo download/hash, trusted first launch and installed state verified. 20,366 assets, saves, original order/controller/touch/registry preserved.",
+    "android_rc1": "Exact APK33 packaged locally; user confirmed ML badge, NMQ save/reload/free-camera/HD loading, and lifecycle for both games. Automated regressions recorded in RC1 validation.json."
+  },
+  "integration_notes": [
+    "Unbound engine/mod ABI is maintained separately from shared platform baseline.",
+    "Latest menu-scale constants and clamp imported with latest menu settings.",
+    "Manual-jump fixture includes production Unbound action-handler dispatcher; mod-hook/animation services stubbed.",
+    "Preserved existing SoH custom-model LoadTile support: all eight valid RDP descriptors, rather than tile 7 only.",
+    "Android floating editor input capture extends the existing menu/popup fix; preserves classic overlay cancel/hide, integrated touch reset, existing input and renderer fixes. Latest release reverified as v9.3.2-ports.1/fdf5a3c83ca759f5a84df8eee5b97c90e92ed536."
+  ]
+}

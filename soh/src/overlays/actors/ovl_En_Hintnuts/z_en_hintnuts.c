@@ -7,6 +7,7 @@
 #include "z_en_hintnuts.h"
 #include "objects/object_hintnuts/object_hintnuts.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 
 #define FLAGS (ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE)
 
@@ -64,6 +65,13 @@ static ColliderCylinderInit sCylinderInit = {
 static CollisionCheckInfoInit sColChkInfoInit = { 1, 18, 32, MASS_HEAVY };
 
 static s16 sPuzzleCounter = 0;
+static s16 sPuzzleLength = 3;
+
+static s16 EnHintnuts_GetPuzzleLength(void) {
+    // The native NMQ dungeon archive opts into its five-scrub actor behavior.
+    // Keep the original puzzle for vanilla and ordinary texture/model packs.
+    return NMQDeku_IsActive() ? 5 : 3;
+}
 
 static InitChainEntry sInitChain[] = {
     ICHAIN_F32(gravity, -1, ICHAIN_CONTINUE),
@@ -88,6 +96,7 @@ void EnHintnuts_Init(Actor* thisx, PlayState* play) {
         Actor_SetTextWithPrefix(play, &this->actor, (this->actor.params >> 8) & 0xFF);
         this->textIdCopy = this->actor.textId;
         this->actor.params &= 0xFF;
+        sPuzzleLength = EnHintnuts_GetPuzzleLength();
         sPuzzleCounter = 0;
         if (this->actor.textId == 0x109B) {
             if (Flags_GetClear(play, 0x9) != 0) {
@@ -111,7 +120,7 @@ void EnHintnuts_Destroy(Actor* thisx, PlayState* play) {
 
 void EnHintnuts_HitByScrubProjectile1(EnHintnuts* this, PlayState* play) {
     if (this->actor.textId != 0 && this->actor.category == ACTORCAT_ENEMY &&
-        ((this->actor.params == 0) || (sPuzzleCounter == 2))) {
+        ((this->actor.params == 0) || (sPuzzleCounter == sPuzzleLength - 1))) {
         this->actor.flags &= ~(ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE);
         this->actor.flags |= ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY;
         Actor_ChangeCategory(play, &play->actorCtx, &this->actor, ACTORCAT_BG);
@@ -160,8 +169,9 @@ void EnHintnuts_HitByScrubProjectile2(EnHintnuts* this) {
     Audio_PlayActorSound2(&this->actor, NA_SE_EN_NUTS_DAMAGE);
     this->collider.base.acFlags &= ~AC_ON;
 
-    if (this->actor.params > 0 && this->actor.params < 4 && this->actor.category == ACTORCAT_ENEMY) {
-        if (sPuzzleCounter == -4) {
+    if (this->actor.params > 0 && this->actor.params <= sPuzzleLength &&
+        this->actor.category == ACTORCAT_ENEMY) {
+        if (sPuzzleCounter == -(sPuzzleLength + 1)) {
             sPuzzleCounter = 0;
         }
         if (this->actor.params == sPuzzleCounter + 1) {
@@ -211,9 +221,9 @@ void EnHintnuts_SetupFreeze(EnHintnuts* this) {
     this->actor.colorFilterTimer = 1;
     this->animFlagAndTimer = 0;
     Audio_PlayActorSound2(&this->actor, NA_SE_EN_NUTS_FAINT);
-    if (sPuzzleCounter == -3) {
+    if (sPuzzleCounter == -sPuzzleLength) {
         Sfx_PlaySfxCentered(NA_SE_SY_ERROR);
-        sPuzzleCounter = -4;
+        sPuzzleCounter = -(sPuzzleLength + 1);
     }
     this->actionFunc = EnHintnuts_Freeze;
 }
@@ -422,9 +432,9 @@ void EnHintnuts_Leave(EnHintnuts* this, PlayState* play) {
     this->actor.world.rot.y = this->actor.shape.rot.y;
     if ((this->animFlagAndTimer == 0) || (this->actor.projectedPos.z < 0.0f)) {
         Message_CloseTextbox(play);
-        if (this->actor.params == 3) {
+        if (this->actor.params == sPuzzleLength) {
             Flags_SetClear(play, this->actor.room);
-            sPuzzleCounter = 3;
+            sPuzzleCounter = sPuzzleLength;
         }
         if (this->actor.child != NULL) {
             Actor_ChangeCategory(play, &play->actorCtx, this->actor.child, ACTORCAT_PROP);
@@ -441,12 +451,12 @@ void EnHintnuts_Freeze(EnHintnuts* this, PlayState* play) {
         Audio_PlayActorSound2(&this->actor, NA_SE_EN_NUTS_FAINT);
     }
     if (this->animFlagAndTimer == 0) {
-        if (sPuzzleCounter == 3) {
+        if (sPuzzleCounter == sPuzzleLength) {
             if (this->actor.child != NULL) {
                 Actor_ChangeCategory(play, &play->actorCtx, this->actor.child, ACTORCAT_PROP);
             }
             this->animFlagAndTimer = 1;
-        } else if (sPuzzleCounter == -4) {
+        } else if (sPuzzleCounter == -(sPuzzleLength + 1)) {
             this->animFlagAndTimer = 2;
         }
     } else if (Math_StepToF(&this->actor.world.pos.y, this->actor.home.pos.y - 35.0f, 7.0f) != 0) {

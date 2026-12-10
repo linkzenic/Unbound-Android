@@ -1,0 +1,53 @@
+#include "soh/soh/ModApi/ModStore/StoreInternal.h"
+#include "soh/soh/ModApi/ModStore/StoreHttp.h"
+#include <atomic>
+#include <cassert>
+#include <spdlog/spdlog.h>
+namespace StorePipelineFixture {
+namespace fs=std::filesystem;
+constexpr size_t MaxPackageBytes=512ull*1024*1024;
+constexpr const char* StoreFolderName="neistore";
+constexpr const char* PackageSuffix=".o2r";
+constexpr const char* PendingSuffix=".pending";
+constexpr const char* DisabledSuffix=".disabled";
+std::mutex sViewMutex; StoreView sView;std::atomic<bool> sCancelDownload{false};
+fs::path sourceFile, fixtureRoot;int mode=0,mutations=0;
+fs::path FixtureModsDirectory(){return fixtureRoot;}
+void SetStatus(const std::string&){}
+void ScheduleCopyRemoval(const std::vector<fs::path>&){mutations++;}
+void SetOperation(const std::string&,const char*){mutations++;}
+std::string FakeDownload(const std::string&,size_t,const fs::path& target,const StoreHttpProgress& progress){
+ fs::copy_file(sourceFile,target,fs::copy_options::overwrite_existing);
+ if(mode==1)return "Download was interrupted";
+ if(mode==2)sCancelDownload=true;
+ return progress(fs::file_size(target),fs::file_size(target))?"":"Download cancelled";
+}
+@PACKAGE_PATH@
+@STORE_DIRECTORY@
+@DOWNLOAD_PACKAGE@
+@NEEDS_DOWNLOAD@
+void Verify(const nlohmann::json& config){
+ fixtureRoot=config.at("scratch").get<std::string>()+"/pipeline";fs::create_directories(fixtureRoot/StoreFolderName);
+ assert(!NeedsDownload(StoreModState::Bundled,true));
+ for(const auto& entry:config.at("packages")){
+  sourceFile=entry.at("path").get<std::string>();mode=0;mutations=0;sCancelDownload=false;
+  StoreMod mod;mod.id="fixture";mod.name="fixture";mod.build.size=fs::file_size(sourceFile);mod.build.hash=ModTrust_HashFile(sourceFile);
+  const bool expected=entry.at("accepted");const auto pending=PackagePath(fixtureRoot/StoreFolderName,mod.id,PendingSuffix);
+  fs::remove(pending);if(!expected)std::ofstream(pending)<<"preserved previous pending package";
+  std::string error;assert(DownloadPackage(mod,{},error)==expected);
+  assert(!fs::exists(PackagePath(fixtureRoot/StoreFolderName,mod.id,".download")));
+  if(expected){assert(mutations==2&&ModTrust_HashFile(pending)==mod.build.hash);fs::remove(pending);}
+  else {assert(mutations==0&&Read(pending.string())=="preserved previous pending package");fs::remove(pending);}
+ }
+ sourceFile=config.at("packages").at(0).at("path").get<std::string>();
+ for(int scenario=0;scenario<3;scenario++){
+  StoreMod mod;mod.id="failure";mod.name="failure";mod.build.size=fs::file_size(sourceFile);mod.build.hash=ModTrust_HashFile(sourceFile);
+  mode=scenario;mutations=0;sCancelDownload=false;if(mode==0)mod.build.hash=std::string(128,'0');
+  std::string error;assert(!DownloadPackage(mod,{},error));assert(!error.empty()&&mutations==0);
+  assert(!fs::exists(PackagePath(fixtureRoot/StoreFolderName,mod.id,PendingSuffix)));
+  assert(!fs::exists(PackagePath(fixtureRoot/StoreFolderName,mod.id,".download")));
+ }
+ fs::remove_all(fixtureRoot);
+ std::cout<<"ANDROID_STORE_PIPELINE passed: production staging, hash/platform checks, old pending preservation, cancellation/interruption cleanup and managed-support download exclusion\n";
+}
+}

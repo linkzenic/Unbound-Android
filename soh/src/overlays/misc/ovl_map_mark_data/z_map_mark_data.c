@@ -2907,3 +2907,5 @@ MapMarkData* gMapMarkDataTableMq[] = {
     sMapMarkFireTempleMq, sMapMarkWaterTempleMq,    sMapMarkSpiritTempleMq,  sMapMarkShadowTempleMq,
     sMapMarkBottomWellMq, sMapMarkIceCavernMq,
 };
+
+#include "nmq_map_marks.inc"

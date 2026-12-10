@@ -1,3 +1,4 @@
+#include "soh/Enhancements/romhacks/NativeHackProfile.h"
 #include "z_boss_dodongo.h"
 #include "textures/boss_title_cards/object_kingdodongo.h"
 #include "objects/object_kingdodongo/object_kingdodongo.h"
@@ -676,16 +677,16 @@ void BossDodongo_SetupBlowFire(BossDodongo* this) {
     Animation_Change(&this->skelAnime, &object_kingdodongo_Anim_0061D4, 1.0f, 0.0f,
                      Animation_GetLastFrame(&object_kingdodongo_Anim_0061D4), ANIMMODE_ONCE, 0.0f);
     this->actionFunc = BossDodongo_BlowFire;
-    this->unk_1DA = 50;
+    this->unk_1DA = NMQ_IsActive() ? 36 : 50;
     this->unk_1AE = 0;
 }
 
 void BossDodongo_SetupInhale(BossDodongo* this) {
     this->actor.speedXZ = 0.0f;
-    Animation_Change(&this->skelAnime, &object_kingdodongo_Anim_008EEC, 1.0f, 0.0f,
+    Animation_Change(&this->skelAnime, &object_kingdodongo_Anim_008EEC, NMQ_IsActive() ? 2.0f : 1.0f, 0.0f,
                      Animation_GetLastFrame(&object_kingdodongo_Anim_008EEC), ANIMMODE_ONCE, -5.0f);
     this->actionFunc = BossDodongo_Inhale;
-    this->unk_1DA = 100;
+    this->unk_1DA = NMQ_IsActive() ? 50 : 100;
     this->unk_1AC = 0;
     this->unk_1E2 = 1;
 }
@@ -735,7 +736,7 @@ void BossDodongo_Explode(BossDodongo* this, PlayState* play) {
         Audio_PlayActorSound2(&this->actor, NA_SE_IT_BOMB_EXPLOSION);
         Audio_PlayActorSound2(&this->actor, NA_SE_EN_DODO_K_DAMAGE);
         Actor_RequestQuakeAndRumble(&this->actor, play, 4, 10);
-        this->health -= 2;
+        this->health -= NMQ_IsActive() ? 1 : 2;
 
         // make sure not to die from the bomb explosion
         if (this->health <= 0) {
@@ -753,7 +754,7 @@ void BossDodongo_LayDown(BossDodongo* this, PlayState* play) {
         Animation_Change(&this->skelAnime, &object_kingdodongo_Anim_0042A8, 1.0f, 0.0f,
                          Animation_GetLastFrame(&object_kingdodongo_Anim_0042A8), ANIMMODE_LOOP, -5.0f);
         this->actionFunc = BossDodongo_Vulnerable;
-        this->unk_1DA = 100;
+        this->unk_1DA = NMQ_IsActive() ? 0 : 100;
     }
 }
 
@@ -897,7 +898,7 @@ void BossDodongo_Walk(BossDodongo* this, PlayState* play) {
     }
 
     if ((this->unk_1DA == 0) && (this->unk_1BC == 0)) {
-        if ((this->actor.xzDistToPlayer < 500.0f) && (this->unk_1A4 != 0) && !this->playerPosInRange) {
+        if ((this->actor.xzDistToPlayer < (NMQ_IsActive() ? 8000.0f : 500.0f)) && (NMQ_IsActive() || this->unk_1A4 != 0) && !this->playerPosInRange) {
             BossDodongo_SetupInhale(this);
             BossDodongo_SpawnFire(this, play, -1);
         }
@@ -927,7 +928,7 @@ void BossDodongo_Roll(BossDodongo* this, PlayState* play) {
     }
 
     sp5C = &sCornerPositions[this->unk_1A0];
-    this->unk_1EC = 3.0f;
+    this->unk_1EC = NMQ_IsActive() ? 4.0f : 3.0f;
 
     if (this->unk_1DA == 0) {
         Math_SmoothStepToF(&this->unk_1E4, this->unk_1EC * 5.0f, 1.0f, this->unk_1EC * 0.25f, 0.0f);
@@ -1448,7 +1449,7 @@ f32 func_808C50A8(BossDodongo* this, PlayState* play) {
 void BossDodongo_PlayerYawCheck(BossDodongo* this, PlayState* play) {
     s16 yawDiff = Actor_WorldYawTowardActor(&this->actor, &GET_PLAYER(play)->actor) - this->actor.world.rot.y;
 
-    if ((yawDiff < 0x38E3) && (-0x38E3 < yawDiff)) {
+    if (NMQ_IsActive() || ((yawDiff < 0x38E3) && (-0x38E3 < yawDiff))) {
         this->playerYawInRange = true;
     } else {
         this->playerYawInRange = false;
@@ -1464,8 +1465,8 @@ void BossDodongo_PlayerPosCheck(BossDodongo* this, PlayState* play) {
     for (i = 0; i < 4; i++) {
         temp_v1 = &sCornerPositions[i];
 
-        if ((fabsf(this->actor.world.pos.x - temp_v1->x) < 200.0f) &&
-            (fabsf(this->actor.world.pos.z - temp_v1->z) < 200.0f)) {
+        if ((fabsf(this->actor.world.pos.x - temp_v1->x) < (NMQ_IsActive() ? 130.0f : 200.0f)) &&
+            (fabsf(this->actor.world.pos.z - temp_v1->z) < (NMQ_IsActive() ? 130.0f : 200.0f))) {
             this->playerPosInRange = true;
             break;
         }
@@ -1910,7 +1911,7 @@ void BossDodongo_DeathCutscene(BossDodongo* this, PlayState* play) {
                                        -3304.0f, 0, 0, 0, WARP_DUNGEON_CHILD);
                 }
                 this->skelAnime.playSpeed = 0.0f;
-                Flags_SetClear(play, play->roomCtx.curRoom.num);
+                if (!NMQ_IsActive()) { Flags_SetClear(play, play->roomCtx.curRoom.num); }
             }
         case 100:
             if ((this->unk_1DA < 0x2C6) && (Rand_ZeroOne() < 0.5f)) {

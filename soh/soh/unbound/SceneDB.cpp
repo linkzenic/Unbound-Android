@@ -308,13 +308,15 @@ std::string SceneDB::GetScenePath(int32_t id, bool masterQuest) const {
     bool useMq = hasMqVariant && masterQuest;
     std::string legacyFolder =
         std::string(hasMqVariant ? (useMq ? "mq" : "nonmq") : "shared") + "/" + entry.sceneFileName;
-    if (unboundBase && !legacySceneOverrides.contains(legacyFolder)) {
+    if (unboundBase) {
         std::string dir = entry.sceneFileName;
         const std::string suffix = "_scene";
         if (dir.ends_with(suffix)) {
             dir.resize(dir.size() - suffix.size());
         }
-        return "scenes/" + dir + (useMq ? "_mq" : "") + "/scene.json";
+        const std::string modernPath = "scenes/" + dir + (useMq ? "_mq" : "") + "/scene.json";
+        const std::string legacyPath = "scenes/" + legacyFolder + "/" + entry.sceneFileName;
+        if (!UsesLegacyScene(modernPath, legacyPath)) return modernPath;
     }
     return "scenes/" + legacyFolder + "/" + entry.sceneFileName;
 }
@@ -441,7 +443,6 @@ void SceneDB::LoadCustomScenes() {
     unboundBase = DetectUnboundBase();
     if (unboundBase) {
         SPDLOG_INFO("[Unbound] Unbound-format archive mounted; vanilla scenes load from scene.json");
-        FindLegacySceneOverrides();
     }
 
     size_t loaded = SOH::Unbound::ForEachRegistryEntry(
@@ -454,38 +455,30 @@ void SceneDB::LoadCustomScenes() {
                 customEntrances.size());
 }
 
-// The base was converted before any mod was mounted, so its scene.json would hide a legacy mod's scene and room
-// headers: such a scene loads from the legacy files instead. Assumes the mods are already mounted.
-void SceneDB::FindLegacySceneOverrides() {
-    legacySceneOverrides.clear();
-    auto archiveManager = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager();
-    auto archives = archiveManager->GetArchives();
-    auto base = std::find_if(archives->begin(), archives->end(),
-                             [](const auto& archive) { return archive->HasFile(K::kManifestPath); });
-    if (base == archives->end()) {
-        return;
-    }
-    for (auto archive = std::next(base); archive != archives->end(); ++archive) {
-        auto sceneFiles = (*archive)->ListFiles("scenes/*");
-        for (const auto& [hash, path] : *sceneFiles) {
-            std::string folder = LegacySceneFolderOfHeader(path);
-            if (folder.empty() || legacySceneOverrides.contains(folder)) {
-                continue;
+// Resolve against the current world, rather than caching every mounted mod as a global override.
+// A sleeping romhack is below the base; an active legacy overlay is above its scene.json provider.
+bool SceneDB::UsesLegacyScene(const std::string& modernPath, const std::string& legacyPath) const {
+    auto manager = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager();
+    // Partial room overlays need the original scene header too.
+    if (manager->GetArchiveFromFile(legacyPath) == nullptr) return false;
+    auto modern = manager->GetArchiveFromFile(modernPath);
+    if (modern == nullptr) return true;
+    const std::string folder = LegacySceneFolderOfHeader(legacyPath);
+    auto archives = manager->GetArchives();
+    for (auto archive = archives->rbegin(); archive != archives->rend(); ++archive) {
+        if (*archive == modern) break;
+        auto [entry, inserted] = legacySceneHeaders.try_emplace((*archive)->GetPath());
+        if (inserted) {
+            auto files = (*archive)->ListFiles("scenes/*");
+            for (const auto& [hash, path] : *files) {
+                auto scene = LegacySceneFolderOfHeader(path);
+                if (!scene.empty()) entry->second.insert(std::move(scene));
             }
-            std::string sceneHeader = "scenes/" + folder + "/" + folder.substr(folder.find('/') + 1);
-            // A standalone base consumed the ROM's legacy headers: rooms the mod leaves out would be missing.
-            bool hasVanillaHeaders = std::any_of(archives->begin(), base,
-                                                 [&sceneHeader](const auto& rom) { return rom->HasFile(sceneHeader); });
-            if (!hasVanillaHeaders) {
-                SPDLOG_WARN("[Unbound] {} replaces {}, but no ROM archive holds its legacy scene; scene.json is kept",
-                            (*archive)->GetPath(), path);
-                continue;
-            }
-            SPDLOG_INFO("[Unbound] {} replaces scenes/{}; that scene loads from its legacy files",
-                        (*archive)->GetPath(), folder);
-            legacySceneOverrides.insert(folder);
         }
+        // A room header alone also requires legacy routing; the scene header can come from the base ROM.
+        if (entry->second.contains(folder)) return true;
     }
+    return false;
 }
 
 bool SceneDB::RegisterScene(const std::string& id, const nlohmann::json& def) {
