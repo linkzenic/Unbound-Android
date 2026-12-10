@@ -3,7 +3,7 @@ ext.validateMlAssetPolicy = { Map entry, File archive ->
     def policy = entry.content_policy
     if (policy == 'code' && entry.kind == 'code') return
     if (policy == 'game-overlay' && entry.name == 'NewMasterQuest') return
-    if (!(policy in ['references-only', 'authored-ui'])) {
+    if (!(policy in ['references-only', 'authored-ui', 'reviewed-ui'])) {
         throw new GradleException("Missing asset distribution policy: ${entry.name}")
     }
     new java.util.zip.ZipFile(archive).withCloseable { zip ->
@@ -23,10 +23,14 @@ ext.validateMlAssetPolicy = { Map entry, File archive ->
                 '../tools/graphics/authored-ui/provenance.json'))
             def allowed = reviewed.resources.collectEntries { [(it.resource): it] }
             if (entries.collect { it.name }.toSet() != (allowed.keySet() + ['asset-provenance.json']).toSet()) {
-                throw new GradleException('Authored UI contains unreviewed artwork')
+                throw new GradleException('Title UI contains unreviewed artwork')
             }
             allowed.each { name, record ->
-                if (record.classification != 'authored-text') {
+                def approvedLogo = record.classification == 'user-approved-logo' &&
+                    name == 'alt/objects/object_ml_mag/gMlTitleLogoTex' &&
+                    record.distribution_exception?.approved_by == 'Linkzenic' &&
+                    record.distribution_exception?.approval == 'Yes—include the HD logo'
+                if (record.classification != 'authored-text' && !approvedLogo) {
                     throw new GradleException("Unreviewed UI provenance: ${name}")
                 }
                 def digest = java.security.MessageDigest.getInstance('SHA-256')

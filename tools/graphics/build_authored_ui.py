@@ -1,4 +1,4 @@
-"""Rebuild only reviewed, locally authored UI textures; preserve their accepted pixels exactly."""
+"""Rebuild reviewed title UI, preserving authored text and the explicitly approved imported logo exactly."""
 import argparse
 import hashlib
 import json
@@ -12,7 +12,10 @@ def build(source, output):
     provenance = json.loads((source / 'provenance.json').read_text())
     resources = {}
     for record in provenance['resources']:
-        if record['classification'] != 'authored-text':
+        approved_logo = (record['classification'] == 'user-approved-logo' and
+                         record['resource'] == 'alt/objects/object_ml_mag/gMlTitleLogoTex' and
+                         record.get('distribution_exception', {}).get('approval') == 'Yes—include the HD logo')
+        if record['classification'] != 'authored-text' and not approved_logo:
             raise ValueError('UI artwork needs an explicit provenance review before packaging')
         path = source / record['source']
         if hashlib.sha256(path.read_bytes()).hexdigest() != record['source_sha256']:
@@ -41,4 +44,4 @@ if __name__ == '__main__':
     p.add_argument('--source', type=Path, default=Path(__file__).with_name('authored-ui'))
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
-    print(f'Preserved {build(a.source, a.output)} authored UI textures')
+    print(f'Preserved {build(a.source, a.output)} reviewed UI textures')

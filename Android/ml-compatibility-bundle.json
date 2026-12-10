@@ -32,13 +32,14 @@
       "kind": "graphics",
       "name": "Unbound-HD-UI",
       "file": "Unbound-HD-UI.o2r",
-      "source": "Unbound-Authored-UI.o2r",
-      "sha256": "5db28e26fa8e8b3d28781e8943f59411b330ba3d399b29bb629d5f501d35107d",
-      "bytes": 18538,
+      "source": "Unbound-Reviewed-UI.o2r",
+      "sha256": "6eafa191448be14a79613e857c555d05e998b8513089848722562699ae09b57b",
+      "bytes": 538447,
       "legacy_sha256": [
-        "54971cdb2a0d82bda1f8f0ae0909b57864e10720e1eb951c1c2fdbb662ecda7d"
+        "54971cdb2a0d82bda1f8f0ae0909b57864e10720e1eb951c1c2fdbb662ecda7d",
+        "5db28e26fa8e8b3d28781e8943f59411b330ba3d399b29bb629d5f501d35107d"
       ],
-      "content_policy": "authored-ui"
+      "content_policy": "reviewed-ui"
     },
     {
       "priority": 40,

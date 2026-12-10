@@ -30,9 +30,30 @@
       "v_pixel_scale": 8.0,
       "provenance": "Linkzenic-rendered title credit lettering, retained byte-for-byte from the player-approved UI. Credits name the original game creators.",
       "classification": "authored-text"
+    },
+    {
+      "resource": "alt/objects/object_ml_mag/gMlTitleLogoTex",
+      "source": "missing-link-logo.png",
+      "source_sha256": "d3b025185ddd4b0c8d88de3bf26c672633b3a3f0d11420da106ba22d2985f3b5",
+      "resource_sha256": "50d6763f8f071680453b1b4505d0d9867ff8baaaa4768d4ea0e1e9b0c3508e73",
+      "header_hex": "000100005845544f01000000efbeaddeefbeadde0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "type": 1,
+      "width": 1000,
+      "height": 1000,
+      "flags": 1,
+      "h_byte_scale": 6.25,
+      "v_pixel_scale": 6.25,
+      "provenance": "Imported HD Missing Link title logo; original artwork source and author are unconfirmed. Preserved losslessly from the existing personal UI pack. Not claimed as Linkzenic-authored artwork.",
+      "classification": "user-approved-logo",
+      "distribution_exception": {
+        "approved_by": "Linkzenic",
+        "approved_on": "2026-12-10",
+        "approval": "Project-owner approval recorded privately",
+        "scope": "This exact HD Missing Link title-logo resource may be included in the public APK despite its source remaining unconfirmed. This does not authorize any other imported textures."
+      }
     }
   ],
-  "held_for_provenance_review": [
-    "Missing Link HD logo: original 1000x463 input source unrecorded; preserved outside the distribution until verified."
+  "source_review_pending": [
+    "The HD title logo original source/author remains unconfirmed; inclusion is an explicit repository-owner exception, not a claim of author permission."
   ]
 }

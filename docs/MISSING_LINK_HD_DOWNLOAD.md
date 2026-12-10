@@ -5,7 +5,7 @@ then **Download**. This entry appears when Unbound recognizes an installed
 Missing Link game archive. Creating a save is not required.
 Unbound downloads the selected PNGs directly from GhostlyDark’s OoT Reloaded
 repository and creates the compatibility pack on the device. The APK contains
-the download recipe and converter, with no Reloaded artwork.
+the download recipe and converter; artwork from this download stays outside the APK.
 
 The current recipe downloads 282 PNG files, approximately 369 MiB, and maps
 1,045 texture paths: 1,043 aliases plus the two private hourglass and
