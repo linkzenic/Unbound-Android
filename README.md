@@ -1,9 +1,68 @@
-# Unbound Android
+# Unbound for Android
 
-Dedicated Android source repository for Ship of Harkinian: Unbound, maintained by Linkzenic.
+An Android port of **Ship of Harkinian: Unbound**, maintained by Linkzenic.
 
-Based on [Skijer’s Unbound engine](https://github.com/skijer/Shipwright) and the shared Linkzenic Android platform. Original project and contributor credits remain with their authors.
+[Unbound](https://github.com/skijer/Shipwright/tree/unbound-modapi) expands Ship of Harkinian with a modding framework for gameplay changes, custom items, actors, worlds, and more. This port brings those modding features to Android, alongside controller support, touch controls, and menus adapted for Android.
 
-Game data is supplied separately by the user. See the source in `Android/` and the [mod SDK documentation](mod-sdk/README.md).
+## Getting started
 
-Releases and release notes require the repository owner’s explicit review and approval before publication.
+You’ll need:
+
+- A 64-bit ARM Android device running Android 7.0 or newer.
+- Your own supported Ocarina of Time game data.
+- A controller, or the included touch controls.
+
+Android builds belong on this repository’s [Releases page](https://github.com/linkzenic/Unbound-Android/releases). If no release is listed, an APK has not been published yet.
+
+1. Install the Android APK and grant the storage access requested during setup.
+2. Follow the game-data setup prompts, or place a compatible `oot.o2r` in your selected data folder. Unbound prepares its converted game data when needed.
+3. Open the game, configure your controls, and create a save file.
+
+The current preview builds use **internal shared storage → Unbound-Preview** (`/sdcard/Unbound-Preview`) by default. If you choose a different data location, use that folder instead. Saves are kept in its `Save` folder; user mods go in `mods`.
+
+For supported OoT ROM hashes, see [supportedHashes.json](docs/supportedHashes.json). Original OoT ROMs and base game archives are not included with the app.
+
+## Mods and NEI-Store
+
+The in-game **NEI-Store** uses [Skijer’s upstream catalog](https://github.com/skijer/Shipwright/releases/tag/mods).
+
+Gameplay mods need an Android build compatible with this port. A Windows, Linux, or macOS mod binary will not run on Android, even if it comes in an `.o2r` package. Many upstream mods still need Android builds; being listed in the store does not mean a mod is Android-compatible.
+
+You can also place compatible Android mod packages in your data folder’s `mods` directory. Close and reopen the app after adding or changing mods.
+
+For mod creators, the [Unbound Mod SDK](mod-sdk/README.md) documents the API and mod structure. Android builds must use the Android toolchain and a matching Unbound host library; the desktop build instructions alone are not sufficient.
+
+## Texture and model packs
+
+Compatible Ship of Harkinian texture and model packs can be placed in `mods`, including OoT Reloaded and optional 3DS packs.
+
+To reuse packs already installed for SoH, set **Shared graphics folder** in the Mod Menu to that folder—for example, `/sdcard/SOH/mods`. The files stay in place. Avoid loading the same pack through both a shared folder and a local copy.
+
+The top of the enabled mod list has higher priority. Keep your preferred texture/model packs above Reloaded if you want them to override it. Restart the app after changing packs or their order.
+
+## Controls and settings
+
+Use a controller or the included touch controls. Controller bindings and touch layouts can be adjusted in settings. Enable **Free Look** for right-stick camera control.
+
+Menus and floating editors capture touch input while you’re using them, so the gameplay controls do not interfere.
+
+## The Missing Link and New Master Quest
+
+This port also supports **The Missing Link** and **New Master Quest**. Choose the game when creating a save file; existing saves remember their game.
+
+NMQ’s native overlay is included. To play ML, add its Unbound-compatible game archive to `mods`—the tested archive is named `MissingLink_Unbound.o2r`. ML’s Android code and compatibility support are managed automatically by the app. An emulator ROM patch is not a substitute for the Unbound game archive.
+
+## Saves, updates, and bug reports
+
+Save in-game before closing the app or changing mods. Before updating, back up your data folder, especially `Save`, settings, and user mods. Install a compatible update over the existing app rather than uninstalling it first.
+
+For bugs, open an [issue here](https://github.com/linkzenic/Unbound-Android/issues). Include your device, Android version, app version, enabled mods, and what happened. Logs are in your data folder’s `logs` directory.
+
+## Credits
+
+- [Skijer and Unbound contributors](https://github.com/skijer/Shipwright) — the Unbound engine and modding framework.
+- [Harbour Masters and Ship of Harkinian contributors](https://github.com/HarbourMasters/Shipwright) — the underlying game port and tools.
+- [Linkzenic](https://github.com/linkzenic) — this Android adaptation and shared platform work.
+- The original mod, ROM hack, texture, and model authors, including [GhostlyDark / OoT Reloaded](https://github.com/GhostlyDark/OoT-Reloaded).
+
+See the [upstream credits](docs/CREDITS.md) and the credits supplied with individual mods and asset packs.
