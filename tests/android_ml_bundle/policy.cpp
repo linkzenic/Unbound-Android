@@ -30,6 +30,15 @@ int main(int argc,char** argv){
  const auto withOverride=UserEditable(ordered,managed);
  assert(std::find(withOverride.begin(),withOverride.end(),"A")!=withOverride.end());
  assert(MergeUserOrder(ordered,withOverride,managed)==ordered);
+ // The on-device download is hidden/automatic like included compatibility,
+ // while optional 3DS/user graphics still load above it.
+ managed.push_back({45,"graphics","MissingLink-Downloaded-HD",root/".downloaded-mods/pack.o2r","bundled"});
+ auto downloaded=Order({"OoT_Reloaded_HD","Custom3DS"},managed);
+ auto dl=std::find(downloaded.begin(),downloaded.end(),"MissingLink-Downloaded-HD");
+ assert(dl!=downloaded.end() && dl<std::find(downloaded.begin(),downloaded.end(),"Custom3DS"));
+ auto visible=UserEditable(downloaded,managed);
+ assert(std::find(visible.begin(),visible.end(),"MissingLink-Downloaded-HD")==visible.end());
+ assert(MergeUserOrder(downloaded,visible,managed)==downloaded);
  assert(packs[0].origin=="user");
  write("10\tgraphics\tA\tmods/../Save/A.o2r\tx\t7\tuser\n");assert(Read(index).empty());write("10\tgraphics\tA\tmods/absent/A.o2r\tx\t7\tuser\n");assert(Read(index).empty());write("10\tgraphics\tA\tmods/A.o2r\tx\t7\tuser\n10\tgraphics\tA\tmods/A.o2r\tx\t7\tuser\n");assert(Read(index).empty());
  std::ofstream(index)<<"interrupted";assert(Read(index).empty());std::filesystem::remove_all(root);std::cout<<"ML_BUNDLE_POLICY passed under ASan/UBSan: automatic enablement, fallback priority, user order, menu filtering/merge/custom overrides, idempotence, malformed/missing state\n";

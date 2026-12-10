@@ -25,7 +25,7 @@ android {
         }
         minSdkVersion 24
         targetSdkVersion 33
-        versionCode 35
+        versionCode 38
         versionName androidAppVersionName
     }
     signingConfigs {
@@ -210,6 +210,7 @@ tasks.register("prepareAndroidSupportAssets", Sync) {
     into layout.buildDirectory.dir("generated/sohSupportAssets")
     from("../../soh/assets/yml") { into "assets" }
     from("src/main/assets/gamecontrollerdb.txt")
+    from("src/main/assets/ml-hd-download.json")
     from("src/main/assets/fonts") { into "fonts" }
     from(mlManifestFile) { into "unbound-ml"; rename { "bundle.tsv" } }
     mlCatalog.entries.each { entry ->

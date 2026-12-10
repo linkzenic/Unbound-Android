@@ -38,7 +38,7 @@ Additional artwork needs its source, author, permission basis and hashes reviewe
 
 The reference loader inherits the actual winning target's binary header, so an older-format texture from a preferred pack can replace a newer-format Reloaded texture safely. Direct user replacements above a reference pack retain priority. Missing or unusable targets fall back to the game's original graphics.
 
-The SoH Reloaded archive used for validation does not contain every ML-specific image previously copied into the withdrawn packs. Those images remain at original resolution unless the user supplies a compatible graphics pack. The reference count is a path count, not a percentage of visible artwork covered.
+The SoH Reloaded archive used for validation does not contain every ML-specific image previously copied into the withdrawn packs. Users can obtain the reviewed supplement through **Enhancements → Missing Link → Missing Link HD textures…**. The app downloads pinned artwork directly from Reloaded's repository, verifies it, and builds the pack locally; no artwork is embedded in the APK. The main Reloaded SoH O2R remains a separate user-installed pack, with an author download-page link in the same section. See [the download guide](MISSING_LINK_HD_DOWNLOAD.md). The reference count is a path count, not a percentage of visible artwork covered.
 
 ## Validation
 

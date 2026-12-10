@@ -21,6 +21,38 @@
 #include "soh/SohGui/SohMenu.h"
 #include "soh/SohGui/SohGui.hpp"
 #include "soh/SohGui/UIWidgets.hpp"
+#ifdef __ANDROID__
+#include <SDL2/SDL.h>
+#include <jni.h>
+
+// Java owns the optional download and verifies the completed pack before returning it.
+static std::string AndroidMissingLinkHd(bool showDialog) {
+    auto* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    auto activity = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !activity) return {};
+    jclass cls = env->GetObjectClass(activity);
+    std::string result;
+    if (showDialog) {
+        auto method = env->GetMethodID(cls, "showMissingLinkHdDownload", "()V");
+        if (method) env->CallVoidMethod(activity, method);
+    } else {
+        auto method = env->GetMethodID(cls, "getMissingLinkHdPack", "()Ljava/lang/String;");
+        auto path = method ? static_cast<jstring>(env->CallObjectMethod(activity, method)) : nullptr;
+        if (path && !env->ExceptionCheck()) {
+            const char* utf = env->GetStringUTFChars(path, nullptr);
+            if (utf) { result = utf; env->ReleaseStringUTFChars(path, utf); }
+        }
+        if (path) env->DeleteLocalRef(path);
+    }
+    if (env->ExceptionCheck()) { env->ExceptionClear(); result.clear(); }
+    env->DeleteLocalRef(cls); env->DeleteLocalRef(activity);
+    return result;
+}
+static std::string downloadedMlPack;
+void ShowMissingLinkHdDownload() {
+    AndroidMissingLinkHd(true);
+}
+#endif
 
 std::vector<std::string> enabledModFiles;
 std::vector<std::string> disabledModFiles;
@@ -322,7 +354,13 @@ void UpdateModFiles(bool init = false, bool reset = false) {
     changed |= ScanSharedGraphicsFolder(modsPath);
 #ifdef __ANDROID__
     const auto bundleIndex = Ship::Context::LocateFileAcrossAppDirs(".bundled-mods/installed.tsv", appShortName);
-    const auto bundled = BundledMlGraphics::Read(bundleIndex);
+    auto bundled = BundledMlGraphics::Read(bundleIndex);
+    // Discover only at startup: a completed download takes effect on the next launch.
+    if (init) downloadedMlPack = AndroidMissingLinkHd(false);
+    if (!downloadedMlPack.empty()) {
+        bundled.push_back({45, "graphics", "MissingLink-Downloaded-HD", downloadedMlPack, "bundled"});
+        std::stable_sort(bundled.begin(), bundled.end(), [](const auto& a, const auto& b) { return a.priority < b.priority; });
+    }
     bundledSupportPacks = bundled;
     for (const auto& pack : bundled) filePaths[pack.name] = pack.path;
     const auto ordered = BundledMlGraphics::Order(enabledModFiles, bundled);

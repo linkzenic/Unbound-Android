@@ -101,6 +101,29 @@ public class MainActivity extends SDLActivity{
         ModStoreHttp.cancel();
     }
 
+    private MissingLinkHd.Plan missingLinkHdPlan;
+    private MissingLinkHd.Plan getMissingLinkHdPlan() throws IOException {
+        if (missingLinkHdPlan == null) missingLinkHdPlan = new MissingLinkHd.Plan(
+                MissingLinkHd.read(getAssets().open(MissingLinkHd.ASSET)));
+        return missingLinkHdPlan;
+    }
+
+    public void showMissingLinkHdDownload() {
+        runOnUiThread(() -> {
+            try { MissingLinkHdDialog.show(this, getTargetRootFolder(), getMissingLinkHdPlan()); }
+            catch (IOException e) {
+                new AlertDialog.Builder(this).setTitle("Missing Link HD textures")
+                    .setMessage("Couldn’t open the texture download: " + e.getMessage()).setPositiveButton("OK", null).show();
+            }
+        });
+    }
+
+    // Called on archive discovery. A partial or damaged download is never mounted.
+    public String getMissingLinkHdPack() {
+        try { return MissingLinkHd.installed(getTargetRootFolder(), getMissingLinkHdPlan()); }
+        catch (IOException e) { Log.e("MissingLinkHd", "Cannot read texture recipe", e); return ""; }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

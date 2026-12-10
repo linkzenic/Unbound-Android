@@ -21,13 +21,14 @@ extern "C" int VerifyCompatibility(const char* config){
   auto texture=[&](const std::string&p){return std::dynamic_pointer_cast<Fast::Texture>(rm->LoadResourceProcess(p));};
   rm->SetAltAssetsEnabled(true);size_t mapped=0,fallback=0,directOverrides=0;
   for(const auto&e:c.at("entries")){
-   std::string source=e.at("source"),target=e.at("target");auto alias=texture(source);require(alias!=nullptr,"source load: "+source);
+   std::string source=e.at("source"),target=e.at("target");
+   auto alias=texture(e.value("alternate_load_path",source));require(alias!=nullptr,"source load: "+source);
    if(c.value("expect_fallback",false)){
     require(alias->Width==e.at("original").at("width")&&alias->Height==e.at("original").at("height"),"original fallback: "+source);fallback++;continue;
    }
    auto actual=texture("alt/"+target);require(actual!=nullptr,"target load: "+target);
    auto am=rm->GetArchiveManager();
-   if(am->GetArchiveFromFile("alt/"+source)&&am->GetFilePriority("alt/"+source)>am->GetFilePriority("alt/"+source+".meta")){
+   if(!e.contains("alternate_load_path")&&am->GetArchiveFromFile("alt/"+source)&&am->GetFilePriority("alt/"+source)>am->GetFilePriority("alt/"+source+".meta")){
     auto raw=rm->LoadFileProcess("alt/"+source);require(raw&&raw->Buffer->size()>=80,"direct override read");
     const auto& bytes=*raw->Buffer;require(std::memcmp(bytes.data()+4,"XETO",4)==0,"direct override header");
     auto read32=[&](size_t pos){uint32_t v;std::memcpy(&v,bytes.data()+pos,4);return v;};

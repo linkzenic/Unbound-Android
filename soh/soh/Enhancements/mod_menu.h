@@ -3,6 +3,9 @@
 #include <ship/window/gui/GuiWindow.h>
 
 #ifdef __cplusplus
+#ifdef __ANDROID__
+void ShowMissingLinkHdDownload();
+#endif
 class ModMenuWindow : public Ship::GuiWindow {
   public:
     using GuiWindow::GuiWindow;

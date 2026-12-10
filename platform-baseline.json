@@ -4,7 +4,7 @@
   "release": "v9.3.2-ports.1",
   "commit": "fdf5a3c83ca759f5a84df8eee5b97c90e92ed536",
   "release_url": "https://github.com/linkzenic/Shipwright-Ports/releases/tag/v9.3.2-ports.1",
-  "checked_on": "2026-12-09",
+  "checked_on": "2026-12-10",
   "scope": "Shared Android platform code: touch controls, menus, motion/gyro, setup and input. Unbound game engine and ABI tracked separately.",
   "unbound_engine_commit": "608ebc7b89d985484d43fb2b344f9f072aaaeb16",
   "engine_core_version": "9.3.0",

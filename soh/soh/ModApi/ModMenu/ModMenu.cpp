@@ -12,6 +12,11 @@
 #include "soh/SohGui/SohGui.hpp"
 #include "soh/SohGui/SohMenu.h"
 #include "soh/SohGui/UIWidgets.hpp"
+#ifdef __ANDROID__
+#include <SDL2/SDL.h>
+#include "soh/Enhancements/mod_menu.h"
+#include "soh/ModApi/ModQuests/ModQuests.h"
+#endif
 
 namespace SohGui {
 extern std::shared_ptr<SohMenu> mSohMenu;
@@ -149,13 +154,44 @@ bool IsMenuBuilt() {
     return SohGui::mSohMenu != nullptr && SohGui::mSohMenu->AreMenuElementsInitialized();
 }
 
+#ifdef __ANDROID__
+bool sMlDownloadsRegistered = false;
+void AddMissingLinkDownloads() {
+    if (sMlDownloadsRegistered) return;
+    WidgetPath path = { "Enhancements", "Missing Link", SECTION_COLUMN_1 };
+    if (!SohGui::mSohMenu->HasModWidgetPath(path)) return;
+    const auto games = ModQuests_ListTitleChoices();
+    if (std::none_of(games.begin(), games.end(), [](const auto& game) { return game.key == "missinglink"; })) return;
+    SohGui::mSohMenu->AddWidget(path, "HD Textures", WIDGET_SEPARATOR_TEXT);
+    auto& widget = SohGui::mSohMenu->AddWidget(path, "Missing Link HD downloads", WIDGET_CUSTOM);
+    widget.customFunction = [](WidgetInfo&) {
+        if (UIWidgets::Button("Missing Link HD textures...", UIWidgets::ButtonOptions().Color(THEME_COLOR))) {
+            ShowMissingLinkHdDownload();
+        }
+        ImGui::TextWrapped("This supplement adds Missing Link-specific HD textures. For the full HD look, also install "
+                           "OoT Reloaded's Ship of Harkinian O2R in your mods folder, or use an existing shared graphics "
+                           "folder. Artwork by GhostlyDark and the OoT Reloaded contributors.");
+        if (UIWidgets::Button("Open OoT Reloaded downloads", UIWidgets::ButtonOptions().Color(THEME_COLOR))) {
+            SDL_OpenURL("https://evilgames.eu/texture-packs/oot-reloaded.htm");
+        }
+    };
+    sMlDownloadsRegistered = true;
+}
+#endif
+
 void RegisterWidgets() {
+#ifdef __ANDROID__
+    sMlDownloadsRegistered = false;
+#endif
     for (const auto& sidebar : sSidebars) {
         AddSidebar(sidebar);
     }
     for (const auto& widget : sWidgets) {
         AddWidget(widget);
     }
+#ifdef __ANDROID__
+    AddMissingLinkDownloads();
+#endif
 }
 
 RegisterMenuInitFunc sMenuInit(RegisterWidgets);
@@ -221,6 +257,15 @@ bool StoreWidget(const SOHModMenuWidget* widget, const char* anchor, bool after)
     sWidgets.push_back(std::move(registered));
     if (IsMenuBuilt()) {
         AddWidget(sWidgets.back());
+#ifdef __ANDROID__
+        // A mod may register its sidebar after the menu has already been built.
+        // Keep its gameplay options ahead of the app-owned download section.
+        const auto& added = sWidgets.back();
+        if (sMlDownloadsRegistered && added.section == "Enhancements" && added.sidebar == "Missing Link") {
+            WidgetPath path = { added.section, added.sidebar, (SectionColumns)added.definition.column };
+            SohGui::mSohMenu->MoveModWidget(path, added.label, "HD Textures", false);
+        }
+#endif
     }
     return true;
 }
@@ -239,6 +284,9 @@ bool ModMenu_RegisterSidebar(const char* section, const char* sidebar, const cha
     sSidebars.push_back({ section, sidebar, selectionCvar, columns });
     if (IsMenuBuilt()) {
         AddSidebar(sSidebars.back());
+#ifdef __ANDROID__
+        AddMissingLinkDownloads();
+#endif
     }
     return true;
 }
