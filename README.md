@@ -12,7 +12,6 @@ You’ll need:
 - Your own supported Ocarina of Time game data.
 - A controller, or the included touch controls.
 
-Android builds belong on this repository’s [Releases page](https://github.com/linkzenic/Unbound-Android/releases). If no release is listed, an APK has not been published yet.
 
 1. Install the Android APK and grant the storage access requested during setup.
 2. Follow the game-data setup prompts, or place a compatible `oot.o2r` in your selected data folder. Unbound prepares its converted game data when needed.
