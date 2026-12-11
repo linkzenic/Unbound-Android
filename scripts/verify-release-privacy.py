@@ -24,7 +24,9 @@ def finding(label, category):
 def text_check(data, label):
     lowered = data.lower()
     for category, value in values.items():
-        if len(value) >= 4 and value.lower() in lowered: finding(label, category)
+        if len(value) < 4: continue
+        variants = [value, value.decode().encode('utf-16-le'), value.decode().encode('utf-16-be')]
+        if any(variant.lower() in lowered for variant in variants): finding(label, category)
     if key_marker.search(data): finding(label, 'private-key-material')
     if any(m.group(1).lower() not in generic_users for m in home_marker.finditer(data)):
         finding(label, 'personal-home-path')
@@ -53,6 +55,7 @@ def scan(data, label, depth=0):
         if depth >= 8: finding(label, 'archive-depth-exceeded'); return
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                text_check(archive.comment, label + ':archive-comment')
                 for entry in archive.infolist():
                     name = pathlib.PurePosixPath(entry.filename); child = label + '!' + entry.filename
                     text_check(entry.filename.encode() + entry.comment + entry.extra, child + ':metadata')

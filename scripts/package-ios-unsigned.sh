@@ -94,6 +94,11 @@ fi
 
 mkdir -p "$(dirname "$OUTPUT_PATH")"
 python3 "$ROOT/scripts/verify-apple-release-privacy.py" "$PUBLIC_APP"
+PRIVACY_ARGS=("$PUBLIC_APP" --report "$STAGING_DIR/privacy.json")
+if [ -n "${SOH_PRIVACY_VALUES:-}" ]; then
+    PRIVACY_ARGS+=(--private-values "$SOH_PRIVACY_VALUES")
+fi
+python3 "$ROOT/scripts/verify-release-privacy.py" "${PRIVACY_ARGS[@]}"
 (
     cd "$STAGING_DIR"
     /usr/bin/zip -qry "$OUTPUT_PATH" Payload
