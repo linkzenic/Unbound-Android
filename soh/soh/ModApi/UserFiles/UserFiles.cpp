@@ -21,7 +21,7 @@
 #include "soh/ModApi/AndroidFilePicker.h"
 #endif
 
-#if !defined(__ANDROID__) && !defined(__SWITCH__) && !defined(__WIIU__) && !defined(__EMSCRIPTEN__)
+#if !defined(__ANDROID__) && !defined(__SWITCH__) && !defined(__WIIU__) && !defined(__EMSCRIPTEN__) && !defined(__IOS__)
 #define USER_FILES_HAS_DIALOGS 1
 #include "soh/Extractor/portable-file-dialogs.h"
 #endif

@@ -1,12 +1,27 @@
 cmake_minimum_required(VERSION 3.26.0 FATAL_ERROR)
 
-set(CMAKE_SYSTEM_VERSION 10.0 CACHE STRING "" FORCE)
+if(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    set(CMAKE_SYSTEM_VERSION "${DEPLOYMENT_TARGET}" CACHE STRING "" FORCE)
+    if(PLATFORM STREQUAL "SIMULATORARM64_TVOS")
+        set(CMAKE_OSX_SYSROOT "appletvsimulator" CACHE STRING "" FORCE)
+        set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "" FORCE)
+    elseif(PLATFORM STREQUAL "TVOS")
+        set(CMAKE_OSX_SYSROOT "appletvos" CACHE STRING "" FORCE)
+        set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "" FORCE)
+    elseif(PLATFORM STREQUAL "SIMULATORARM64")
+        set(CMAKE_OSX_SYSROOT "iphonesimulator" CACHE STRING "" FORCE)
+        set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "" FORCE)
+    endif()
+else()
+    set(CMAKE_SYSTEM_VERSION 10.0 CACHE STRING "" FORCE)
+endif()
 set(CMAKE_CXX_STANDARD 20 CACHE STRING "The C++ standard to use")
 set(CMAKE_C_STANDARD 23 CACHE STRING "The C standard to use")
 
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum OS X deployment version")
 
 project(Ship VERSION 9.3.0 LANGUAGES C CXX)
+include(CMake/PortVersion.cmake)
 include(CMake/soh-cvars.cmake)
 include(CMake/lus-cvars.cmake)
 set(SPDLOG_LEVEL_TRACE 0)
@@ -311,6 +326,12 @@ set(GBI_FLOAT_MTX ON)
 set(GBI_S32_VTX ON)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
+# Dependencies that are not provided by the iOS SDK.
+if(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    set(SOH_APPLE_MOBILE TRUE)
+    include(CMake/ios.cmake)
+endif()
+
 # Enable MPQ and OTR support
 set(INCLUDE_MPQ_SUPPORT ON)
 
@@ -436,7 +457,7 @@ endif() # NOT EMSCRIPTEN OR SOH_WASM_EXTRACTOR
 if(NOT EMSCRIPTEN)
 # Build-time ROM extraction. soh links torch as a static library, which compiles out torch's
 # own CLI, so this supplies an entry point around the same code the game runs.
-if(NOT ANDROID)
+if(NOT ANDROID AND NOT CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
 add_executable(soh-torch EXCLUDE_FROM_ALL
     ${CMAKE_CURRENT_SOURCE_DIR}/soh/assets/tools/torch-cli/main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/soh/soh/Extractor/TorchExtract.cpp
@@ -444,7 +465,9 @@ add_executable(soh-torch EXCLUDE_FROM_ALL
     ${CMAKE_CURRENT_SOURCE_DIR}/soh/soh/Extractor/RomInfo.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/soh/soh/Extractor/FastCrc32C.c
 )
-target_include_directories(soh-torch PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/soh/soh/Extractor)
+# libultraship/include is only for the header-only BitConverter; soh-torch doesn't link libultraship.
+target_include_directories(soh-torch PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/soh/soh/Extractor
+                                             ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/include)
 target_link_libraries(soh-torch PRIVATE torch)
 
 add_executable(soh-o2r-packer EXCLUDE_FROM_ALL
@@ -528,9 +551,28 @@ endif() # NOT EMSCRIPTEN
 # Sub-projects
 ################################################################################
 include(CMake/TextureReferenceSupport.cmake)
+include(CMake/MobilePlatformSupport.cmake)
 add_subdirectory(libultraship ${CMAKE_BINARY_DIR}/libultraship SYSTEM)
+if(CMAKE_SYSTEM_NAME STREQUAL "tvOS")
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/CMake/patch_sdl_motion.py" "${SDL2_SOURCE_DIR}"
+        RESULT_VARIABLE motion_patch_result)
+    if(NOT motion_patch_result EQUAL 0)
+        message(FATAL_ERROR "SDL controller-motion patch did not match this version")
+    endif()
+endif()
+
 quiet_target(libultraship "${WARNING_OVERRIDE}")
 target_compile_definitions(libultraship PUBLIC INCLUDE_MPQ_SUPPORT)
+if(CMAKE_SYSTEM_NAME STREQUAL "tvOS" AND TARGET SDL2-static)
+    foreach(SDL_LINK_PROPERTY LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
+        get_target_property(SDL_TVOS_LINK_LIBRARIES SDL2-static ${SDL_LINK_PROPERTY})
+        if(SDL_TVOS_LINK_LIBRARIES)
+            list(FILTER SDL_TVOS_LINK_LIBRARIES EXCLUDE REGEX "[Cc]ore[Mm]otion")
+            set_property(TARGET SDL2-static PROPERTY ${SDL_LINK_PROPERTY} "${SDL_TVOS_LINK_LIBRARIES}")
+        endif()
+    endforeach()
+endif()
 add_subdirectory(soh)
 
 # SOH [WASM] ...except as a separate module a host runs in a worker: ROM in, o2r out.

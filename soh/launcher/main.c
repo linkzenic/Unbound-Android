@@ -39,6 +39,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR command
     free(argv);
     return result;
 }
+#elif defined(__IOS__)
+int SDL_main(int argc, char* argv[]) {
+    return Soh_RunMain(argc, argv);
+}
 #else
 int main(int argc, char* argv[]) {
     return Soh_RunMain(argc, argv);

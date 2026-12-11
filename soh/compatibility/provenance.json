@@ -1,0 +1,32 @@
+{
+  "origin": "Existing owner-approved Android beta build 39 managed data packs",
+  "source_apk_sha256": "ff8d291d3aed0c176bfc31a94ef7f5643ea2535fd5b4e03daf63e0ec6518a653",
+  "notes": "Identical payloads; includes reference mappings, approved UI and the NMQ data overlay. Excludes native plugins and the downloaded Reloaded texture supplement.",
+  "packs": [
+    {
+      "name": "MissingLink-Reloaded-HD",
+      "sha256": "388dd6fff096816b2f4f740dc266f152dfadec182c4d0cae8980766fd9bde6f8",
+      "bytes": 28760
+    },
+    {
+      "name": "MissingLink-Assets-HD",
+      "sha256": "3b4260c04c2d73684b8ae4a64c9bc492846db07fbbfce2adb8cf4e9bdca0f6cf",
+      "bytes": 7522
+    },
+    {
+      "name": "Unbound-HD-UI",
+      "sha256": "6eafa191448be14a79613e857c555d05e998b8513089848722562699ae09b57b",
+      "bytes": 538447
+    },
+    {
+      "name": "MissingLink-HD-Compatibility",
+      "sha256": "f74b02c4711aa4d1be96fd6f0e33d6c8c28ad272fcebe0f6570ba6ad32898d12",
+      "bytes": 23263
+    },
+    {
+      "name": "NewMasterQuest",
+      "sha256": "016eaa41377660d49d862e54467c2d33f55a864b59ee2cc4261dfe3072518d21",
+      "bytes": 874843
+    }
+  ]
+}

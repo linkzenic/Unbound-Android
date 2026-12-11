@@ -3,6 +3,7 @@
 #include <ship/window/gui/ConsoleWindow.h>
 #include <libultraship/bridge/consolevariablebridge.h>
 #include "soh/Enhancements/game-interactor/GameInteractor.h"
+#include "soh/Enhancements/ResetHotKey.h"
 #include "soh/ShipInit.hpp"
 #include "soh/OTRGlobals.h"
 
@@ -10,6 +11,7 @@ extern "C" {
 #include "z64.h"
 #include "macros.h"
 #include "variables.h"
+#include "functions.h"
 }
 
 static constexpr int32_t CVAR_RESET_BTN_MASK_DEFAULT = BTN_CUSTOM_MODIFIER2;
@@ -31,6 +33,15 @@ static void OnGameStateMainStartResetHotkey() {
             consoleWin->Dispatch("reset");
         }
     }
+}
+
+extern "C" bool SohResetToFileSelectWithoutSaving(void) {
+    if (gGameState == nullptr) {
+        return false;
+    }
+    SET_NEXT_GAMESTATE(gGameState, TitleSetup_Init, GameState);
+    gGameState->running = false;
+    return true;
 }
 
 static void RegisterResetHotkey() {

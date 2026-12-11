@@ -2,7 +2,7 @@
 
 Linkzenic’s ports of **Ship of Harkinian: Unbound** for Android, iOS and tvOS.
 
-The Android beta is available. iOS and tvOS previews are in development.
+Beta builds are available for Android, iOS and tvOS.
 
 [Unbound](https://github.com/skijer/Shipwright/tree/unbound-modapi) expands Ship of Harkinian with a modding framework for gameplay changes, custom items, actors, worlds, and more. The Android port includes these modding features, controller support, touch controls, and menus adapted for Android.
 
@@ -22,6 +22,14 @@ You’ll need:
 The current preview builds use **internal shared storage → Unbound-Preview** (`/sdcard/Unbound-Preview`) by default. If you choose a different data location, use that folder instead. Saves are kept in its `Save` folder; user mods go in `mods`.
 
 For supported OoT ROM hashes, see [supportedHashes.json](docs/supportedHashes.json). Original OoT ROMs and base game archives are not included with the app.
+
+## iOS and tvOS setup
+
+Sign and sideload the appropriate IPA using your usual Apple installation tool. Each app has its own data folder and save files.
+
+On iOS, import your supported game archives and texture packs into Unbound’s folder in Files. On tvOS, use the app’s file-transfer page to upload them from a browser on the same network. Game archives go in the game-data folder; graphics packs go in `mods` or `mods/graphics`.
+
+For The Missing Link, provide an existing converted `MissingLink_Unbound.o2r`. New Master Quest support and the managed compatibility/UI packs are included. Bring your own base game data and Missing Link world archive. External native gameplay plugins and NEI-Store downloads are available on Android; Apple builds support texture packs and the game support compiled into the app. The in-app Missing Link HD downloader is currently Android-only.
 
 ## Mods and NEI-Store
 
@@ -69,3 +77,5 @@ For bugs, open an [issue here](https://github.com/linkzenic/Unbound-Ports/issues
 - The original mod, ROM hack, texture, and model authors, including [GhostlyDark / OoT Reloaded](https://github.com/GhostlyDark/OoT-Reloaded).
 
 See the [upstream credits](docs/CREDITS.md) and the credits supplied with individual mods and asset packs.
+
+The Missing Link integration uses [MissingShip](https://github.com/thefriendlyhedgehog/MissingShip), with credit to its contributors and the original Missing Link team.

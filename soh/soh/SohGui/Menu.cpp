@@ -585,6 +585,7 @@ void Menu::Draw() {
 
 static bool freshOpen = true;
 void Menu::DrawElement() {
+    if (menuOrder.empty()) return;
     if (OTRGlobals::Instance->fontStandardLargest == nullptr) {
         return;
     }
@@ -674,6 +675,86 @@ void Menu::DrawElement() {
     ImGui::PushFont(OTRGlobals::Instance->fontStandardLargest);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 8.0f));
     std::string headerIndex = CVarGetString(headerCvar, "Settings");
+    // Imported configurations can reference headers supplied by another build's mods.
+    // Select an available header instead of letting unordered_map::at terminate the game.
+    if (!menuEntries.contains(headerIndex)) {
+        headerIndex = menuEntries.contains("Settings") ? "Settings" : menuOrder.front();
+        CVarSetString(headerCvar, headerIndex.c_str());
+        CVarSave();
+    }
+
+#if defined(__IOS__)
+    enum class AppleMenuNavigationRegion {
+        Content,
+        Sidebar,
+        Header,
+    };
+    static AppleMenuNavigationRegion appleNavigationRegion = AppleMenuNavigationRegion::Content;
+    static bool controllerNavigationMode = false;
+    if (freshOpen) {
+        appleNavigationRegion = AppleMenuNavigationRegion::Content;
+        controllerNavigationMode = false;
+    }
+    bool controllerInput = false;
+    for (ImGuiKey key : {ImGuiKey_GamepadDpadLeft, ImGuiKey_GamepadDpadRight,
+                        ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadDpadDown,
+                        ImGuiKey_GamepadLStickLeft, ImGuiKey_GamepadLStickRight,
+                        ImGuiKey_GamepadLStickUp, ImGuiKey_GamepadLStickDown,
+                        ImGuiKey_GamepadFaceDown, ImGuiKey_GamepadFaceRight,
+                        ImGuiKey_GamepadL1, ImGuiKey_GamepadR1}) {
+        controllerInput |= ImGui::IsKeyDown(key);
+    }
+    if (controllerInput) controllerNavigationMode = true;
+    else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+        controllerNavigationMode = false;
+        appleNavigationRegion = AppleMenuNavigationRegion::Content;
+    }
+    const bool controllerNavigation = CVarGetInteger(CVAR_IMGUI_CONTROLLER_NAV, 0) && controllerNavigationMode;
+    const bool navigating = controllerNavigation && !ImGui::IsAnyItemActive();
+
+    // Child windows prevent ImGui's spatial navigation from crossing between
+    // the menu header, sidebar, and settings content. Maintain an explicit
+    // focus region so every part of the menu is reachable with directional
+    // input. Shoulder buttons remain a shortcut between top-level headers.
+    const bool navLeft = navigating && (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadLeft, false) ||
+                         ImGui::IsKeyPressed(ImGuiKey_GamepadLStickLeft, false));
+    const bool navRight = navigating && (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadRight, false) ||
+                          ImGui::IsKeyPressed(ImGuiKey_GamepadLStickRight, false));
+    const bool navDown = navigating && (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown, false) ||
+                         ImGui::IsKeyPressed(ImGuiKey_GamepadLStickDown, false));
+    const bool navConfirm = navigating && (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false));
+    const bool previousHeader = navigating && (ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false));
+    const bool nextHeader = navigating && (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false));
+
+    auto moveHeader = [&](int direction) {
+        if (menuOrder.empty()) {
+            return;
+        }
+        auto current = std::find(menuOrder.begin(), menuOrder.end(), headerIndex);
+        size_t index = current == menuOrder.end() ? 0 : static_cast<size_t>(current - menuOrder.begin());
+        if (direction < 0) {
+            index = (index + menuOrder.size() - 1) % menuOrder.size();
+        } else {
+            index = (index + 1) % menuOrder.size();
+        }
+        headerIndex = menuOrder.at(index);
+        CVarSetString(headerCvar, headerIndex.c_str());
+        CVarSave();
+    };
+
+    bool enteredSidebarFromHeader = false;
+    if (previousHeader || nextHeader) {
+        moveHeader(previousHeader ? -1 : 1);
+        appleNavigationRegion = AppleMenuNavigationRegion::Header;
+    } else if (appleNavigationRegion == AppleMenuNavigationRegion::Header) {
+        if (navLeft || navRight) {
+            moveHeader(navLeft ? -1 : 1);
+        } else if (navDown || navConfirm) {
+            appleNavigationRegion = AppleMenuNavigationRegion::Sidebar;
+            enteredSidebarFromHeader = true;
+        }
+    }
+#endif
     ImVec2 pos = window->DC.CursorPos;
     float centerX = pos.x + windowWidth / 2 - (style.ItemSpacing.x * (menuEntries.size() + 1));
     std::vector<ImVec2> headerSizes;
@@ -777,6 +858,13 @@ void Menu::DrawElement() {
         ImGui::PopStyleColor();
     }
     ImGui::EndChild();
+#if defined(__IOS__)
+    if (controllerNavigation && appleNavigationRegion == AppleMenuNavigationRegion::Header) {
+        ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                                            ImGui::GetColorU32(UIWidgets::ColorValues.at(menuThemeIndex)), 5.0f, 0,
+                                            4.0f);
+    }
+#endif
     ImGui::SameLine(menuSize.x - (buttonSize.x * 3) - (style.ItemSpacing.x * 2));
     UIWidgets::ButtonOptions options3 = {};
     options3.color = UIWidgets::Colors::Red;
@@ -852,6 +940,42 @@ void Menu::DrawElement() {
     if (!sidebar->contains(sectionIndex)) {
         sectionIndex = menuEntries.at(headerIndex).sidebarOrder.at(0);
     }
+#if defined(__IOS__)
+    bool focusSectionContent = false;
+    if (appleNavigationRegion == AppleMenuNavigationRegion::Content && navLeft) {
+        appleNavigationRegion = AppleMenuNavigationRegion::Sidebar;
+    } else if (appleNavigationRegion == AppleMenuNavigationRegion::Sidebar && (navRight || navConfirm)) {
+        appleNavigationRegion = AppleMenuNavigationRegion::Content;
+        focusSectionContent = true;
+    }
+
+    if (appleNavigationRegion == AppleMenuNavigationRegion::Sidebar &&
+        !menuEntries.at(headerIndex).sidebarOrder.empty() && !enteredSidebarFromHeader) {
+        const bool previousSection = navigating &&
+            (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp, false) ||
+             ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp, false));
+        const bool nextSection = navDown;
+        if (previousSection || nextSection) {
+            auto& order = menuEntries.at(headerIndex).sidebarOrder;
+            auto current = std::find(order.begin(), order.end(), sectionIndex);
+            size_t index = current == order.end() ? 0 : static_cast<size_t>(current - order.begin());
+            if (previousSection) {
+                if (index == 0) {
+                    appleNavigationRegion = AppleMenuNavigationRegion::Header;
+                } else {
+                    index--;
+                }
+            } else if (index + 1 < order.size()) {
+                index++;
+            }
+            if (appleNavigationRegion == AppleMenuNavigationRegion::Sidebar) {
+                sectionIndex = order.at(index);
+                CVarSetString(sidebarCvar, sectionIndex.c_str());
+                CVarSave();
+            }
+        }
+    }
+#endif
     float sectionCenterX = pos.x + (sidebarWidth / 2);
     float topY = pos.y;
     ImGui::SetNextWindowSizeConstraints({ sidebarWidth, 0 }, { sidebarWidth, columnHeight });
@@ -880,6 +1004,13 @@ void Menu::DrawElement() {
         }
     }
     ImGui::EndChild();
+#if defined(__IOS__)
+    if (controllerNavigation && appleNavigationRegion == AppleMenuNavigationRegion::Sidebar) {
+        ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                                            ImGui::GetColorU32(UIWidgets::ColorValues.at(menuThemeIndex)), 5.0f, 0,
+                                            4.0f);
+    }
+#endif
     ImGui::PopFont();
 
     pos = ImVec2{ sectionCenterX + (sidebarWidth / 2), topY } + style.ItemSpacing * 2;
@@ -901,6 +1032,11 @@ void Menu::DrawElement() {
         ImGui::SetNextWindowSizeConstraints({ sectionWidth, 0 }, { sectionWidth, columnHeight });
         ImGui::BeginChild(sectionMenuId.c_str(), { sectionWidth, windowHeight * 4 }, ImGuiChildFlags_AutoResizeY,
                           ImGuiWindowFlags_NoTitleBar);
+#if defined(__IOS__)
+        if (focusSectionContent) {
+            ImGui::SetWindowFocus();
+        }
+#endif
     }
     if (headerSearch && menuSearchText.length() > 0) {
         ImGui::AlignTextToFramePadding();
@@ -938,6 +1074,11 @@ void Menu::DrawElement() {
                 ImGui::SetNextWindowSizeConstraints({ columnWidth, 0 }, { columnWidth, columnHeight });
                 ImGui::BeginChild(sectionId.c_str(), { columnWidth, windowHeight * 4 }, ImGuiChildFlags_AutoResizeY,
                                   ImGuiWindowFlags_NoTitleBar);
+#if defined(__IOS__)
+                if (focusSectionContent && i == 0) {
+                    ImGui::SetWindowFocus();
+                }
+#endif
             }
             // for (auto& entryName : sidebar->at(sectionIndex).sidebarOrder) {
             for (auto& entry : sidebar->at(sectionIndex).columnWidgets.at(i)) {

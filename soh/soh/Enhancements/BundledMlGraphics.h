@@ -60,6 +60,24 @@ inline std::vector<std::string> Order(const std::vector<std::string>& existing,c
 inline bool IsManaged(const Pack& pack) {
     return pack.origin=="reused" || pack.origin=="bundled" || pack.origin.starts_with("bundled:");
 }
+// Apple support lives in the signed app bundle. Keep downloaded graphics and
+// user replacements while upgrading the built-in managed defaults.
+inline std::vector<Pack> WithEmbedded(std::vector<Pack> existing, const std::vector<Pack>& embedded) {
+    std::erase_if(existing, [](const Pack& pack) { return pack.kind == "code"; });
+    for (const auto& pack : embedded) {
+        if (pack.kind != "graphics") continue;
+        auto previous = std::find_if(existing.begin(), existing.end(), [&](const Pack& item) {
+            return item.name == pack.name;
+        });
+        if (previous != existing.end() && !IsManaged(*previous)) continue;
+        std::erase_if(existing, [&](const Pack& item) { return item.name == pack.name; });
+        existing.push_back(pack);
+    }
+    std::stable_sort(existing.begin(), existing.end(), [](const Pack& a, const Pack& b) {
+        return a.priority < b.priority;
+    });
+    return existing;
+}
 // A custom replacement (origin=user) remains a user mod even if it has the
 // same name as a bundled pack. Matching legacy copies reused by setup are managed.
 inline std::vector<std::string> UserEditable(const std::vector<std::string>& order,const std::vector<Pack>& packs) {

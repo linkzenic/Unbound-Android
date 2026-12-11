@@ -37,3 +37,16 @@ const ModIdentity* ModPermissions_FindCaller(const void* address);
 bool ModPermissions_HasDeclared(const ModIdentity& mod, ModPermission permission);
 PermissionAnswer ModPermissions_AskOnce(const ModIdentity& mod, ModPermission permission, const std::string& purpose);
 bool ModPermissions_ConfirmNow(const ModIdentity& mod, const std::string& title, const std::string& message);
+
+// Built-in game support has an explicit caller scope because it shares the host executable.
+void ModPermissions_RegisterBuiltinMod(ModIdentity identity);
+bool ModPermissions_IsBuiltin(const std::string& name);
+class ModBuiltinCallerScope {
+  public:
+    explicit ModBuiltinCallerScope(const std::string& name);
+    ~ModBuiltinCallerScope();
+    ModBuiltinCallerScope(const ModBuiltinCallerScope&) = delete;
+    ModBuiltinCallerScope& operator=(const ModBuiltinCallerScope&) = delete;
+  private:
+    const ModIdentity* mPrevious;
+};

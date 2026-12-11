@@ -1,13 +1,17 @@
 cmake_minimum_required(VERSION 3.26.0 FATAL_ERROR)
 
-set(CMAKE_SYSTEM_VERSION 10.0 CACHE STRING "" FORCE)
+if(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    set(CMAKE_SYSTEM_VERSION "${DEPLOYMENT_TARGET}" CACHE STRING "" FORCE)
+else()
+    set(CMAKE_SYSTEM_VERSION 10.0 CACHE STRING "" FORCE)
+endif()
 
 project(soh LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20 CACHE STRING "The C++ standard to use")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 23 CACHE STRING "The C standard to use")
 
-if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+if (CMAKE_SYSTEM_NAME MATCHES "Darwin|iOS|tvOS")
     enable_language(OBJCXX)
     set(CMAKE_OBJC_FLAGS "${CMAKE_OBJC_FLAGS} -fobjc-arc")
     set(CMAKE_OBJCXX_FLAGS "${CMAKE_OBJCXX_FLAGS} -fobjc-arc")
@@ -135,6 +139,21 @@ file(GLOB_RECURSE soh__ CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "
 # Add specific files that don't match the pattern
 list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/soh/Enhancements/speechsynthesizer/DarwinSpeechSynthesizer.mm)
 
+if(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHiCloudSync.mm)
+    list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHSaveBridgeSync.mm)
+    list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHSharedSaveFiles.mm)
+    list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHNearbySync.mm)
+    if(SOH_APPLE_TARGET STREQUAL "tvos")
+        list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHTVOSFileServer.mm)
+    else()
+        list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHSyncFolder.mm)
+        list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHUserFolderSync.mm)
+        list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHiOSTouchControls.mm)
+        list(APPEND soh__ ${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHIntegratedTouchControls.mm)
+    endif()
+endif()
+
 # Create source groups that match the real file directory paths
 foreach(source IN LISTS soh__)
     get_filename_component(source_path "${source}" PATH)
@@ -153,7 +172,7 @@ endif()
 # handle speechsynthesizer removals
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     list(FILTER soh__ EXCLUDE REGEX "soh/Enhancements/speechsynthesizer/Darwin")
-elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+elseif (CMAKE_SYSTEM_NAME MATCHES "Darwin|iOS|tvOS")
     list(FILTER soh__ EXCLUDE REGEX "soh/Enhancements/speechsynthesizer/SAPI")
 else()
     list(FILTER soh__ EXCLUDE REGEX "soh/Enhancements/speechsynthesizer/(Darwin|SAPI)")
@@ -296,6 +315,16 @@ if (MSVC)
     )
 endif()
 
+if(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    set_source_files_properties(
+        "${CMAKE_CURRENT_SOURCE_DIR}/ios/Assets.xcassets"
+        PROPERTIES MACOSX_PACKAGE_LOCATION Resources
+    )
+    target_sources(${PROJECT_NAME} PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/ios/Assets.xcassets"
+    )
+endif()
+
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 use_props(${PROJECT_NAME} "${CMAKE_CONFIGURATION_TYPES}" "${DEFAULT_CXX_PROPS}")
 endif()
@@ -317,10 +346,76 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set_target_properties(${SOH_LAUNCHER_TARGET} PROPERTIES
         OUTPUT_NAME "soh-macos"
     )
+elseif(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    set(SOH_APPLE_TARGET "ios" CACHE STRING "Apple mobile target: ios or tvos")
+    set(SOH_IOS_DISPLAY_NAME "Unbound" CACHE STRING "Apple app display name")
+    set(SOH_ICLOUD_CONTAINER_ID "iCloud.com.linkzenic.unbound.shared" CACHE STRING
+        "Shared CloudKit container for iPhone, iPad, tvOS, and macOS")
+    set(SOH_ICLOUD_DOCUMENTS_CONTAINER_ID "iCloud.com.linkzenic.unbound.documents" CACHE STRING
+        "Dedicated iOS iCloud Drive container for SOH user files")
+    option(SOH_ENABLE_ICLOUD "Enable iCloud entitlements for Apple builds" OFF)
+    if(SOH_ENABLE_ICLOUD)
+        set(SOH_CLOUDKIT_PROVISIONED true)
+        set(SOH_CLOUD_ENTITLEMENT_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHiOS.entitlements.in")
+        if(SOH_APPLE_TARGET STREQUAL "tvos")
+            set(SOH_CLOUD_ENTITLEMENT_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHTVCloud.entitlements.in")
+        endif()
+        configure_file(
+            "${SOH_CLOUD_ENTITLEMENT_TEMPLATE}"
+            "${CMAKE_CURRENT_BINARY_DIR}/SOHiOS.entitlements"
+            @ONLY
+        )
+    else()
+        set(SOH_CLOUDKIT_PROVISIONED false)
+        configure_file(
+            "${CMAKE_CURRENT_SOURCE_DIR}/ios/SOHiOSNoCloud.entitlements.in"
+            "${CMAKE_CURRENT_BINARY_DIR}/SOHiOS.entitlements"
+            @ONLY
+        )
+    endif()
+    if(SOH_APPLE_TARGET STREQUAL "tvos")
+        set(SOH_APPLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/ios/Info-tvOS.plist.in")
+        set(SOH_APPLE_DEVICE_FAMILY "3")
+    else()
+        set(SOH_APPLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/ios/Info.plist.in")
+        set(SOH_APPLE_DEVICE_FAMILY "1,2")
+    endif()
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_GUI_IDENTIFIER "${BUNDLE_ID}"
+        MACOSX_BUNDLE_INFO_PLIST "${SOH_APPLE_INFO_PLIST}"
+        OUTPUT_NAME "Unbound"
+        XCODE_ATTRIBUTE_CLANG_ENABLE_OBJC_ARC YES
+        XCODE_ATTRIBUTE_CODE_SIGN_ENTITLEMENTS "${CMAKE_CURRENT_BINARY_DIR}/SOHiOS.entitlements"
+        XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${BUNDLE_ID}"
+        XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "${SOH_APPLE_DEVICE_FAMILY}"
+    )
+    if(SOH_APPLE_TARGET STREQUAL "tvos")
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIconTV"
+        )
+    else()
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
+        )
+    endif()
+    target_compile_definitions(${PROJECT_NAME} PRIVATE
+        SOH_ICLOUD_CONTAINER_ID="${SOH_ICLOUD_CONTAINER_ID}"
+        "$<$<STREQUAL:${SOH_APPLE_TARGET},tvos>:__TVOS__>"
+    )
+    target_link_libraries(${PROJECT_NAME} PRIVATE "-framework CloudKit")
+    target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Network")
+    if(NOT SOH_APPLE_TARGET STREQUAL "tvos")
+        target_link_libraries(${PROJECT_NAME} PRIVATE "-framework UniformTypeIdentifiers")
+    endif()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_target_properties(${SOH_LAUNCHER_TARGET} PROPERTIES
     OUTPUT_NAME "soh.elf"
     )
+endif()
+
+if(SOH_APPLE_MOBILE)
+    include(${CMAKE_SOURCE_DIR}/CMake/BuiltinMissingLink.cmake)
 endif()
 
 if(SOH_SHARED_GAME_MODULE)
@@ -384,6 +479,18 @@ FetchContent_MakeAvailable(dr_libs)
 
 if(ANDROID)
     include(${CMAKE_SOURCE_DIR}/CMake/AndroidAudio.cmake)
+elseif(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    # Network is part of the shared 9.3 engine even when remote control is off.
+    set(SDL2NET_SAMPLES OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(SDL2_net
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL_net.git
+        GIT_TAG release-2.2.0)
+    FetchContent_MakeAvailable(SDL2_net)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/sdl_net_compat/SDL2")
+    file(COPY "${sdl2_net_SOURCE_DIR}/SDL_net.h"
+        DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/sdl_net_compat/SDL2")
+    target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE
+        "${CMAKE_CURRENT_BINARY_DIR}/sdl_net_compat")
 else()
 find_package(SDL2)
 set(SDL2-INCLUDE ${SDL2_INCLUDE_DIRS})
@@ -461,6 +568,17 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
             NOMINMAX
         )
     endif()
+elseif (CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    target_compile_definitions(${PROJECT_NAME} PRIVATE
+        "$<$<CONFIG:Debug>:_DEBUG>"
+        "$<$<CONFIG:Release>:NDEBUG>"
+        "__IOS__;"
+        "F3DEX_GBI_2;"
+        "_CONSOLE;"
+        "_CRT_SECURE_NO_WARNINGS;"
+        SPDLOG_ACTIVE_LEVEL=${SPDLOG_MIN_CUTOFF}
+        LOG_LEVEL_GAME_PRINTS=${SPDLOG_LEVEL_OFF}
+    )
 elseif (CMAKE_SYSTEM_NAME STREQUAL "CafeOS")
     target_compile_definitions(${PROJECT_NAME} PRIVATE
         "$<$<CONFIG:Debug>:"
@@ -589,7 +707,7 @@ if(MSVC)
 endif()
 
 if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
-    if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    if (CMAKE_SYSTEM_NAME MATCHES "Darwin|iOS|tvOS")
         target_compile_options(${PROJECT_NAME} PRIVATE
             -Wall -Wextra -Wno-error
             -Wformat-security
@@ -711,7 +829,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
             # crashed the renderer compiling them, with either compiler, seconds after boot.
             # Dropping the exports needs a Binaryen inlining limit that prevents that first; the
             # artifacts test in soh/wasm/tests checks the locals.
-            -Wl,-export-dynamic
+            $<$<NOT:$<BOOL:${SOH_APPLE_MOBILE}>>:-Wl,-export-dynamic>
         )
     endif()
 endif()
@@ -731,6 +849,19 @@ add_custom_command(
     COMMENT "Copying asset ymls..."
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different ${CMAKE_SOURCE_DIR}/soh/assets/yml $<TARGET_FILE_DIR:soh>/assets
 )
+if(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/soh.o2r" "$<TARGET_FILE_DIR:soh>/soh.o2r"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_BINARY_DIR}/gamecontrollerdb.txt" "$<TARGET_FILE_DIR:soh>/gamecontrollerdb.txt")
+    if(NOT SOH_APPLE_TARGET STREQUAL "tvos")
+        target_link_libraries(${PROJECT_NAME} PRIVATE "-framework CoreText")
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+                "${CMAKE_SOURCE_DIR}/Android/app/src/main/assets/fonts" "$<TARGET_FILE_DIR:soh>/fonts")
+    endif()
+endif()
 if(SOH_SHARED_GAME_MODULE)
     add_custom_command(
         TARGET ${PROJECT_NAME}
@@ -824,6 +955,12 @@ elseif(EMSCRIPTEN)
     set(ADDITIONAL_LIBRARY_DEPENDENCIES
         "libultraship;"
     )
+elseif(CMAKE_SYSTEM_NAME MATCHES "iOS|tvOS")
+    find_package(Threads REQUIRED)
+    set(ADDITIONAL_LIBRARY_DEPENDENCIES
+        libultraship torch SDL2::SDL2-static SDL2::SDL2main SDL2_net
+        Ogg::ogg Vorbis::vorbis Vorbis::vorbisenc Vorbis::vorbisfile
+        Opus::opus OpusFile::opusfile Threads::Threads)
 elseif(ANDROID)
     find_package(Threads REQUIRED)
     set(ADDITIONAL_LIBRARY_DEPENDENCIES
@@ -897,7 +1034,7 @@ if(USE_ASAN)
 endif()
 
 
-if(NOT CMAKE_SYSTEM_NAME MATCHES "Darwin|NintendoSwitch|CafeOS")
+if(NOT CMAKE_SYSTEM_NAME MATCHES "Darwin|iOS|tvOS|NintendoSwitch|CafeOS")
 # Linux installs into <prefix>/bin, so shared modules go to the sibling lib folder the AppImage expects.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(SOH_MODULE_DESTINATION ../lib)

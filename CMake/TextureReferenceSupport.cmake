@@ -1,5 +1,5 @@
-# Keep the Android texture-reference extension reproducible without changing the shared dependency pin.
-if(ANDROID)
+# Keep the mobile texture-reference extension reproducible without changing the shared dependency pin.
+if(ANDROID OR SOH_APPLE_MOBILE)
     find_package(Git REQUIRED)
     set(texture_reference_patch "${CMAKE_CURRENT_LIST_DIR}/patches/libultraship-texture-references.patch")
     set(texture_reference_root "${CMAKE_SOURCE_DIR}/libultraship")

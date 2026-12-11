@@ -45,14 +45,18 @@ struct HookBinders {
     void (*forPtr)(uintptr_t ptr, void* callback, const bool* isAwake);
 };
 
+std::string RegisteringBuiltin() {
+    const auto name = ModApi_GetCurrentMod();
+    return ModPermissions_IsBuiltin(name) ? name : std::string();
+}
+
 template <typename Hook, typename Callback> typename Hook::fn GateOnQuest(Callback callback, const bool* isAwake) {
-    if (isAwake == nullptr) {
-        return callback;
-    }
-    return [callback, isAwake](auto&&... args) {
-        if (*isAwake) {
-            callback(std::forward<decltype(args)>(args)...);
-        }
+    const auto builtin = RegisteringBuiltin();
+    if (isAwake == nullptr && builtin.empty()) return callback;
+    return [callback, isAwake, builtin](auto&&... args) {
+        if (isAwake != nullptr && !*isAwake) return;
+        ModBuiltinCallerScope caller(builtin);
+        callback(std::forward<decltype(args)>(args)...);
     };
 }
 
@@ -355,11 +359,13 @@ bool RegisterVB(GIVanillaBehavior flag, SOHVbCallback callback) {
     }
 
     const bool* isAwake = GetCallerAwakeFlag(MOD_CALLER_ADDRESS(), "");
+    const auto builtin = RegisteringBuiltin();
     GameInteractor::Instance->RegisterGameHookForID<GameInteractor::OnModVanillaBehavior>(
-        flag, [callback, isAwake](GIVanillaBehavior, bool* should, va_list originalArgs) {
+        flag, [callback, isAwake, builtin](GIVanillaBehavior, bool* should, va_list originalArgs) {
             if (isAwake != nullptr && !*isAwake) {
                 return;
             }
+            ModBuiltinCallerScope caller(builtin);
             va_list args;
             va_copy(args, originalArgs);
             callback(should, args);

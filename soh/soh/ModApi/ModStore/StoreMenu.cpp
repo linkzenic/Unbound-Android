@@ -591,6 +591,11 @@ void DrawToolbar(const StoreView& view, Actions& actions) {
 } // namespace
 
 void ModStore_DrawMenu() {
+#ifdef __IOS__
+    ImGui::TextWrapped("Downloaded native plugins are unavailable on iOS and tvOS. "
+                       "Compatible texture and data packs can be added to the mods folder.");
+    return;
+#endif
     if (!ModStore_HasHttps()) {
         ImGui::TextWrapped("This build of Unbound has no HTTPS client, so the store is not available.");
         return;

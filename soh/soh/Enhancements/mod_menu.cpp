@@ -8,6 +8,7 @@
 
 #include <ship/utils/StringHelper.h>
 #include <ship/Context.h>
+#include <ship/resource/File.h>
 
 #include "mod_menu.h"
 #include "SharedGraphicsFolder.h"
@@ -59,6 +60,9 @@ std::vector<std::string> disabledModFiles;
 std::vector<std::string> unsupportedFiles;
 std::map<std::string, std::filesystem::path> filePaths;
 static std::set<std::filesystem::path> sharedGraphicsArchives;
+#ifdef __IOS__
+static std::set<std::string> unsupportedAppleMods;
+#endif
 static std::vector<BundledMlGraphics::Pack> bundledSupportPacks;
 static std::vector<std::string> completeModOrder;
 static int dragSourceIndex = -1;
@@ -312,10 +316,35 @@ static bool ScanSharedGraphicsFolder(const std::string& ownFolder) {
 }
 
 static void LoadEnabledModArchives(std::vector<std::filesystem::path>& ootrsFiles) {
+#ifdef __IOS__
+    unsupportedAppleMods.clear();
+#endif
     for (const std::string& mod : enabledModFiles) {
         if (filePaths.contains(mod)) {
             const auto& path = filePaths.at(mod);
             auto archive = GetArchiveManager()->AddArchive(path.generic_string());
+#ifdef __IOS__
+            if (archive != nullptr) {
+                const auto resources = archive->ListFiles();
+                bool hasCode = resources != nullptr && std::any_of(resources->begin(), resources->end(),
+                    [](const auto& file) { return SharedGraphicsFolder::IsCodeResource(file.second); });
+                auto manifest = archive->LoadFile("manifest.json");
+                if (manifest != nullptr && manifest->IsLoaded && manifest->Buffer != nullptr) {
+                    try {
+                        const auto json = nlohmann::json::parse(manifest->Buffer->begin(), manifest->Buffer->end());
+                        hasCode = hasCode || json.contains("binaries");
+                    } catch (const std::exception&) {
+                        hasCode = true;
+                    }
+                }
+                if (hasCode) {
+                    unsupportedAppleMods.insert(mod);
+                    SPDLOG_WARN("[Mods] '{}' requires an external native plugin; excluded on Apple mobile", mod);
+                    GetArchiveManager()->RemoveArchive(archive);
+                    continue;
+                }
+            }
+#endif
             if (archive != nullptr && sharedGraphicsArchives.contains(path)) {
                 const auto resources = archive->ListFiles();
                 const bool hasCode = resources != nullptr && std::any_of(resources->begin(), resources->end(),
@@ -352,15 +381,22 @@ void UpdateModFiles(bool init = false, bool reset = false) {
         changed = ScanModsFolder(modsPath, ootrsFiles);
     }
     changed |= ScanSharedGraphicsFolder(modsPath);
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__IOS__)
     const auto bundleIndex = Ship::Context::LocateFileAcrossAppDirs(".bundled-mods/installed.tsv", appShortName);
     auto bundled = BundledMlGraphics::Read(bundleIndex);
+#ifdef __IOS__
+    const auto embeddedIndex = std::filesystem::path(Ship::Context::GetAppBundlePath()) /
+                               "ManagedSupport/.bundled-mods/installed.tsv";
+    bundled = BundledMlGraphics::WithEmbedded(std::move(bundled), BundledMlGraphics::Read(embeddedIndex));
+#endif
+#ifdef __ANDROID__
     // Discover only at startup: a completed download takes effect on the next launch.
     if (init) downloadedMlPack = AndroidMissingLinkHd(false);
     if (!downloadedMlPack.empty()) {
         bundled.push_back({45, "graphics", "MissingLink-Downloaded-HD", downloadedMlPack, "bundled"});
         std::stable_sort(bundled.begin(), bundled.end(), [](const auto& a, const auto& b) { return a.priority < b.priority; });
     }
+#endif
     bundledSupportPacks = bundled;
     for (const auto& pack : bundled) filePaths[pack.name] = pack.path;
     const auto ordered = BundledMlGraphics::Order(enabledModFiles, bundled);
@@ -418,6 +454,11 @@ static std::string ModDisplayName(const std::string& mod) {
     if (path == filePaths.end()) {
         return mod + " (missing)";
     }
+#ifdef __IOS__
+    if (unsupportedAppleMods.contains(mod)) {
+        return path->second.filename().generic_string() + " (unsupported native plugin; not loaded)";
+    }
+#endif
     return path->second.filename().generic_string();
 }
 

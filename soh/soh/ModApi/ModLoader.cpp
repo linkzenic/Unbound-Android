@@ -39,6 +39,11 @@
 #include <unistd.h>
 #endif
 
+#ifdef UNBOUND_BUILTIN_MISSINGLINK
+extern "C" void UnboundMissingLink_SetApi(const SOHModApi* api);
+extern "C" void UnboundMissingLink_Init();
+#endif
+
 namespace {
 
 using Json = nlohmann::json;
@@ -68,6 +73,8 @@ const char* GetPlatformKey() {
     return "windows_x64";
 #elif defined(_WIN32)
     return "windows_x86";
+#elif defined(__IOS__)
+    return nullptr;
 #elif defined(__APPLE__)
     return "darwin";
 #elif defined(__linux__)
@@ -128,7 +135,10 @@ class ModLibrary {
     }
 
     bool Load(const std::vector<char>& libraryImage, [[maybe_unused]] const std::string& hash) {
-#if defined(__ANDROID__)
+#if defined(__IOS__)
+        // Apple mobile supports built-in code and data packs only.
+        return false;
+#elif defined(__ANDROID__)
         mHandle = ModLoader_LoadAndroidLibrary(libraryImage);
         return mHandle != nullptr;
 #elif defined(_WIN32)
@@ -612,13 +622,24 @@ void ModLoader_LoadMods() {
     const char* platform = GetPlatformKey();
     if (platform == nullptr) {
         SPDLOG_INFO("[ModApi] Native mods are not supported on this platform");
-        return;
     }
 
     if (FleetGame_IsHosted()) {
         ModApi_PublishHostService("fleet.hosted", reinterpret_cast<void*>(FleetGame_IsHosted));
         MountFleetMods();
     }
+#ifdef UNBOUND_BUILTIN_MISSINGLINK
+    const auto archiveManager = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager();
+    const auto mounted = archiveManager->GetArchives();
+    const bool hasMissingLinkWorld = std::any_of(mounted->begin(), mounted->end(), [](const auto& archive) {
+        return std::filesystem::path(archive->GetPath()).filename() == "MissingLink_Unbound.o2r";
+    });
+    if (hasMissingLinkWorld) {
+        const auto supportPath = std::filesystem::path(Ship::Context::GetAppBundlePath()) /
+                                 "Unbound-MissingLink-Support.o2r";
+        archiveManager->AddArchive(supportPath.string());
+    }
+#endif
     auto archives = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->GetArchives();
     std::vector<NativeModPackage> packages;
     for (const auto& archive : *archives) {
@@ -635,7 +656,7 @@ void ModLoader_LoadMods() {
                 });
                 if (quest && ready) ModQuests_Declare(*quest, name, archive->GetPath());
             }
-            auto package = ReadNativeModPackage(archive, platform);
+            auto package = platform != nullptr ? ReadNativeModPackage(archive, platform) : std::nullopt;
             if (package) {
                 packages.push_back(std::move(*package));
             }
@@ -737,6 +758,17 @@ void ModLoader_LoadMods() {
             SPDLOG_ERROR("[ModApi] Mod '{}' failed to initialize: {}", mod->name, exception.what());
         }
     }
+
+#ifdef UNBOUND_BUILTIN_MISSINGLINK
+    // Quest manifests were inspected above, so registration keeps the existing per-save isolation.
+    if (ModQuests_GetQuestOfMod("missinglink") != nullptr) {
+        ModPermissions_RegisterBuiltinMod({ "missinglink", "built into Unbound", "builtin:missinglink", {}, nullptr });
+        CurrentModScope currentMod("missinglink");
+        ModBuiltinCallerScope caller("missinglink");
+        UnboundMissingLink_SetApi(ModApi_Get());
+        UnboundMissingLink_Init();
+    }
+#endif
 
     SaveJsonObject(cachePath, nextCache);
 }

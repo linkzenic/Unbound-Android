@@ -555,6 +555,11 @@ void Graph_ThreadEntry(void* arg0) {
     emscripten_set_main_loop(Graph_EmscriptenFrame, 20, 1);
 #else
     while (WindowIsRunning()) {
+#ifdef __IOS__
+        if (!WindowIsFrameReady()) {
+            continue;
+        }
+#endif
         RunFrame();
         FleetGame_FrameEnd();
     }

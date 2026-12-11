@@ -6,6 +6,9 @@
 #include "soh/Fleet/FleetGame.h"
 #include <ship/window/Window.h>
 #include <ship/window/gui/Gui.h>
+#if defined(__IOS__) && !defined(__TVOS__)
+#include "ios/SOHiOSTouchControls.h"
+#endif
 
 extern "C" {
 extern PlayState* gPlayState;
@@ -214,7 +217,15 @@ void SohMenu::InitElement() {
 }
 
 void SohMenu::UpdateElement() {
+#if defined(__IOS__) && !defined(__TVOS__)
+    if (SOHiOS_ConsumeMenuToggleRequest()) {
+        ToggleVisibility();
+    }
+#endif
     Ship::Menu::UpdateElement();
+#if defined(__IOS__) && !defined(__TVOS__)
+    SOHiOS_SetTouchControlsMenuVisible(Ship::Context::GetRawInstance()->GetWindow()->GetGui()->IsMenuInputCaptured());
+#endif
 }
 
 std::string SohMenu::FleetMenuModel() {

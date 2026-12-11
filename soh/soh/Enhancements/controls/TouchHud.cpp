@@ -49,11 +49,7 @@ void Init() {
         const auto context = Ship::Context::GetRawInstance();
         const bool menu = context && context->GetWindow() && context->GetWindow()->GetGui() &&
                           context->GetWindow()->GetGui()->
-#ifdef __ANDROID__
                               IsMenuInputCaptured();
-#else
-                              GetMenuOrMenubarVisible();
-#endif
         // Publish the completed frame's actual draws, not save-file assignments.
         // Hidden HUDs and title screens must retain full-sized button letters.
         int next = (menu ? 1 : 0) | (gPlayState != nullptr ? 2 : 0) |

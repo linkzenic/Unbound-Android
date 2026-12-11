@@ -5,6 +5,7 @@
 #include <fstream>
 #include <memory>
 #include <unordered_set>
+#include <unordered_map>
 
 #include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
@@ -42,6 +43,8 @@ enum class ConfirmChoice : int {
 };
 
 std::vector<std::unique_ptr<ModIdentity>> sMods;
+std::unordered_map<std::string, std::unique_ptr<ModIdentity>> sBuiltinMods;
+thread_local const ModIdentity* sBuiltinCaller = nullptr;
 std::unordered_set<std::string> sQuestionsAsked;
 
 const char* GetPermissionKey(ModPermission permission) {
@@ -111,7 +114,26 @@ void ModPermissions_RegisterMod(ModIdentity identity) {
     sMods.push_back(std::make_unique<ModIdentity>(std::move(identity)));
 }
 
+void ModPermissions_RegisterBuiltinMod(ModIdentity identity) {
+    const auto name = identity.name;
+    if (!sBuiltinMods.contains(name)) sBuiltinMods.emplace(name, std::make_unique<ModIdentity>(std::move(identity)));
+}
+
+bool ModPermissions_IsBuiltin(const std::string& name) {
+    return sBuiltinMods.contains(name);
+}
+
+ModBuiltinCallerScope::ModBuiltinCallerScope(const std::string& name) : mPrevious(sBuiltinCaller) {
+    auto entry = sBuiltinMods.find(name);
+    sBuiltinCaller = entry != sBuiltinMods.end() ? entry->second.get() : nullptr;
+}
+
+ModBuiltinCallerScope::~ModBuiltinCallerScope() {
+    sBuiltinCaller = mPrevious;
+}
+
 const ModIdentity* ModPermissions_FindCaller(const void* address) {
+    if (sBuiltinCaller != nullptr) return sBuiltinCaller;
     const void* base = FindModuleBase(address);
     if (base == nullptr) {
         return nullptr;

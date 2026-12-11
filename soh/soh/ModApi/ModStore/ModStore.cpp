@@ -938,6 +938,9 @@ void ModStore_ApplyPending(const fs::path& modsDirectory) {
 }
 
 void ModStore_Init() {
+#ifdef __IOS__
+    return;
+#endif
     GameInteractor::Instance->RegisterGameHook<GameInteractor::OnGameFrameUpdate>(EmitAnnouncements);
     if (CVarGetInteger(CVAR_STORE_CHECK_AT_STARTUP, 0) == 1 && ModStore_HasHttps()) {
         sAnnounceNextRefresh = true;

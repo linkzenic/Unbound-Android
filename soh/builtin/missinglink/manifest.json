@@ -1,0 +1,21 @@
+{
+  "name": "missinglink",
+  "author": "MissingShip",
+  "version": "0.5",
+  "description": "Built-in Apple mobile support for The Missing Link. Import your MissingLink_Unbound.o2r world into mods.",
+  "permissions": [
+    "files"
+  ],
+  "quest": {
+    "kind": "romhack",
+    "key": "missinglink",
+    "name": "The Missing Link",
+    "label": "ML",
+    "world": [
+      "MissingLink_Unbound.o2r"
+    ],
+    "logo": "objects/object_ml_mag/gMlTitleLogoTex",
+    "adopt_original_files": false,
+    "ocarina_song_autosave_guard": false
+  }
+}

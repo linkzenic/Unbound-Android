@@ -175,9 +175,11 @@ void SohMenu::AddMenuNetwork() {
     path.sidebarName = "Anchor";
     AddSidebarEntry("Network", path.sidebarName, 2);
 
+#ifndef __IOS__
     path = { "Network", "NEI-Store", SECTION_COLUMN_1 };
     AddSidebarEntry("Network", path.sidebarName, 1);
     AddWidget(path, "NEI-Store", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) { ModStore_DrawMenu(); });
+#endif
 }
 
 } // namespace SohGui

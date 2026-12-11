@@ -1,6 +1,9 @@
 def buildAsLibrary = project.hasProperty('BUILD_AS_LIBRARY');
 def buildAsApplication = !buildAsLibrary
-def androidAppVersionName = "unbound0.13.12-android-beta.1"
+def portVersion = new groovy.json.JsonSlurper().parse(file("../../port-version.json"))
+def androidAppVersionName = "unbound${portVersion.version}-${portVersion.channel}"
+def portBuildNumber = (portVersion.build_number as Number).intValue()
+if (portBuildNumber < 1) throw new GradleException("Invalid shared port build number")
 def sohConfigFile = (project.findProperty('sohConfigFile') ?: "shipofharkinian.json").toString()
 def sohCmakeInit = project.findProperty('sohCmakeInit')
 if (buildAsApplication) {
@@ -25,7 +28,7 @@ android {
         }
         minSdkVersion 24
         targetSdkVersion 33
-        versionCode 39
+        versionCode portBuildNumber
         versionName androidAppVersionName
     }
     signingConfigs {

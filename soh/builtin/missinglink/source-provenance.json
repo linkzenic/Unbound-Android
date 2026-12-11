@@ -1,0 +1,307 @@
+{
+  "repository": "https://github.com/thefriendlyhedgehog/MissingShip",
+  "commit": "cbaeb9c4c33fba86c290f7a53026c927024ccf1f",
+  "notes": "Existing MissingShip gameplay source used by the Android integration, adapted for built-in Apple support. The upstream asset layer is excluded from this source directory.",
+  "files": [
+    {
+      "path": "missinglink.c",
+      "sha256": "31a5ab58e2f8801730bb9b797c02154b60da3963e960e247d99fae0dba128a57"
+    },
+    {
+      "path": "missinglink.h",
+      "sha256": "fd03a32187175d9fb08bde0bb15f1437a8162625b3b176eacc7a371a72553d6c"
+    },
+    {
+      "path": "ml_beamheart.c",
+      "sha256": "6854bb8bf7232caaa8f5807cefa4b0ed74eb6f08bd3fb10ed60e5555d3a95df5"
+    },
+    {
+      "path": "ml_bg_spot02_objects.c",
+      "sha256": "44493849d338b21aa864ad375ecc207560df986720eec1a22a67badde0458314"
+    },
+    {
+      "path": "ml_bgmtrigger.c",
+      "sha256": "52fdcd35370e7c1c3ab42a7bc048f7fb56910db14f349bd3c6de9a2fb557e080"
+    },
+    {
+      "path": "ml_bossva.c",
+      "sha256": "f984289307701c8730fc02e88f441e096f6901fb24a5ded9855f89b8d01cbc1a"
+    },
+    {
+      "path": "ml_bossvashot.c",
+      "sha256": "fc209291ab67fe5cf83c32a04301803d0dc6bfa2d5c3625d229feaab39be4858"
+    },
+    {
+      "path": "ml_crack_wall.c",
+      "sha256": "b77a8bf4a7d88be32e9514da94499345b129bb7c83955d3b298c857a8891b26c"
+    },
+    {
+      "path": "ml_cucco.c",
+      "sha256": "365e6d06c48ca881fe74fbadb8b95e12b044b590d2d16c20d7879fa50cd994ae"
+    },
+    {
+      "path": "ml_cutscenes.c",
+      "sha256": "f92db50f33752893bb23d4e6f6745afbb41333ab1d96be95f56c0814bb508eb5"
+    },
+    {
+      "path": "ml_diag.c",
+      "sha256": "0e7edfc62f107287c11111fae9c0aa0d92533e96a2878744261112ad989b8b8f"
+    },
+    {
+      "path": "ml_dnsshop.c",
+      "sha256": "c425e24c77db1646fc7b86029218b8eb78396b560376a65de099e42bdd4b8271"
+    },
+    {
+      "path": "ml_elevator.c",
+      "sha256": "e2269eb4350418a829984a82e541e1ef2ee968740b2c8e6dcdc11091b38973ef"
+    },
+    {
+      "path": "ml_elevatorspawner.c",
+      "sha256": "da589a930a0135d7ac9226daff9a1c277baf0208f7665db755c4e81666b9566c"
+    },
+    {
+      "path": "ml_elf.c",
+      "sha256": "8c19d17b1168e3728fe984ddca4c04dfe6cebb02beb78554d4d7c5a0efe40138"
+    },
+    {
+      "path": "ml_en_dns.c",
+      "sha256": "855007739c81fcae1a6b03695ebfb45c55e79131fadc740bfcfc8e4229dc27c7"
+    },
+    {
+      "path": "ml_en_elf.c",
+      "sha256": "a94e2b87b969f0e563bb75777f964600f7937909b9e09a5f4d387a6f76a38693"
+    },
+    {
+      "path": "ml_en_mag.c",
+      "sha256": "63710a7468019999361a853d651465cb9b7d6a7cb75ff968eec1b0f6fc07818c"
+    },
+    {
+      "path": "ml_en_md.c",
+      "sha256": "e74d049fcb0bfa8dcf37ae66189cc8b2da529ed6581dcaba18b48f3a3164537b"
+    },
+    {
+      "path": "ml_en_rd.c",
+      "sha256": "cffbd7c69fa087ef66e17e9efd510589dce5ef036d7c0b42b6fc783a97d3a564"
+    },
+    {
+      "path": "ml_ending.c",
+      "sha256": "05d0cf02417e7572447086b78ac37b2793be76dad921e4b4ba55215b21fb548a"
+    },
+    {
+      "path": "ml_eventspawner.c",
+      "sha256": "cd6a75e766fba9dcf154962aa519df6c5d9844c1089325aa96d78bb2993a9dd3"
+    },
+    {
+      "path": "ml_fishpond.c",
+      "sha256": "f01a2a95344c676127f51e55eba4601c82b431b64e51e923595785f2c2bd741c"
+    },
+    {
+      "path": "ml_fogwall.c",
+      "sha256": "46dcac94c4253776ca74e9f1623bc13b9eb7741b78840c03ac777ac474c07b84"
+    },
+    {
+      "path": "ml_grotto.c",
+      "sha256": "a98c114998569450c93fa1a5bf3384752145fd01d1212b15ab6f46399e2b88d4"
+    },
+    {
+      "path": "ml_hakalift.c",
+      "sha256": "633fb4f62953f4d7ce6873f8df32f52b6e194f8a3fcc6f11726e33e7e7d39aa7"
+    },
+    {
+      "path": "ml_hintnuts.c",
+      "sha256": "aa28f9b3c34e8afe5fb7bcb016d7ea5fd8534e7b8291f3556e23dea8072a78cb"
+    },
+    {
+      "path": "ml_holescrub.c",
+      "sha256": "98e73369da47c5ce38c68f4a324c2529ed8c779d7164b6af0c10f7ab4d8fec1d"
+    },
+    {
+      "path": "ml_hud.c",
+      "sha256": "78b678bbfe508363b889281238b2858e9ffa6f8e017a2c6a5e69a2a3d3dc774b"
+    },
+    {
+      "path": "ml_items.c",
+      "sha256": "2228236890f2daa6e37a41acd7962739a8011410726118ea23febed63b4ce37c"
+    },
+    {
+      "path": "ml_json.c",
+      "sha256": "79f653167e021c6c0516d9c8bc9d8950f42138d30cd9f819db544ea9814a4b35"
+    },
+    {
+      "path": "ml_json.h",
+      "sha256": "a449523bb5dfe0b1751f6e8a2f2e2053618ec7624f81bc4fcaf4c1b8eaf571c2"
+    },
+    {
+      "path": "ml_labels.cpp",
+      "sha256": "b98558903290a501197df6cf3a5c2ab9c94086e99cb78964c745cb9d29142e27"
+    },
+    {
+      "path": "ml_lift.c",
+      "sha256": "da568abbea9c3442fe2fbd7fd10609f7f6a38245cf318f7658328d5e378f3466"
+    },
+    {
+      "path": "ml_liftblock.c",
+      "sha256": "c3f7c4f1f353268c4be80260c7754d1e7692d0474c36fb58ab3fe47208bb4191"
+    },
+    {
+      "path": "ml_light.c",
+      "sha256": "91985b126d90a718b94c8e104e60b4c2083f65aad3109c28d252895ec3cffd0b"
+    },
+    {
+      "path": "ml_malon.c",
+      "sha256": "bf15ab21e192d3d43052c32512c072ce85d6ae4363847014c359a9d7f0690d0c"
+    },
+    {
+      "path": "ml_maps.c",
+      "sha256": "b1f55198d740c4aeb1d5e2bd193631d7e19fb2ea5516473fa2648344c288d772"
+    },
+    {
+      "path": "ml_mthunder.c",
+      "sha256": "026c956c177e1432a0580e00d6395228882e2914e71fbd9d835cbcbf3e36d98f"
+    },
+    {
+      "path": "ml_obj_oshihiki.c",
+      "sha256": "6588427ef73f123b1e3424e1cb016b3ad05f03fd2abbb2af7566b42e66155dd3"
+    },
+    {
+      "path": "ml_othermods.c",
+      "sha256": "b0ec9fb9ff5a3f9eda4168cf3e405ef65c478717248868a7406a879007aade1c"
+    },
+    {
+      "path": "ml_overrides.c",
+      "sha256": "2f81f66a98ba472e6948c6eaeceab8f1dd1f7f33e2c008d3f663f38d2414ad8d"
+    },
+    {
+      "path": "ml_patch.c",
+      "sha256": "cfbfd018b3cba5290b1e2358c71a7b01cbeae91840da603db1c7431d86b4bef4"
+    },
+    {
+      "path": "ml_patch.h",
+      "sha256": "8f60587d596a4162cac915e00819f3ca49a5aa271e3024f7702c1771f4d2f70f"
+    },
+    {
+      "path": "ml_pause.c",
+      "sha256": "e3e6e01b17791bad200f4d0b347bba3ac05110fa0720c3a55012a45ef1ce1868"
+    },
+    {
+      "path": "ml_pillar.c",
+      "sha256": "cf24d8c0953e677289078cba2aaf3c3f9b5ce89eb9a72a6fc1b9707b349dde50"
+    },
+    {
+      "path": "ml_player.c",
+      "sha256": "9040da0c6d24f6d271e752a25b24a99eb845fcc51f57ac36453c0014e4071e93"
+    },
+    {
+      "path": "ml_porter.c",
+      "sha256": "e7f5dd30c9033d22676d3e17e5267b40230be963b0b6e509c497d481b2e3fcd2"
+    },
+    {
+      "path": "ml_porter.h",
+      "sha256": "a349257aef79659ee7746f4bbd63aff668aca624794e516bb72e6a4e67f4f5d0"
+    },
+    {
+      "path": "ml_porter_rom.c",
+      "sha256": "76e493e94624809ed64251a5a6c36731a98240988be1de48aae54dcd8b2932b9"
+    },
+    {
+      "path": "ml_porter_rom.h",
+      "sha256": "c21dae065be7f3a20cbddae17531f3e441523d13d753d269e95a542f26721fb2"
+    },
+    {
+      "path": "ml_porter_zip.c",
+      "sha256": "027f2476a8c0fb5b1bd94a33026085a32a0f8f8f467d13a61c6c10884c3ecae7"
+    },
+    {
+      "path": "ml_porter_zip.h",
+      "sha256": "499161908d9a52a815eba77f7752d3f73dde415832a7ea73592050c1e2e3e89f"
+    },
+    {
+      "path": "ml_prologue.c",
+      "sha256": "e3977cf95361fbe9139d5540040f4d932d1485a0ec47239e87659a77b085a78f"
+    },
+    {
+      "path": "ml_pushblock.c",
+      "sha256": "f841ea351ad2c3405d5575b447d21f4b0d84e4bfe0aa27b4d469de6982608bb4"
+    },
+    {
+      "path": "ml_quests.c",
+      "sha256": "2844131b68ede41fa9b8c7b3efed3e3195afeb602fc53f339600ee6ae754caa3"
+    },
+    {
+      "path": "ml_roomclearswitch.c",
+      "sha256": "a63b78be7697e866d22eeaa529b1c620a7a4bdf254dce0714a413ea523313464"
+    },
+    {
+      "path": "ml_scenes.c",
+      "sha256": "1287204f42961421443d2848a8ef951f28615f316e69f0c2ddadfc11a7727013"
+    },
+    {
+      "path": "ml_skullkid.c",
+      "sha256": "e4dfb357e9c2c05c93218f961283f158ba9c73a4feb897191bad1f61c9b87242"
+    },
+    {
+      "path": "ml_slideblock.c",
+      "sha256": "67e21b3fd4170f174edd4ff041fdb8b7463098c68f66282747af0840f9d9166a"
+    },
+    {
+      "path": "ml_songblock.c",
+      "sha256": "309520bf3543c204afeb787b7c2b00c182139d143284f2ac1548d04cb7cdb3d4"
+    },
+    {
+      "path": "ml_talkspot.c",
+      "sha256": "d08d6143a82b7e056142d921b7c09bf83dc8789c261db0b183b8a061ad33100b"
+    },
+    {
+      "path": "ml_text.c",
+      "sha256": "50e6a7c971ba22e22112d3295abeb2adc67153feca1b211610ac7b807c5c7214"
+    },
+    {
+      "path": "ml_thief.c",
+      "sha256": "6165383bc6408b4c9b5cb7bfa8ae2ddc31f0e5cc7f47b6f357ed098548947f8a"
+    },
+    {
+      "path": "ml_torch.c",
+      "sha256": "7c32202444f3dc9836893b3c4eb8d72ad4fc5c589eed0af7f0926db7381ad931"
+    },
+    {
+      "path": "ml_treebridge.c",
+      "sha256": "5aa74011b6321643ecd88402748ac7f93e9752211d796de7d7c3a3fb9e6068d1"
+    },
+    {
+      "path": "ml_vanilla_enemies.c",
+      "sha256": "8891a5e57c61023f3272d6a954532f972da397fe760c9aa36d8513e0aa72127b"
+    },
+    {
+      "path": "ml_vanilla_npcs.c",
+      "sha256": "34f0919a2cc900c6719468f20688d47fdee2107a45211496f9719b20c47b33a4"
+    },
+    {
+      "path": "ml_vanilla_objects.c",
+      "sha256": "0a0ac6970997cd2e9cc1e38c1851f919f09d786daa1a6e4eddada2985c2ca10e"
+    },
+    {
+      "path": "ml_villager.c",
+      "sha256": "9fb57ceaf7745efcf00a26a8cdba5d20df6799488e9d37d6395e4386b68c7981"
+    },
+    {
+      "path": "ml_world.c",
+      "sha256": "3dc287066c1250772f04721c9f81f4553a99e44be0439584a5c2d1553035cd42"
+    },
+    {
+      "path": "z_ml_treebridge_col.inc",
+      "sha256": "1928161c00c5d7c0e972140ef10a2c10eb92b32bd8490e4402907b07d3491972"
+    }
+  ],
+  "apple_changes": {
+    "missinglink.c": {
+      "sha256": "0066634d2b4b16a6295373cda48041f2e8c6c1b7f88447953108878ae8b5287b",
+      "reason": "Built-in game support activates only for an installed quest; omit downloaded-plugin warnings and desktop porter dialogs."
+    }
+  },
+  "upstream_license_review": {
+    "separate_code_license": "Not declared by upstream",
+    "attribution": "Original notices and upstream credit retained.",
+    "upstream_permission_statement": "MissingShip is ported with Kaze Emanuar's permission.",
+    "source": "https://github.com/thefriendlyhedgehog/MissingShip#credits"
+  }
+}
