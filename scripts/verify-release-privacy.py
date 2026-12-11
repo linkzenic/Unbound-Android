@@ -71,6 +71,8 @@ def scan(data, label, depth=0):
 
 def file_check(path, label, source=False):
     counts['files'] += 1
+    if not path.exists():
+        finding(label, 'missing-input'); return
     if path.name in private_names or path.suffix.lower() in private_suffixes:
         finding(label, 'private-file')
     if path.is_file(): scan(path.read_bytes(), label)
