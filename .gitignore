@@ -463,3 +463,6 @@ soh/properties.h
 *.o2r
 
 /soh/tools/mods-api
+
+# Local repository instructions
+AGENTS.md
