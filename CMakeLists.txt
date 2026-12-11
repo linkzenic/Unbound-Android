@@ -22,6 +22,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum OS X deployment ve
 
 project(Ship VERSION 9.3.0 LANGUAGES C CXX)
 include(CMake/PortVersion.cmake)
+include(CMake/MobileBuildPaths.cmake)
 include(CMake/soh-cvars.cmake)
 include(CMake/lus-cvars.cmake)
 set(SPDLOG_LEVEL_TRACE 0)

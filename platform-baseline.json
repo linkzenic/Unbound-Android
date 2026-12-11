@@ -157,7 +157,7 @@
     "java_layout_and_extractor_setup": "passed",
     "manual_jump_policy_and_carrying": "passed; fixture adapted to Unbound hook services",
     "shared_graphics_asan_ubsan": "passed",
-    "android_build": "passed; versionCode 26 installed on Odin ANDROID_TEST_DEVICE",
+    "android_build": "passed; versionCode 26 installed on Android test device",
     "odin_runtime": "passed: 37 shared graphics packs mounted, title renders alternate assets, menu hides overlay, tab and checkbox taps work, closing restores overlay",
     "source_graphics_integrity": "all 37 SHA-256 hashes unchanged; no packs copied",
     "remaining": "Full-game progression and hardware gyro behavior remain outside the accepted RC1 checklist; production-signing/package identity and clean-device acceptance remain for a production build.",

@@ -1,7 +1,7 @@
 """Test actual APK bundle installation and automatic native ordering without touching gameplay."""
 from pathlib import Path
 import argparse,subprocess,json,shlex,zipfile,io,struct,os
-p=argparse.ArgumentParser();p.add_argument('--apk',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--adb',required=True);p.add_argument('--serial',required=True);p.add_argument('--outputs',type=Path,required=True);a=p.parse_args();root=Path(__file__).resolve().parents[2];w=a.scratch;w.mkdir(parents=True,exist_ok=True);sdk=Path('/opt/android-sdk');jdk=Path('/Applications/Android Studio.app/Contents/jbr/Contents/Home');env=dict(os.environ,JAVA_HOME=str(jdk));adb=[a.adb,'-s',a.serial]
+p=argparse.ArgumentParser();p.add_argument('--apk',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--adb',required=True);p.add_argument('--serial',required=True);p.add_argument('--outputs',type=Path,required=True);a=p.parse_args();root=Path(__file__).resolve().parents[2];w=a.scratch;w.mkdir(parents=True,exist_ok=True);sdk=Path(os.environ.get('ANDROID_SDK_ROOT',os.environ.get('ANDROID_HOME',str(Path(a.adb).resolve().parents[1]))));jdk=Path('/Applications/Android Studio.app/Contents/jbr/Contents/Home');env=dict(os.environ,JAVA_HOME=str(jdk));adb=[a.adb,'-s',a.serial]
 def run(*args):return subprocess.check_output(adb+list(map(str,args)),stderr=subprocess.STDOUT)
 remote='/data/local/tmp/unbound-bundle-runtime';remote_apk='/data/local/tmp/unbound-bundle-validation.apk';remote_dex='/data/local/tmp/unbound-bundle-probe.jar'
 assert subprocess.run(adb+['shell','test','-e',remote],stdout=subprocess.DEVNULL).returncode!=0,'Test folder already exists'

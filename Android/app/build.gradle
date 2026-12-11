@@ -177,18 +177,24 @@ if (mlCatalog.schema != 1 || mlNames.size() != mlNames.toSet().size() || !mlName
     throw new GradleException("Incomplete ML compatibility bundle catalog")
 }
 def mlAssetsDir = providers.gradleProperty("unboundMlAssetsDir").orElse("../../assets/unbound-ml")
+def mlArchiveFor = { entry ->
+    if (entry.in_tree_source && !providers.gradleProperty("unboundMlAssetsDir").isPresent()) {
+        return file(entry.in_tree_source)
+    }
+    return file(mlAssetsDir.get() + "/" + entry.source)
+}
 def mlManifestFile = layout.buildDirectory.file("generated/mlBundle/bundle.tsv")
 tasks.register("generateMlBundleManifest") {
     inputs.file(mlCatalogFile)
     inputs.file(file("../asset-policy.gradle"))
     inputs.file(file("../../tools/graphics/authored-ui/provenance.json"))
-    inputs.files(provider { mlCatalog.entries.collect { file(mlAssetsDir.get() + "/" + it.source) } })
+    inputs.files(provider { mlCatalog.entries.collect { mlArchiveFor(it) } })
     outputs.file(mlManifestFile)
     doLast {
         def revision = java.security.MessageDigest.getInstance("SHA-256").digest(mlCatalogFile.bytes).encodeHex().toString()
         def rows = ["unbound-ml-v1\t" + revision]
         mlCatalog.entries.each { entry ->
-            def archive = file(mlAssetsDir.get() + "/" + entry.source)
+            def archive = mlArchiveFor(entry)
             if (!archive.isFile() || archive.length() != entry.bytes) {
                 throw new GradleException("Missing/incomplete ML support archive: ${entry.source}. Set -PunboundMlAssetsDir to the prepared compatibility outputs.")
             }
@@ -217,7 +223,7 @@ tasks.register("prepareAndroidSupportAssets", Sync) {
     from("src/main/assets/fonts") { into "fonts" }
     from(mlManifestFile) { into "unbound-ml"; rename { "bundle.tsv" } }
     mlCatalog.entries.each { entry ->
-        from(provider { file(mlAssetsDir.get() + "/" + entry.source) }) {
+        from(provider { mlArchiveFor(entry) }) {
             into "unbound-ml"; rename { entry.file }
         }
     }

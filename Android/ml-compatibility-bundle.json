@@ -12,7 +12,8 @@
       "legacy_sha256": [
         "21b122d98e6df275c889e317ee8fb4ed55658414acd4353c47dbd5ffd0dd2c88"
       ],
-      "content_policy": "references-only"
+      "content_policy": "references-only",
+      "in_tree_source": "../../soh/compatibility/mods/MissingLink-Reloaded-HD.o2r"
     },
     {
       "priority": 20,
@@ -25,7 +26,8 @@
       "legacy_sha256": [
         "64358e1b2e7e38a1981fcddedd7bd33dd8140f3ba2d981b3b7c8f8770d9b654e"
       ],
-      "content_policy": "references-only"
+      "content_policy": "references-only",
+      "in_tree_source": "../../soh/compatibility/mods/MissingLink-Assets-HD.o2r"
     },
     {
       "priority": 30,
@@ -39,7 +41,8 @@
         "54971cdb2a0d82bda1f8f0ae0909b57864e10720e1eb951c1c2fdbb662ecda7d",
         "5db28e26fa8e8b3d28781e8943f59411b330ba3d399b29bb629d5f501d35107d"
       ],
-      "content_policy": "reviewed-ui"
+      "content_policy": "reviewed-ui",
+      "in_tree_source": "../../soh/compatibility/mods/Unbound-HD-UI.o2r"
     },
     {
       "priority": 40,
@@ -52,7 +55,8 @@
       "legacy_sha256": [
         "e7d54df7b98e36110a6714d1e8ab1afa45f3c7d3227794cf711d59869f738394"
       ],
-      "content_policy": "references-only"
+      "content_policy": "references-only",
+      "in_tree_source": "../../soh/compatibility/mods/MissingLink-HD-Compatibility.o2r"
     },
     {
       "priority": 50,
@@ -60,13 +64,15 @@
       "name": "missinglink",
       "file": "missinglink.o2r",
       "source": "missinglink-hd-icons-android.o2r",
-      "sha256": "8a6d39707d018e8603d75edee2d71316a8ae88f61eb5ddf178d8b2bb60a27dd4",
-      "bytes": 3323163,
+      "sha256": "abf55b2ad0b9423cd7f2c225b271ef9c8c5ed4d7ef7c3333a3f19bc8c333290b",
+      "bytes": 1141627,
       "legacy_sha256": [
+        "8a6d39707d018e8603d75edee2d71316a8ae88f61eb5ddf178d8b2bb60a27dd4",
         "ba2d7a0bb6935483271c5d3eb049a3e2ffe4bbdc7ead05af893cc21992dd264f",
         "bb2c8fa8c176fad10f1783a3c9146790097fbb5ddc3cab72ccedf36035242b83"
       ],
-      "content_policy": "code"
+      "content_policy": "code",
+      "in_tree_source": "../native-support/missinglink.o2r"
     },
     {
       "priority": 60,
@@ -79,7 +85,8 @@
       "legacy_sha256": [
         "ebea2dfacca5e2d7100c62a5b257b5f4bcc215e530d5131ae2726e65e36da2b9"
       ],
-      "content_policy": "game-overlay"
+      "content_policy": "game-overlay",
+      "in_tree_source": "../../soh/compatibility/mods/NewMasterQuest.o2r"
     }
   ]
 }
