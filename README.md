@@ -4,7 +4,7 @@ Linkzenic’s ports of **Ship of Harkinian: Unbound** for Android, iOS and tvOS.
 
 The Android beta is available. iOS and tvOS previews are in development.
 
-[Unbound](https://github.com/skijer/Shipwright/tree/unbound-modapi) expands Ship of Harkinian with a modding framework for gameplay changes, custom items, actors, worlds, and more. On Android, this port brings those modding features to Android, alongside controller support, touch controls, and menus adapted for Android.
+[Unbound](https://github.com/skijer/Shipwright/tree/unbound-modapi) expands Ship of Harkinian with a modding framework for gameplay changes, custom items, actors, worlds, and more. The Android port includes these modding features, controller support, touch controls, and menus adapted for Android.
 
 ## Android setup
 
