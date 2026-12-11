@@ -8,6 +8,8 @@ Beta builds are available for Android, iOS and tvOS.
 
 ## Android setup
 
+The app and its default data folder are named **Unbound**. Existing saved folder paths, including older `Unbound-Preview` folders, remain in use until safely migrated.
+
 You’ll need:
 
 - A 64-bit ARM Android device running Android 7.0 or newer.
