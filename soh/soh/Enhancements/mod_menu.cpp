@@ -282,7 +282,11 @@ static bool ScanModsFolder(const std::string& modsPath, std::vector<std::filesys
         if (!SohUtils::Contains(filename, enabledModFiles)) {
             newMods.emplace(p.path().lexically_normal().generic_string(), filename);
         }
+#ifdef __TVOS__
+        filePaths.insert_or_assign(filename, p.path());
+#else
         filePaths.emplace(filename, p.path());
+#endif
     }
     for (auto& [path, name] : newMods) {
         enabledModFiles.push_back(name);
@@ -372,13 +376,17 @@ void UpdateModFiles(bool init = false, bool reset = false) {
     bundledSupportPacks.clear();
     bool changed = false;
     std::vector<std::filesystem::path> ootrsFiles;
+#ifdef __TVOS__
+    const auto protectedMods = Ship::Context::GetPathRelativeToAppBundle("BundledMods");
+    if (std::filesystem::is_directory(protectedMods)) changed |= ScanModsFolder(protectedMods, ootrsFiles);
+#endif
     std::string modsPath = ModsFolder();
     if (!modsPath.empty()) {
         if (init) {
             ModStore_ApplyPending(modsPath);
             UserFiles_ApplyPending(modsPath);
         }
-        changed = ScanModsFolder(modsPath, ootrsFiles);
+        changed |= ScanModsFolder(modsPath, ootrsFiles);
     }
     changed |= ScanSharedGraphicsFolder(modsPath);
 #if defined(__ANDROID__) || defined(__IOS__)
@@ -388,6 +396,10 @@ void UpdateModFiles(bool init = false, bool reset = false) {
     const auto embeddedIndex = std::filesystem::path(Ship::Context::GetAppBundlePath()) /
                                "ManagedSupport/.bundled-mods/installed.tsv";
     bundled = BundledMlGraphics::WithEmbedded(std::move(bundled), BundledMlGraphics::Read(embeddedIndex));
+#ifdef __TVOS__
+    const auto privateIndex = std::filesystem::path(Ship::Context::GetAppBundlePath()) / ".bundled-mods/installed.tsv";
+    bundled = BundledMlGraphics::WithEmbedded(std::move(bundled), BundledMlGraphics::Read(privateIndex));
+#endif
 #endif
 #ifdef __ANDROID__
     // Discover only at startup: a completed download takes effect on the next launch.

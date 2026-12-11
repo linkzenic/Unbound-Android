@@ -1,3 +1,6 @@
+#ifdef __TVOS__
+#include "ios/TVOSStorage.h"
+#endif
 #include "SohMenu.h"
 #include "soh/Notification/Notification.h"
 #include "soh/Enhancements/enhancementTypes.h"
@@ -458,7 +461,7 @@ void SohMenu::AddMenuSettings() {
         })
         .Options(CheckboxOptions()
                      .DefaultValue(0)
-                     .Tooltip("Synchronizes the three save slots and global save through the private iCloud account. "
+                     .Tooltip("Synchronizes all save slots and the global save through the private iCloud account. "
                               "On iOS, user files also mirror to the visible SOH folder in iCloud Drive. Apple TV uses its IP-address page for mods and other files."));
     AddWidget(path, "Sync Saves Now", WIDGET_BUTTON)
         .RaceDisable(false)
@@ -482,6 +485,10 @@ void SohMenu::AddMenuSettings() {
     });
 #endif
 #if defined(__TVOS__)
+    AddWidget(path, "Local Save Recovery", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        ImGui::TextWrapped("%s", TVOSStorage_Status());
+        ImGui::TextWrapped("Keep an exported backup. Removing the app also removes its local recovery data.");
+    });
     AddWidget(path, "Apple TV File Transfer", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "File Transfer Status", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
         char status[512] = {};

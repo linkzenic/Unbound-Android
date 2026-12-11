@@ -1,3 +1,6 @@
+#ifdef __TVOS__
+#include "TVOSStorage.h"
+#endif
 #import "SOHiCloudSync.h"
 #import "SOHSharedSaveFiles.h"
 #include "SaveSyncPolicy.h"
@@ -54,8 +57,13 @@ bool IsProvisionedForCloudKit() {
     return true;
 }
 
+NSString* DocumentsPath();
+
 NSArray<NSString*>* SaveRelativePaths() {
-    return @[ @"Save/global.sav", @"Save/file1.sav", @"Save/file2.sav", @"Save/file3.sav" ];
+    NSMutableSet* paths=[NSMutableSet setWithArray:@[@"Save/global.sav", @"Save/file1.sav", @"Save/file2.sav", @"Save/file3.sav"]];
+    for (NSString* name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[DocumentsPath() stringByAppendingPathComponent:@"Save"] error:nil])
+        if (SaveSync::IsSaveName(name.UTF8String)) [paths addObject:[@"Save/" stringByAppendingString:name]];
+    return paths.allObjects;
 }
 
 NSString* DocumentsPath() {
@@ -89,6 +97,34 @@ CKContainer* Container() {
 
 CKDatabase* Database() {
     return [Container() privateCloudDatabase];
+}
+
+// Query the private database so a slot absent on this device is discoverable.
+// Existing deterministic record IDs remain compatible with older builds.
+NSArray<NSString*>* DiscoverSavePaths() {
+    NSMutableSet* paths=[NSMutableSet setWithArray:SaveRelativePaths()];
+    CKQueryOperation* operation=[[CKQueryOperation alloc] initWithQuery:
+        [[CKQuery alloc] initWithRecordType:kRecordType predicate:[NSPredicate predicateWithValue:YES]]];
+    for (NSUInteger page=0; operation && page<100; ++page) {
+        dispatch_semaphore_t done=dispatch_semaphore_create(0);
+        __block CKQueryCursor* next=nil;
+        operation.desiredKeys=@[kRelativePathField];
+        operation.recordMatchedBlock=^(CKRecordID* recordID, CKRecord* record, NSError* recordError) {
+            if (recordError || !record) return;
+            id relative=record[kRelativePathField];
+            if ([relative isKindOfClass:NSString.class] && [[relative stringByDeletingLastPathComponent] isEqual:@"Save"] &&
+                SaveSync::IsSaveName([relative lastPathComponent].UTF8String) && [record.recordID isEqual:RecordID(relative)]) {
+                @synchronized(paths) { [paths addObject:relative]; }
+            }
+        };
+        operation.queryCompletionBlock=^(CKQueryCursor* cursor,NSError* error) {
+            next=error ? nil : cursor; dispatch_semaphore_signal(done);
+        };
+        [Database() addOperation:operation];
+        if (dispatch_semaphore_wait(done,dispatch_time(DISPATCH_TIME_NOW,8*NSEC_PER_SEC))!=0) { [operation cancel]; break; }
+        operation=next ? [[CKQueryOperation alloc] initWithCursor:next] : nil;
+    }
+    @synchronized(paths) { return paths.allObjects; }
 }
 
 bool WaitForAccount() {
@@ -186,6 +222,7 @@ void ReconcilePaths(NSArray<NSString*>* relativePaths, bool applyCloudDownloads)
         return;
     }
 
+    if (!relativePaths) relativePaths=DiscoverSavePaths();
     WriteStatus(@"Checking iCloud saves…");
     dispatch_group_t group = dispatch_group_create();
     NSMutableDictionary<NSString*, CKRecord*>* records = [NSMutableDictionary dictionary];
@@ -193,6 +230,9 @@ void ReconcilePaths(NSArray<NSString*>* relativePaths, bool applyCloudDownloads)
     NSMutableDictionary<NSString*, NSError*>* errors = [NSMutableDictionary dictionary];
 
     for (NSString* relativePath in relativePaths) {
+#ifdef __TVOS__
+        if (TVOSStorage_IsDeleted(AbsolutePath(relativePath).UTF8String)) continue;
+#endif
         dispatch_group_enter(group);
         [Database() fetchRecordWithID:RecordID(relativePath)
                     completionHandler:^(CKRecord* record, NSError* error) {
@@ -221,6 +261,9 @@ void ReconcilePaths(NSArray<NSString*>* relativePaths, bool applyCloudDownloads)
 
     bool deferredDownload = false;
     for (NSString* relativePath in relativePaths) {
+#ifdef __TVOS__
+        if (TVOSStorage_IsDeleted(AbsolutePath(relativePath).UTF8String)) continue;
+#endif
         CKRecord* cloudRecord = records[relativePath];
         NSError* fetchError = errors[relativePath];
         NSString* localPath = AbsolutePath(relativePath);
@@ -275,7 +318,7 @@ extern "C" void SOHiCloudSync_PrepareSaves(void) {
         return;
     }
     dispatch_async(SyncQueue(), ^{
-        ReconcilePaths(SaveRelativePaths(), true);
+        ReconcilePaths(nil, true);
     });
 }
 extern "C" void SOHiCloudSync_Start(void) {
@@ -303,7 +346,7 @@ extern "C" void SOHiCloudSync_SyncNow(void) {
         return;
     }
     dispatch_async(SyncQueue(), ^{
-        ReconcilePaths(SaveRelativePaths(), false);
+        ReconcilePaths(nil, false);
     });
 }
 
@@ -316,10 +359,11 @@ extern "C" void SOHiCloudSync_LocalSaveChanged(const char* path) {
     }
     NSString* absolutePath = [NSString stringWithUTF8String:path];
     NSString* documents = DocumentsPath();
-    if (![absolutePath hasPrefix:documents]) {
+    if (![absolutePath hasPrefix:[documents stringByAppendingString:@"/"]]) {
         return;
     }
     NSString* relativePath = [absolutePath substringFromIndex:documents.length + 1];
+    if (![[relativePath stringByDeletingLastPathComponent] isEqual:@"Save"] || !SaveSync::IsSaveName(relativePath.lastPathComponent.UTF8String)) return;
     dispatch_async(SyncQueue(), ^{
         ReconcilePaths(@[ relativePath ], false);
     });
@@ -334,7 +378,7 @@ extern "C" void SOHiCloudSync_LocalSaveDeleted(const char* path) {
     }
     NSString* absolutePath = [NSString stringWithUTF8String:path];
     NSString* documents = DocumentsPath();
-    if (![absolutePath hasPrefix:documents]) {
+    if (![absolutePath hasPrefix:[documents stringByAppendingString:@"/"]]) {
         return;
     }
     NSString* relativePath = [absolutePath substringFromIndex:documents.length + 1];

@@ -1,3 +1,6 @@
+#ifdef __TVOS__
+#include "ios/TVOSStorage.h"
+#endif
 #include <ship/Context.h>
 #include <fstream>
 #include <filesystem>
@@ -119,6 +122,9 @@ bool SaveManager::WriteFileSafely(const std::filesystem::path& fileName, const s
         std::filesystem::remove(tempFile, ec);
         return false;
     }
+#endif
+#ifdef __TVOS__
+    TVOSStorage_Changed(fileName.string().c_str());
 #endif
     return true;
 }
@@ -2595,6 +2601,9 @@ void SaveManager::LoadStruct(const std::string& name, LoadStructFunc func) {
 void SaveManager::CopyZeldaFile(int from, int to) {
     if (FleetGame_ManageSave("copy", from, to)) {
         fileMetaInfo[to] = fileMetaInfo[from];
+#ifdef __TVOS__
+        TVOSStorage_Changed(GetFileName(to).string().c_str());
+#endif
         return;
     }
     assert(std::filesystem::exists(GetFileName(from)));
@@ -2605,6 +2614,9 @@ void SaveManager::CopyZeldaFile(int from, int to) {
     std::filesystem::copy_file(GetFileName(from), GetFileName(to));
 #endif
     fileMetaInfo[to] = fileMetaInfo[from];
+#ifdef __TVOS__
+    TVOSStorage_Changed(GetFileName(to).string().c_str());
+#endif
 #if defined(__IOS__)
     if (CVarGetInteger(CVAR_SETTING("iCloudSync.Saves"), 0)) {
         SOHiCloudSync_LocalSaveChanged(GetFileName(to).string().c_str());
@@ -2617,6 +2629,9 @@ void SaveManager::DeleteZeldaFile(int fileNum) {
     if (!FleetGame_ManageSave("erase", fileNum, -1) && std::filesystem::exists(fileName)) {
         std::filesystem::remove(fileName);
     }
+#ifdef __TVOS__
+    TVOSStorage_Deleted(fileName.string().c_str());
+#endif
     fileMetaInfo[fileNum].valid = false;
     fileMetaInfo[fileNum].quest = QUEST_NORMAL;
     fileMetaInfo[fileNum].modQuest[0] = '\0';

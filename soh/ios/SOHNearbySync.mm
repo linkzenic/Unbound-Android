@@ -1,3 +1,6 @@
+#ifdef __TVOS__
+#include "TVOSStorage.h"
+#endif
 #import "SOHNearbySync.h"
 #import "SOHSharedSaveFiles.h"
 #import "SOHiCloudSync.h"
@@ -50,7 +53,18 @@ bool Ready() {
 #endif
     return true;
 }
-NSArray* Names() { return @[@"file1.sav", @"file2.sav", @"file3.sav", @"global.sav"]; }
+NSArray* Names() {
+    NSMutableArray* names=[NSMutableArray arrayWithArray:@[@"file1.sav", @"file2.sav", @"file3.sav", @"global.sav"]];
+    NSArray* local=[NSFileManager.defaultManager contentsOfDirectoryAtPath:SOHAppleSaveDirectory() error:nil];
+    for (NSString* name in [local sortedArrayUsingSelector:@selector(compare:)])
+        if (SaveSync::IsSaveName(name.UTF8String) && ![names containsObject:name]) [names addObject:name];
+    return names;
+}
+NSArray* WithRemoteNames(NSDictionary* hashes) {
+    NSMutableArray* names=[Names() mutableCopy];
+    for (id name in hashes) if ([name isKindOfClass:NSString.class] && SaveSync::IsSaveName([name UTF8String]) && ![names containsObject:name]) [names addObject:name];
+    return names;
+}
 NSData* Read(NSString* name) {
     return [NSData dataWithContentsOfFile:[SOHAppleSaveDirectory() stringByAppendingPathComponent:name]];
 }
@@ -205,7 +219,7 @@ void SyncSlot(NSArray* names, NSUInteger index, NSDictionary* hashes, NSUInteger
     SetStatus([NSString stringWithFormat:@"%@ save %lu of %lu: %@…",sending ? @"Sending" : @"Receiving",(unsigned long)index+1,(unsigned long)names.count,name]);
     NSData* local = Read(name);
     NSString* localHash = SOHSaveContentHash(local);
-    NSString* remoteHash = hashes[name];
+    NSString* remoteHash = hashes[name] ?: @"";
     if (![remoteHash isKindOfClass:NSString.class]) { Busy = false; SetStatus(@"Invalid save manifest."); return; }
     if ([localHash isEqual:remoteHash] || (sending && !local) || (!sending && !remoteHash.length)) { SyncSlot(names,index+1,hashes,staged,sent,sending); return; }
     // First-pair differences are not assigned a winner: stage the remote copy
@@ -332,7 +346,7 @@ extern "C" void SOHNearbySync_Sync(void) {
         Busy=true; SetStatus(@"Checking nearby saves…");
         Request(@{@"op":@"manifest",@"token":PeerToken}, ^(NSDictionary* result) {
             if (![result[@"hashes"] isKindOfClass:NSDictionary.class]) { Busy=false; SetStatus(@"Could not read saves. Restart sharing and pair again."); return; }
-            SyncSlot(Names(),0,result[@"hashes"],0,0);
+            SyncSlot(WithRemoteNames(result[@"hashes"]),0,result[@"hashes"],0,0);
         });
     });
 }
@@ -362,7 +376,7 @@ extern "C" void SOHNearbySync_Send(void) {
         Busy=true; SetStatus(@"Sending local saves for review on the other device…");
         Request(@{@"op":@"manifest",@"token":PeerToken}, ^(NSDictionary* result) {
             if (![result[@"hashes"] isKindOfClass:NSDictionary.class]) { Busy=false; SetStatus(@"Could not read saves. Restart sharing and pair again."); return; }
-            SyncSlot(Names(),0,result[@"hashes"],0,0,true);
+            SyncSlot(WithRemoteNames(result[@"hashes"]),0,result[@"hashes"],0,0,true);
         });
     });
 }
@@ -441,11 +455,14 @@ extern "C" void SOHNearbySync_PrepareSaves(void) {
 #endif
             NSString* name=info[@"name"];
             if (![name isKindOfClass:NSString.class] || !SaveSync::IsSaveName(name.UTF8String)) continue;
+#ifdef __TVOS__
+            if (!apply && [info[@"automatic"] boolValue] && TVOSStorage_IsDeleted([SOHAppleSaveDirectory() stringByAppendingPathComponent:name].UTF8String)) continue;
+#endif
             NSUInteger slot=[Names() indexOfObject:name];
-            unsigned bit=1u<<slot;
-            if (!((applyMask|keepMask)&bit) && ![info[@"automatic"] boolValue]) continue;
+            unsigned bit=slot<4 ? 1u<<slot : 0;
+            if (!apply && !keep && !((applyMask|keepMask)&bit) && ![info[@"automatic"] boolValue]) continue;
             NSData* data=[NSData dataWithContentsOfFile:[directory stringByAppendingPathComponent:name]];
-            if (!(keepMask&bit)) {
+            if (!keep && !(keepMask&bit)) {
                 if (choices[name].count>1) { ++conflicts; continue; }
                 if ([SOHSaveContentHash(Read(name)) isEqual:info[@"sha256"]]) {
                     // An identical repeated transfer needs no second replacement.
@@ -458,6 +475,9 @@ extern "C" void SOHNearbySync_PrepareSaves(void) {
                 NSData* old=Read(name);
                 if (old && ![old writeToFile:[directory stringByAppendingPathComponent:@"previous.sav"] options:NSDataWritingAtomic error:nil]) { ++conflicts; continue; }
                 if (![data writeToFile:[SOHAppleSaveDirectory() stringByAppendingPathComponent:name] options:NSDataWritingAtomic error:nil]) { ++conflicts; continue; }
+#ifdef __TVOS__
+                TVOSStorage_Changed([SOHAppleSaveDirectory() stringByAppendingPathComponent:name].UTF8String);
+#endif
                 ++applied;
             }
             NSString* archive=[SOHAppleSyncDirectory() stringByAppendingPathComponent:@"History"];

@@ -19,7 +19,12 @@ inline Action Plan(std::string_view local, std::string_view remote,
 }
 
 inline bool IsSaveName(std::string_view name) {
-    return name == "file1.sav" || name == "file2.sav" || name == "file3.sav" || name == "global.sav";
+    if (name == "global.sav") return true;
+    if (!name.starts_with("file") || !name.ends_with(".sav")) return false;
+    auto digits = name.substr(4, name.size() - 8);
+    if (digits.empty() || digits.front() == '0' || digits.size() > 9) return false;
+    for (char c : digits) if (c < '0' || c > '9') return false;
+    return true;
 }
 
 // A download remains staged if play or another sync changed the local save

@@ -77,6 +77,7 @@ static int sAimingGraceFrames = 0;
 #include <fast/debug/GfxDebugger.h>
 #ifdef __TVOS__
 #include "ios/SOHTVOSFileServer.h"
+#include "ios/TVOSStorage.h"
 #endif
 
 #if not defined(__SWITCH__) && not defined(__WIIU__) && not defined(__EMSCRIPTEN__)
@@ -346,6 +347,7 @@ static Ship::Context* CreateStandaloneContext() {
     Ship::Context* context =
         Ship::Context::CreateUninitializedInstance(appName, appShortName, "shipofharkinian.json");
 #if defined(__TVOS__)
+    TVOSStorage_Prepare(Ship::Context::GetPathRelativeToAppDirectory("", appShortName).c_str());
     SOHTVOSFileServer_ApplyJSONAtLaunch();
 #elif defined(__IOS__)
     SOHUserFolderSync_ApplyAtLaunch();
