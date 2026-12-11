@@ -1,6 +1,6 @@
 # Shared platform updates
 
-The **Sync shared platforms** workflow checks the latest published, non-prerelease release of `linkzenic/Shipwright-Ports` every hour. It can also be run from Actions using **Run workflow**. Updates to an existing release tag are checked by commit, not just its name.
+The **Sync shared platforms** workflow checks the latest published, non-prerelease release of `linkzenic/Shipwright-Ports` once a day. It can also be run from Actions using **Run workflow**. Updates to an existing release tag are checked by commit, not just its name.
 
 When a release is newer than the verified revision in `platform-baseline.json`, the workflow prepares a draft PR in `linkzenic/Unbound-Ports`. The paths in `platform-sync.json` define the shared Android and Apple source code it can merge. Changes use a three-way merge against the verified platform baseline, preserving independent Unbound edits.
 
