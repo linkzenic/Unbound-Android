@@ -1,0 +1,37 @@
+name: Sync shared platforms
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-platform-update
+  cancel-in-progress: false
+
+jobs:
+  propose-update:
+    if: github.repository == 'linkzenic/Unbound-Ports' && github.repository_owner == 'linkzenic' && github.actor == 'linkzenic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out Unbound
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 1
+          submodules: false
+      - name: Test platform merge policy
+        run: python3 -m unittest discover -s tests/platform_sync -v
+      - name: Check stable Shipwright release and propose platform changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p libultraship torch
+          python3 scripts/sync-platform.py --publish
