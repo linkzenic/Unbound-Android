@@ -29,7 +29,7 @@ ext.validateMlAssetPolicy = { Map entry, File archive ->
                 def approvedLogo = record.classification == 'user-approved-logo' &&
                     name == 'alt/objects/object_ml_mag/gMlTitleLogoTex' &&
                     record.distribution_exception?.approved_by == 'Linkzenic' &&
-                    record.distribution_exception?.approval == 'Yes—include the HD logo'
+                    record.distribution_exception?.approval == 'Project-owner approval recorded privately'
                 if (record.classification != 'authored-text' && !approvedLogo) {
                     throw new GradleException("Unreviewed UI provenance: ${name}")
                 }
