@@ -13,7 +13,10 @@ if a.private_values:
 issues, counts = [], {'files': 0, 'archive_entries': 0, 'png_metadata': 0}
 private_names = {'AGENTS.md', 'embedded.mobileprovision', '.DS_Store', 'shipofharkinian.json', 'MacSettingsProfile.json'}
 private_suffixes = {'.mobileprovision', '.p12', '.pfx', '.jks', '.keystore'}
-key_marker = re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----')
+key_marker = re.compile(
+    rb'-----BEGIN (?P<kind>(?:RSA |EC |OPENSSH |ENCRYPTED )?)PRIVATE KEY-----'
+    rb'[ \t]*(?:\r?\n|\\n)[^\x00]{32,65536}?-----END (?P=kind)PRIVATE KEY-----'
+)
 home_marker = re.compile(rb'/Users/([A-Za-z0-9._-]+)(?:/|(?=[\x00\s]))')
 generic_users = {b'user', b'username', b'example', b'runner', b'buildbot', b'public', b'default'}
 
