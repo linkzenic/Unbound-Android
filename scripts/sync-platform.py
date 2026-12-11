@@ -197,6 +197,10 @@ def main():
     resolved = api('repos/' + SOURCE + '/commits/' + quote(tag, safe=''))['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', resolved):
         raise ValueError('Invalid platform release commit')
+    pending = baseline.get('pending_platform_update', {})
+    if pending.get('commit') == resolved and pending.get('source_integration') == 'complete':
+        print('This platform release is integrated and awaiting hardware verification; no duplicate PR needed.')
+        return
     if resolved == baseline['commit']:
         print('Already tracking the latest stable Shipwright platform release: ' + tag)
         return

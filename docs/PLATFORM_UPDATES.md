@@ -24,3 +24,5 @@ The workflow uses GitHub's repository-scoped Actions token. It requires permissi
 Automated PR events may require approval before additional PR workflows run under GitHub's token rules. The merge-policy tests and generated-source privacy audit run within the scheduled workflow itself. They do not substitute for mobile build or hardware checks.
 
 GitHub can delay scheduled runs and disables schedules in public repositories after 60 days without repository activity. Re-enable the workflow in Actions if needed. Upstream history rewrites, permission errors and privacy findings stop the run for review. A failed run does not update the verified baseline or publish an app.
+
+An integrated test candidate may be recorded under `pending_platform_update` while hardware checks are pending. The workflow avoids opening a duplicate PR for that candidate without advancing the verified baseline.

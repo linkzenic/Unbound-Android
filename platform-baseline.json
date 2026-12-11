@@ -186,7 +186,22 @@
   },
   "application_version": {
     "version": "0.13.12",
-    "build_number": 41,
+    "build_number": 42,
     "channel": "beta.1"
+  },
+  "pending_platform_update": {
+    "release": "v9.3.2-ports.2",
+    "commit": "5081ab811fcc63937e4431f75f2395c3860fedae",
+    "release_url": "https://github.com/linkzenic/Shipwright-Ports/releases/tag/v9.3.2-ports.2",
+    "scope": "Controller HUD, gyro selection, Manual Jump menus/default binding, Android setup diagnostics, platform labels",
+    "source_integration": "complete",
+    "build_number": 42,
+    "builds": {
+      "Android": "passed",
+      "iOS": "passed",
+      "tvOS": "passed"
+    },
+    "hardware_verification": "pending",
+    "notes": "Preserved custom-item icon routing, bundled ML installation, mod API/engine pins, quest saves, app identity and tvOS recovery. Previous verified baseline is retained until mobile hardware checks pass."
   }
 }

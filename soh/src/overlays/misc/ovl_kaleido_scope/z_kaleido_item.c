@@ -1,3 +1,4 @@
+#include "soh/Enhancements/controls/ControllerHud.h"
 #include "z_kaleido_scope.h"
 #include "textures/parameter_static/parameter_static.h"
 #include "textures/icon_item_static/icon_item_static.h"
@@ -763,10 +764,10 @@ void KaleidoScope_DrawItemSelect(PlayState* play) {
                         KaleidoItemManager_HandleWheel(play);
                     }
                     u16 buttonsToCheck = BTN_CLEFT | BTN_CDOWN | BTN_CRIGHT;
-                    if (CVarGetInteger(CVAR_ENHANCEMENT("DpadEquips"), 0) &&
+                    if (ControllerHud_DpadEquipsEnabled() &&
                         (!CVarGetInteger(CVAR_SETTING("DPadOnPause"), 0) ||
                          CHECK_BTN_ALL(input->cur.button, BTN_CUP))) {
-                        buttonsToCheck |= BTN_DUP | BTN_DDOWN | BTN_DLEFT | BTN_DRIGHT;
+                        buttonsToCheck |= ControllerHud_AssignableDpadButtons();
                     }
                     if (CHECK_BTN_ANY(input->press.button, buttonsToCheck)) {
                         if (cursorAgeAllowed && (cursorItem != ITEM_SOLD_OUT) && (cursorItem != ITEM_NONE)) {
@@ -945,7 +946,7 @@ void KaleidoScope_SetupItemEquip(PlayState* play, u16 item, u16 slot, s16 animX,
         pauseCtx->equipTargetCBtn = 1;
     } else if (CHECK_BTN_ALL(input->press.button, BTN_CRIGHT)) {
         pauseCtx->equipTargetCBtn = 2;
-    } else if (CVarGetInteger(CVAR_ENHANCEMENT("DpadEquips"), 0)) {
+    } else if (ControllerHud_DpadEquipsEnabled()) {
         if (CHECK_BTN_ALL(input->press.button, BTN_DUP)) {
             pauseCtx->equipTargetCBtn = 3;
         } else if (CHECK_BTN_ALL(input->press.button, BTN_DDOWN)) {

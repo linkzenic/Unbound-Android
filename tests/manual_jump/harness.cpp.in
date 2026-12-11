@@ -4,6 +4,9 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <memory>
+#include <vector>
+static bool NMQ_IsActive() { return false; }
 using s8 = int8_t;
 using s16 = int16_t;
 using s32 = int32_t;
@@ -170,6 +173,28 @@ void func_808389E8(Player* p, LinkAnimationHeader* anim, float y, PlayState* pla
     func_80838940(p, anim, y, play, 0);
 }
 }
+constexpr int SDL_CONTROLLER_BUTTON_LEFTSTICK = 7;
+namespace Ship {
+static int mappingSaves = 0, bindingSaves = 0;
+struct SDLButtonToButtonMapping {
+    SDLButtonToButtonMapping(int, uint32_t button, int source) { assert(button == BTN_CUSTOM_JUMP && source == SDL_CONTROLLER_BUTTON_LEFTSTICK); }
+    void SaveToConfig() { ++mappingSaves; }
+};
+struct TestButton {
+    std::vector<std::shared_ptr<SDLButtonToButtonMapping>> mappings;
+    const auto& GetAllButtonMappings() { return mappings; }
+    void AddButtonMapping(std::shared_ptr<SDLButtonToButtonMapping> mapping) { mappings.push_back(mapping); }
+    void SaveButtonMappingIdsToConfig() { ++bindingSaves; }
+};
+struct Context {
+    TestButton button;
+    static Context* GetRawInstance() { static Context context; return &context; }
+    Context* GetControlDeck() { return this; }
+    Context* GetControllerByPort(int) { return this; }
+    TestButton* GetButton(uint32_t) { return &button; }
+};
+}
+
 @MODULE@
 static Player p;
 static PlayState play;
@@ -205,6 +230,11 @@ static void LowObstacle(int delay = 3) {
     p.yaw = 0; p.actor.wallYaw = -32768;
 }
 int main() {
+    enabled = 0; ManualJump_EnsureDefaultBinding();
+    assert(Ship::Context::GetRawInstance()->button.mappings.empty());
+    enabled = 1; ManualJump_EnsureDefaultBinding(); ManualJump_EnsureDefaultBinding();
+    assert(Ship::Context::GetRawInstance()->button.mappings.size() == 1);
+    assert(Ship::mappingSaves == 1 && Ship::bindingSaves == 1);
     // An unset vault mode defaults to Manual, while explicit Automatic is respected.
     Reset(); LowObstacle(); vaultMode = -1; inputState.press.button = 0;
     assert(!Player_ActionHandler_12(&p, &play));
