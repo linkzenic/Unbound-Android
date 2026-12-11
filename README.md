@@ -1,10 +1,12 @@
-# Ship of Harkinian: Unbound for Android
+# Ship of Harkinian: Unbound
 
-An Android port of **Ship of Harkinian: Unbound**.
+Linkzenic’s ports of **Ship of Harkinian: Unbound** for Android, iOS and tvOS.
 
-[Unbound](https://github.com/skijer/Shipwright/tree/unbound-modapi) expands Ship of Harkinian with a modding framework for gameplay changes, custom items, actors, worlds, and more. This port brings those modding features to Android, alongside controller support, touch controls, and menus adapted for Android.
+The Android beta is available. iOS and tvOS previews are in development.
 
-## Getting started
+[Unbound](https://github.com/skijer/Shipwright/tree/unbound-modapi) expands Ship of Harkinian with a modding framework for gameplay changes, custom items, actors, worlds, and more. On Android, this port brings those modding features to Android, alongside controller support, touch controls, and menus adapted for Android.
+
+## Android setup
 
 You’ll need:
 
@@ -57,7 +59,7 @@ NMQ’s native overlay is included. To play ML, add its Unbound-compatible game 
 
 Save in-game before closing the app or changing mods. Before updating, back up your data folder, especially `Save`, settings, and user mods. Install a compatible update over the existing app rather than uninstalling it first.
 
-For bugs, open an [issue here](https://github.com/linkzenic/Unbound-Android/issues). Include your device, Android version, app version, enabled mods, and what happened. Logs are in your data folder’s `logs` directory.
+For bugs, open an [issue here](https://github.com/linkzenic/Unbound-Ports/issues). Include your device, Android version, app version, enabled mods, and what happened. Logs are in your data folder’s `logs` directory.
 
 ## Credits
 
