@@ -8,7 +8,7 @@ Beta builds are available for Android, iOS and tvOS.
 
 ## Android setup
 
-The app and its default data folder are named **Unbound**. Existing saved folder paths, including older `Unbound-Preview` folders, remain in use until safely migrated.
+The app and its default data folder are named **Unbound**. On update, the former Android default `Unbound-Preview` is renamed in place to `Unbound`, preserving saves, mods and settings. Custom data locations stay as selected. If both folders already exist, the app keeps using the old location and preserves both folders.
 
 You’ll need:
 
@@ -21,7 +21,7 @@ You’ll need:
 2. Follow the game-data setup prompts, or place a compatible `oot.o2r` in your selected data folder. Unbound prepares its converted game data when needed.
 3. Open the game, configure your controls, and create a save file.
 
-The current preview builds use **internal shared storage → Unbound-Preview** (`/sdcard/Unbound-Preview`) by default. If you choose a different data location, use that folder instead. Saves are kept in its `Save` folder; user mods go in `mods`.
+Android uses **internal shared storage → Unbound** (`/sdcard/Unbound`) by default. If you choose a different data location, use that folder instead. Saves are kept in its `Save` folder; user mods go in `mods`.
 
 For supported OoT ROM hashes, see [supportedHashes.json](docs/supportedHashes.json). Original OoT ROMs and base game archives are not included with the app.
 

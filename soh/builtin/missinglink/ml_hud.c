@@ -30,6 +30,8 @@
 #include "textures/parameter_static/parameter_static.h"
 #include "soh/OTRGlobals.h"
 #include "soh/Enhancements/cosmetics/cosmeticsTypes.h"
+#include "soh/Enhancements/controls/ControllerHud.h"
+#include "soh/Enhancements/controls/TouchHud.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 
 #include <stdio.h>
@@ -179,34 +181,38 @@ static void MlHud_DrawButtonShadows(PlayState* play) {
     gDPSetCombineMode(OVERLAY_DISP++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
     gDPSetEnvColor(OVERLAY_DISP++, 0, 0, 0, 255);
 
-    // B, which also loads the button texture the others reuse
-    if (MlHud_CVar("BButton", "PosType", 0) != ORIGINAL_LOCATION) {
-        bScaled = 32 * MlHud_CVarFloat("BButton", "Scale", 0.95f);
-    }
-    bFactor = (1 << 10) * 32 / bScaled;
-    MlHud_Place("BButton", true, R_ITEM_BTN_X(0), R_ITEM_BTN_Y(0), &x, &y);
-    gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 0, 0, 0, MIN(interfaceCtx->bAlpha, 125));
-    OVERLAY_DISP =
-        Gfx_TextureIA8(OVERLAY_DISP, (void*)gButtonBackgroundTex, 32, 32, x + 2, y + 2, bScaled, bScaled, bFactor, bFactor);
-
-    // C-Left, C-Down, C-Right
-    {
-        static const char* sNames[] = { "CLeftButton", "CDownButton", "CRightButton" };
-        static const s16 sPos[][2] = { { C_LEFT_BUTTON_X, C_LEFT_BUTTON_Y },
-                                       { C_DOWN_BUTTON_X, C_DOWN_BUTTON_Y },
-                                       { C_RIGHT_BUTTON_X, C_RIGHT_BUTTON_Y } };
-        u16 alphas[] = { interfaceCtx->cLeftAlpha, interfaceCtx->cDownAlpha, interfaceCtx->cRightAlpha };
-
-        for (s32 i = 0; i < 3; i++) {
-            s32 button = i + 1;
-
-            MlHud_Place(sNames[i], true, sPos[i][0], sPos[i][1], &x, &y);
-            gDPPipeSync(OVERLAY_DISP++);
-            gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 0, 0, 0, MIN(alphas[i], 125));
-            gSPWideTextureRectangle(OVERLAY_DISP++, (x + 2) << 2, (y + 2) << 2, (x + 2 + R_ITEM_BTN_WIDTH(button)) << 2,
-                                    (y + 2 + R_ITEM_BTN_WIDTH(button)) << 2, G_TX_RENDERTILE, 0, 0,
-                                    R_ITEM_BTN_DD(button) << 1, R_ITEM_BTN_DD(button) << 1);
+    // Replacement HUDs own their button plates; ML must not leave shadows at the old positions.
+    if (!ControllerHud_IsActive() && !TouchHud_IsActive()) {
+        // B, which also loads the button texture the others reuse
+        if (MlHud_CVar("BButton", "PosType", 0) != ORIGINAL_LOCATION) {
+            bScaled = 32 * MlHud_CVarFloat("BButton", "Scale", 0.95f);
         }
+        bFactor = (1 << 10) * 32 / bScaled;
+        MlHud_Place("BButton", true, R_ITEM_BTN_X(0), R_ITEM_BTN_Y(0), &x, &y);
+        gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 0, 0, 0, MIN(interfaceCtx->bAlpha, 125));
+        OVERLAY_DISP =
+            Gfx_TextureIA8(OVERLAY_DISP, (void*)gButtonBackgroundTex, 32, 32, x + 2, y + 2, bScaled, bScaled, bFactor, bFactor);
+
+        // C-Left, C-Down, C-Right
+        {
+            static const char* sNames[] = { "CLeftButton", "CDownButton", "CRightButton" };
+            static const s16 sPos[][2] = { { C_LEFT_BUTTON_X, C_LEFT_BUTTON_Y },
+                                           { C_DOWN_BUTTON_X, C_DOWN_BUTTON_Y },
+                                           { C_RIGHT_BUTTON_X, C_RIGHT_BUTTON_Y } };
+            u16 alphas[] = { interfaceCtx->cLeftAlpha, interfaceCtx->cDownAlpha, interfaceCtx->cRightAlpha };
+
+            for (s32 i = 0; i < 3; i++) {
+                s32 button = i + 1;
+
+                MlHud_Place(sNames[i], true, sPos[i][0], sPos[i][1], &x, &y);
+                gDPPipeSync(OVERLAY_DISP++);
+                gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 0, 0, 0, MIN(alphas[i], 125));
+                gSPWideTextureRectangle(OVERLAY_DISP++, (x + 2) << 2, (y + 2) << 2, (x + 2 + R_ITEM_BTN_WIDTH(button)) << 2,
+                                        (y + 2 + R_ITEM_BTN_WIDTH(button)) << 2, G_TX_RENDERTILE, 0, 0,
+                                        R_ITEM_BTN_DD(button) << 1, R_ITEM_BTN_DD(button) << 1);
+            }
+        }
+
     }
 
     if ((pauseCtx->state == 6) || (pauseCtx->state == 7)) {
@@ -215,9 +221,10 @@ static void MlHud_DrawButtonShadows(PlayState* play) {
         MlHud_PlaceStart(&start);
         gDPPipeSync(OVERLAY_DISP++);
         gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 0, 0, 0, MIN(interfaceCtx->startAlpha, 125));
-        gSPWideTextureRectangle(OVERLAY_DISP++, (start.x + 1) << 2, (start.y + 1) << 2, (start.x + 1 + start.width) << 2,
-                                (start.y + 1 + start.height) << 2, G_TX_RENDERTILE, 0, 0, start.widthFactor,
-                                start.heightFactor);
+        // Load explicitly: themed gameplay buttons skipped the texture upload above.
+        OVERLAY_DISP = Gfx_TextureIA8(OVERLAY_DISP, (void*)gButtonBackgroundTex, 32, 32,
+                                      start.x + 1, start.y + 1, start.width, start.height,
+                                      start.widthFactor, start.heightFactor);
     }
 
     gDPPipeSync(OVERLAY_DISP++);

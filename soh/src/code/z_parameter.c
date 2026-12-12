@@ -4225,41 +4225,45 @@ void Interface_DrawItemButtons(PlayState* play) {
 
     OPEN_DISPS(play->state.gfxCtx);
 
-    // B Button Color & Texture
-    // Also loads the Item Button Texture reused by other buttons afterwards
-    gDPPipeSync(OVERLAY_DISP++);
-    gDPSetCombineMode(OVERLAY_DISP++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
-    gDPSetPrimColor(OVERLAY_DISP++, 0, 0, bButtonColor.r, bButtonColor.g, bButtonColor.b,
-                    (TouchHud_IsActive() && !interfaceCtx->unk_1FA) || ControllerHud_IsActive() ? 0 : interfaceCtx->bAlpha);
-    gDPSetEnvColor(OVERLAY_DISP++, 0, 0, 0, 255);
+    // Skip original geometry: replacement HD textures may not honor zero primitive alpha.
+    if (!ControllerHud_IsActive()) {
+        // B Button Color & Texture
+        // Also loads the Item Button Texture reused by other buttons afterwards
+        gDPPipeSync(OVERLAY_DISP++);
+        gDPSetCombineMode(OVERLAY_DISP++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+        gDPSetPrimColor(OVERLAY_DISP++, 0, 0, bButtonColor.r, bButtonColor.g, bButtonColor.b,
+                        (TouchHud_IsActive() && !interfaceCtx->unk_1FA) || ControllerHud_IsActive() ? 0 : interfaceCtx->bAlpha);
+        gDPSetEnvColor(OVERLAY_DISP++, 0, 0, 0, 255);
 
-    OVERLAY_DISP = Gfx_TextureIA8(OVERLAY_DISP, gButtonBackgroundTex, BBtn_Size, BBtn_Size, PosX_BtnB, PosY_BtnB,
-                                  BBtnScaled, BBtnScaled, BBtn_factor, BBtn_factor);
+        OVERLAY_DISP = Gfx_TextureIA8(OVERLAY_DISP, gButtonBackgroundTex, BBtn_Size, BBtn_Size, PosX_BtnB, PosY_BtnB,
+                                      BBtnScaled, BBtnScaled, BBtn_factor, BBtn_factor);
 
-    // C-Left Button Color & Texture
-    gDPPipeSync(OVERLAY_DISP++);
-    gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cLeftButtonColor.r, cLeftButtonColor.g, cLeftButtonColor.b,
-                    TouchHud_IsActive() || ControllerHud_IsActive() ? 0 : interfaceCtx->cLeftAlpha);
-    gSPWideTextureRectangle(OVERLAY_DISP++, C_Left_BTN_Pos[0] << 2, C_Left_BTN_Pos[1] << 2,
-                            (C_Left_BTN_Pos[0] + R_ITEM_BTN_WIDTH(1)) << 2,
-                            (C_Left_BTN_Pos[1] + R_ITEM_BTN_WIDTH(1)) << 2, G_TX_RENDERTILE, 0, 0,
-                            R_ITEM_BTN_DD(1) << 1, R_ITEM_BTN_DD(1) << 1);
+        // C-Left Button Color & Texture
+        gDPPipeSync(OVERLAY_DISP++);
+        gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cLeftButtonColor.r, cLeftButtonColor.g, cLeftButtonColor.b,
+                        TouchHud_IsActive() || ControllerHud_IsActive() ? 0 : interfaceCtx->cLeftAlpha);
+        gSPWideTextureRectangle(OVERLAY_DISP++, C_Left_BTN_Pos[0] << 2, C_Left_BTN_Pos[1] << 2,
+                                (C_Left_BTN_Pos[0] + R_ITEM_BTN_WIDTH(1)) << 2,
+                                (C_Left_BTN_Pos[1] + R_ITEM_BTN_WIDTH(1)) << 2, G_TX_RENDERTILE, 0, 0,
+                                R_ITEM_BTN_DD(1) << 1, R_ITEM_BTN_DD(1) << 1);
 
-    // C-Down Button Color & Texture
-    gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cDownButtonColor.r, cDownButtonColor.g, cDownButtonColor.b,
-                    TouchHud_IsActive() || ControllerHud_IsActive() ? 0 : interfaceCtx->cDownAlpha);
-    gSPWideTextureRectangle(OVERLAY_DISP++, C_Down_BTN_Pos[0] << 2, C_Down_BTN_Pos[1] << 2,
-                            (C_Down_BTN_Pos[0] + R_ITEM_BTN_WIDTH(2)) << 2,
-                            (C_Down_BTN_Pos[1] + R_ITEM_BTN_WIDTH(2)) << 2, G_TX_RENDERTILE, 0, 0,
-                            R_ITEM_BTN_DD(2) << 1, R_ITEM_BTN_DD(2) << 1);
+        // C-Down Button Color & Texture
+        gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cDownButtonColor.r, cDownButtonColor.g, cDownButtonColor.b,
+                        TouchHud_IsActive() || ControllerHud_IsActive() ? 0 : interfaceCtx->cDownAlpha);
+        gSPWideTextureRectangle(OVERLAY_DISP++, C_Down_BTN_Pos[0] << 2, C_Down_BTN_Pos[1] << 2,
+                                (C_Down_BTN_Pos[0] + R_ITEM_BTN_WIDTH(2)) << 2,
+                                (C_Down_BTN_Pos[1] + R_ITEM_BTN_WIDTH(2)) << 2, G_TX_RENDERTILE, 0, 0,
+                                R_ITEM_BTN_DD(2) << 1, R_ITEM_BTN_DD(2) << 1);
 
-    // C-Right Button Color & Texture
-    gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cRightButtonColor.r, cRightButtonColor.g, cRightButtonColor.b,
-                    TouchHud_IsActive() || ControllerHud_IsActive() ? 0 : interfaceCtx->cRightAlpha);
-    gSPWideTextureRectangle(OVERLAY_DISP++, C_Right_BTN_Pos[0] << 2, C_Right_BTN_Pos[1] << 2,
-                            (C_Right_BTN_Pos[0] + R_ITEM_BTN_WIDTH(3)) << 2,
-                            (C_Right_BTN_Pos[1] + R_ITEM_BTN_WIDTH(3)) << 2, G_TX_RENDERTILE, 0, 0,
-                            R_ITEM_BTN_DD(3) << 1, R_ITEM_BTN_DD(3) << 1);
+        // C-Right Button Color & Texture
+        gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cRightButtonColor.r, cRightButtonColor.g, cRightButtonColor.b,
+                        TouchHud_IsActive() || ControllerHud_IsActive() ? 0 : interfaceCtx->cRightAlpha);
+        gSPWideTextureRectangle(OVERLAY_DISP++, C_Right_BTN_Pos[0] << 2, C_Right_BTN_Pos[1] << 2,
+                                (C_Right_BTN_Pos[0] + R_ITEM_BTN_WIDTH(3)) << 2,
+                                (C_Right_BTN_Pos[1] + R_ITEM_BTN_WIDTH(3)) << 2, G_TX_RENDERTILE, 0, 0,
+                                R_ITEM_BTN_DD(3) << 1, R_ITEM_BTN_DD(3) << 1);
+
+    }
 
     if ((pauseCtx->state < 8) || (pauseCtx->state >= 18)) {
         if ((play->pauseCtx.state != 0) || (play->pauseCtx.debugState != 0)) {
@@ -4315,42 +4319,42 @@ void Interface_DrawItemButtons(PlayState* play) {
                 temp = interfaceCtx->healthAlpha;
             }
 
-            if (ControllerHud_DrawNavi(play, temp, cUpLabelTextures[gSaveContext.language])) temp = 0;
-            s16 naviX = C_Up_BTN_Pos[0] - LabelX_Navi;
-            s16 naviY = C_Up_BTN_Pos[1] + LabelY_Navi;
-            s16 naviWidth = 32;
-            s16 naviHeight = 8;
-            s16 naviStep = 1 << 10;
-            s16 touchNaviSize;
-            int touchNavi = TouchHud_ItemRect(8, &naviX, &naviY, &touchNaviSize);
-            if (touchNavi) {
-                if (temp > 0) TouchHud_MarkContent(8);
-                naviWidth = touchNaviSize;
-                naviHeight = MAX(2, touchNaviSize / 4);
-                naviY += (touchNaviSize - naviHeight) / 2;
-                naviStep = (32 << 10) / naviWidth;
-                temp = (s16)(temp * CLAMP(CVarGetFloat(CVAR_SETTING("TouchControls.Opacity"), .55f), .15f, 1.f));
+            if (!ControllerHud_DrawNavi(play, temp, cUpLabelTextures[gSaveContext.language])) {
+                s16 naviX = C_Up_BTN_Pos[0] - LabelX_Navi;
+                s16 naviY = C_Up_BTN_Pos[1] + LabelY_Navi;
+                s16 naviWidth = 32;
+                s16 naviHeight = 8;
+                s16 naviStep = 1 << 10;
+                s16 touchNaviSize;
+                int touchNavi = TouchHud_ItemRect(8, &naviX, &naviY, &touchNaviSize);
+                if (touchNavi) {
+                    if (temp > 0) TouchHud_MarkContent(8);
+                    naviWidth = touchNaviSize;
+                    naviHeight = MAX(2, touchNaviSize / 4);
+                    naviY += (touchNaviSize - naviHeight) / 2;
+                    naviStep = (32 << 10) / naviWidth;
+                    temp = (s16)(temp * CLAMP(CVarGetFloat(CVAR_SETTING("TouchControls.Opacity"), .55f), .15f, 1.f));
+                }
+
+                gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cUpButtonColor.r, cUpButtonColor.g, cUpButtonColor.b,
+                               touchNavi ? 0 : temp);
+                gDPSetCombineMode(OVERLAY_DISP++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+                OVERLAY_DISP = Gfx_TextureIA8(OVERLAY_DISP, gButtonBackgroundTex, 32, 32,
+                                              C_Up_BTN_Pos[0], C_Up_BTN_Pos[1], 16, 16, 2 << 10, 2 << 10);
+                gDPPipeSync(OVERLAY_DISP++);
+                gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 255, 255, 255, TouchHud_NaviUtilityIcon() ? 0 : temp);
+                gDPSetEnvColor(OVERLAY_DISP++, 0, 0, 0, 0);
+                gDPSetCombineLERP(OVERLAY_DISP++, PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, PRIMITIVE, 0,
+                                  PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, PRIMITIVE, 0);
+
+                gDPLoadTextureBlock_4b(OVERLAY_DISP++, cUpLabelTextures[gSaveContext.language], G_IM_FMT_IA, 32, 8, 0,
+                                       G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
+                                       G_TX_NOLOD, G_TX_NOLOD);
+
+                gSPWideTextureRectangle(OVERLAY_DISP++, naviX << 2, naviY << 2,
+                                        (naviX + naviWidth) << 2, (naviY + naviHeight) << 2,
+                                        G_TX_RENDERTILE, 0, 0, naviStep, naviStep);
             }
-
-            gDPSetPrimColor(OVERLAY_DISP++, 0, 0, cUpButtonColor.r, cUpButtonColor.g, cUpButtonColor.b,
-                           touchNavi ? 0 : temp);
-            gDPSetCombineMode(OVERLAY_DISP++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
-            gSPWideTextureRectangle(OVERLAY_DISP++, C_Up_BTN_Pos[0] << 2, C_Up_BTN_Pos[1] << 2,
-                                    (C_Up_BTN_Pos[0] + 16) << 2, (C_Up_BTN_Pos[1] + 16) << 2, G_TX_RENDERTILE, 0, 0,
-                                    2 << 10, 2 << 10);
-            gDPPipeSync(OVERLAY_DISP++);
-            gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 255, 255, 255, TouchHud_NaviUtilityIcon() ? 0 : temp);
-            gDPSetEnvColor(OVERLAY_DISP++, 0, 0, 0, 0);
-            gDPSetCombineLERP(OVERLAY_DISP++, PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, PRIMITIVE, 0,
-                              PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, PRIMITIVE, 0);
-
-            gDPLoadTextureBlock_4b(OVERLAY_DISP++, cUpLabelTextures[gSaveContext.language], G_IM_FMT_IA, 32, 8, 0,
-                                   G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
-                                   G_TX_NOLOD, G_TX_NOLOD);
-
-            gSPWideTextureRectangle(OVERLAY_DISP++, naviX << 2, naviY << 2,
-                                    (naviX + naviWidth) << 2, (naviY + naviHeight) << 2,
-                                    G_TX_RENDERTILE, 0, 0, naviStep, naviStep);
         }
 
         sCUpTimer--;

@@ -64,10 +64,11 @@
       "name": "missinglink",
       "file": "missinglink.o2r",
       "source": "missinglink-hd-icons-android.o2r",
-      "sha256": "abf55b2ad0b9423cd7f2c225b271ef9c8c5ed4d7ef7c3333a3f19bc8c333290b",
-      "bytes": 1141627,
+      "sha256": "2e4178f4a9ccacffbf452b8c85b75cb8468653b74cda30ec4f5c1425365b7ee9",
+      "bytes": 1141615,
       "legacy_sha256": [
         "8a6d39707d018e8603d75edee2d71316a8ae88f61eb5ddf178d8b2bb60a27dd4",
+        "abf55b2ad0b9423cd7f2c225b271ef9c8c5ed4d7ef7c3333a3f19bc8c333290b",
         "ba2d7a0bb6935483271c5d3eb049a3e2ffe4bbdc7ead05af893cc21992dd264f",
         "bb2c8fa8c176fad10f1783a3c9146790097fbb5ddc3cab72ccedf36035242b83"
       ],

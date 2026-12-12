@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "repository": "linkzenic/Shipwright-Ports",
-  "release": "v9.3.2-ports.1",
-  "commit": "fdf5a3c83ca759f5a84df8eee5b97c90e92ed536",
-  "release_url": "https://github.com/linkzenic/Shipwright-Ports/releases/tag/v9.3.2-ports.1",
-  "checked_on": "2026-12-10",
-  "scope": "Shared Android platform code plus iOS/tvOS platform foundation. Unbound game engine and ABI tracked separately; Apple validation tracked independently.",
+  "release": "v9.3.2-ports.2",
+  "commit": "5081ab811fcc63937e4431f75f2395c3860fedae",
+  "release_url": "https://github.com/linkzenic/Shipwright-Ports/releases/tag/v9.3.2-ports.2",
+  "checked_on": "2026-12-11",
+  "scope": "Shared mobile improvements from ports.2: controller HUD, gyro defaults/source selection, Manual Jump settings and Android setup diagnostics; Unbound engine and mod ABI preserved.",
   "unbound_engine_commit": "608ebc7b89d985484d43fb2b344f9f072aaaeb16",
   "engine_core_version": "9.3.0",
   "android_platform_release_files": [
@@ -186,22 +186,56 @@
   },
   "application_version": {
     "version": "0.13.12",
-    "build_number": 42,
-    "channel": "beta.1"
+    "build_number": 45,
+    "channel": "beta.2"
   },
-  "pending_platform_update": {
+  "last_platform_update": {
     "release": "v9.3.2-ports.2",
     "commit": "5081ab811fcc63937e4431f75f2395c3860fedae",
     "release_url": "https://github.com/linkzenic/Shipwright-Ports/releases/tag/v9.3.2-ports.2",
     "scope": "Controller HUD, gyro selection, Manual Jump menus/default binding, Android setup diagnostics, platform labels",
     "source_integration": "complete",
-    "build_number": 42,
+    "build_number": 45,
     "builds": {
       "Android": "passed",
       "iOS": "passed",
       "tvOS": "passed"
     },
-    "hardware_verification": "pending",
-    "notes": "Preserved custom-item icon routing, bundled ML installation, mod API/engine pins, quest saves, app identity and tvOS recovery. Previous verified baseline is retained until mobile hardware checks pass."
+    "hardware_verification": "accepted; Android checks, Apple TV startup/save/HD checks and user-confirmed Apple controller navigation/gyro checks passed",
+    "notes": "Preserved custom-item icon routing, bundled ML installation, mod API/engine pins, quest saves, app identity and tvOS recovery. Previous verified baseline is retained until mobile hardware checks pass.",
+    "build42_hardware_feedback": {
+      "gyro_settings": "passed",
+      "manual_jump_settings": "passed",
+      "controller_HUD": "duplicate original plates reported"
+    },
+    "build43_fixes": [
+      "Skip original button/Navi geometry when a controller HUD replaces it",
+      "Gyro enabled by default and automatically follows the default assigned controller; explicit choices remain supported"
+    ],
+    "build43_hardware_feedback": {
+      "controller_HUD": "failed: separate ML button shadows remain at original positions"
+    },
+    "build44_fixes": [
+      "Suppress ML B/C shadow hook when controller or touch HUD owns the plates; retain counter and pause Start shadows"
+    ],
+    "build44_hardware_feedback": {
+      "controller_HUD": "passed: ML save loaded on Odin; Project Restoration active, original B/C shadow circles absent; touch disabled preference restored"
+    },
+    "build45_fixes": [
+      "Standardize display name as Unbound and migrate the legacy Android Unbound-Preview folder in place before startup; preserve custom roots and refuse destination collisions"
+    ],
+    "build45_hardware_feedback": {
+      "Android_name_and_migration": "passed on Odin: launcher Unbound, legacy root renamed to Unbound in place, save/archive hashes and settings preserved, ML save loaded with HD assets and corrected controller HUD"
+    },
+    "build45_Apple_hardware_feedback": {
+      "both_TVs": "installed with saves, 47 archives each, settings and iCloud container/environment retained",
+      "motion_gyro": {
+        "Apple_TV": "passed; user confirmed",
+        "iOS": "passed; user confirmed; build number not specified"
+      },
+      "external_controller_settings_navigation": "passed; user confirmed existing behavior works",
+      "primary_device": "startup, Missing Link HD loading, ML/NMQ existing slots, ML save load, file selection/pause inputs and verified autosave passed",
+      "secondary_device": "not launched"
+    }
   }
 }

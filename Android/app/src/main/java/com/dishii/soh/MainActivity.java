@@ -295,7 +295,28 @@ public class MainActivity extends SDLActivity{
 
     private void beginSetupOrChooseDataRoot() {
         if (!preferences.contains(PREF_DATA_ROOT_PATH)) {
-            preferences.edit().putString(PREF_DATA_ROOT_PATH, getDefaultDataRootFolder().getAbsolutePath()).apply();
+            File legacy = new File(Environment.getExternalStorageDirectory(), "Unbound-Preview");
+            File initial = BuildConfig.DATA_FOLDER_NAME.isEmpty() && legacy.isDirectory()
+                    ? legacy : getDefaultDataRootFolder();
+            preferences.edit().putString(PREF_DATA_ROOT_PATH, initial.getAbsolutePath()).commit();
+        }
+        if (BuildConfig.DATA_FOLDER_NAME.isEmpty()) {
+            File previous = getTargetRootFolder();
+            try {
+                File migrated = UnboundDataRootMigration.migrate(previous);
+                if (!migrated.equals(previous) && !preferences.edit()
+                        .putString(PREF_DATA_ROOT_PATH, migrated.getAbsolutePath()).commit()) {
+                    throw new IOException("Could not save the new data-folder location");
+                }
+                if ("Unbound-Preview".equals(migrated.getName()) &&
+                        new File(migrated.getParentFile(), "Unbound").exists()) {
+                    Toast.makeText(this, "An Unbound folder already exists. Your current data folder was kept to protect both sets of files.", Toast.LENGTH_LONG).show();
+                }
+            } catch (IOException e) {
+                Log.e("setupFiles", "Could not finish the data-folder rename", e);
+                showSetupFailure("Could not finish renaming the data folder. Your files are preserved; reopen Unbound to retry.");
+                return;
+            }
         }
         beginSetupIfStorageReady();
     }
@@ -372,7 +393,7 @@ public class MainActivity extends SDLActivity{
             layout.setPadding(padding, padding, padding, padding);
 
             TextView message = new TextView(this);
-            message.setText("Choose where Ship of Harkinian stores saves, mods, settings, and support files.");
+            message.setText("Choose where Unbound stores saves, mods, settings, and support files.");
             message.setTextColor(Color.BLACK);
             layout.addView(message);
 
@@ -428,7 +449,7 @@ public class MainActivity extends SDLActivity{
         if (restartRequired) {
             runOnUiThread(() -> new AlertDialog.Builder(this)
                     .setTitle("Restart Required")
-                    .setMessage("Ship of Harkinian will use the new data folder after restarting. Existing data was copied when needed; the old folder was left in place.")
+                    .setMessage("Unbound will use the new data folder after restarting. Existing data was copied when needed; the old folder was left in place.")
                     .setCancelable(false)
                     .setPositiveButton("Close App", (dialog, which) -> finish())
                     .show());
